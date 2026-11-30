@@ -24,16 +24,20 @@ service cloud.firestore {
         get(userProfilePath(request.auth.uid)).data.staffRole in roles;
     }
 
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
     function canManageProfiles() {
-      return owner() || hasStaffRole(['admin']);
+      return owner();
     }
 
     function canModerateProfiles() {
-      return owner() || hasStaffRole(['admin', 'moderator']);
+      return owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator', 'custom', 'staff']);
     }
 
     function canReadPrivateRegistry() {
-      return owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator']);
+      return owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator', 'custom', 'staff']);
     }
 
     function isOwnProfile(uid) {
@@ -91,6 +95,18 @@ service cloud.firestore {
 
     function moderatorProfileUpdate() {
       return canModerateProfiles() &&
+        resource.data.isOwner != true &&
+        resource.data.email != 'jaydentorru4@gmail.com' &&
+        request.resource.data.isBanned is bool &&
+        request.resource.data.bannedReason is string &&
+        request.resource.data.bannedReason.size() <= 300 &&
+        request.resource.data.mutedUntil is number &&
+        request.resource.data.mutedUntil >= 0 &&
+        (owner() ||
+          request.resource.data.mutedUntil == 0 ||
+          request.resource.data.mutedUntil <= request.time.toMillis() + 18060000) &&
+        request.resource.data.updatedAt is string &&
+        request.resource.data.updatedAt.size() <= 64 &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'isBanned',
           'bannedReason',
@@ -100,28 +116,32 @@ service cloud.firestore {
     }
 
     // Private account data is stored under immutable Firebase Auth UIDs.
-    // Members can read only their own account; staff can access the registry
-    // according to their assigned role.
+    // Members can read/update only their own account; delegated staff can moderate
+    // non-owner accounts (ban/unban and up to 5h chat mute) and manage only their own coins/level.
     match /users/{uid} {
-      allow get: if owner() || (signedIn() && request.auth.uid == uid) || canReadPrivateRegistry();
+      allow get: if isValidId(uid) && (owner() || (signedIn() && request.auth.uid == uid) || canReadPrivateRegistry());
       allow list: if canReadPrivateRegistry();
-      allow create: if owner() || validOwnProfileCreate(uid);
-      allow update: if owner() ||
+      allow create: if isValidId(uid) && (owner() || validOwnProfileCreate(uid));
+      allow update: if isValidId(uid) && (
+        owner() ||
         isOwnProfile(uid) ||
         adminProfileUpdate() ||
-        moderatorProfileUpdate();
-      allow delete: if owner();
+        moderatorProfileUpdate()
+      );
+      allow delete: if isValidId(uid) && owner();
 
       match /favorites/{favoriteId} {
-        allow get, list, create, update, delete: if owner() ||
-          (signedIn() && request.auth.uid == uid);
+        allow get, create, update, delete: if isValidId(uid) && isValidId(favoriteId) && (
+          owner() || (signedIn() && request.auth.uid == uid)
+        );
+        allow list: if isValidId(uid) && (owner() || (signedIn() && request.auth.uid == uid));
       }
     }
 
     // Member directory contains no private email, moderation or account fields.
     match /publicProfiles/{uid} {
       allow get, list: if signedIn();
-      allow create: if owner() || (
+      allow create: if isValidId(uid) && (owner() || (
         signedIn() &&
         request.auth.uid == uid &&
         request.resource.data.authUid == uid &&
@@ -141,8 +161,8 @@ service cloud.firestore {
           'title',
           'updatedAt'
         ])
-      );
-      allow update: if owner() || canManageProfiles() || (
+      ));
+      allow update: if isValidId(uid) && (owner() || (
         signedIn() &&
         request.auth.uid == uid &&
         resource.data.authUid == uid &&
@@ -158,63 +178,72 @@ service cloud.firestore {
           'title',
           'updatedAt'
         ])
-      );
-      allow delete: if owner();
+      ));
+      allow delete: if isValidId(uid) && owner();
     }
 
     // Global chat is visible to authenticated members; message authors cannot
     // forge owner or staff badges.
     match /globalChat/{messageId} {
-      allow get, list: if signedIn();
-      allow create: if signedIn() &&
+      allow get: if isValidId(messageId) && signedIn();
+      allow list: if signedIn();
+      allow create: if isValidId(messageId) &&
+        signedIn() &&
         request.resource.data.senderUid == request.auth.uid &&
         request.resource.data.sender is string &&
+        request.resource.data.sender.size() <= 64 &&
         request.resource.data.message is string &&
         request.resource.data.message.size() > 0 &&
         request.resource.data.message.size() <= 2000 &&
         request.resource.data.time is number &&
-        request.resource.data.isAdmin == (owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator'])) &&
+        request.resource.data.isAdmin == (owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator', 'custom', 'staff'])) &&
         request.resource.data.isOwner == owner() &&
         (!request.resource.data.get('isSystemAdmin', false) || owner() || hasStaffRole(['admin']));
-      allow update: if owner() || hasStaffRole(['admin', 'moderator']);
-      allow delete: if owner() || hasStaffRole(['admin', 'moderator']);
+      allow update: if isValidId(messageId) && (owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator', 'custom', 'staff']));
+      allow delete: if isValidId(messageId) && (owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator', 'custom', 'staff']));
     }
 
     // Only the sender and the intended recipient can read this thread.
     match /directMessages/{messageId} {
-      // Queries filter participantUids with array-contains for the signed-in UID.
-      // Use the equivalent direct membership check so Firestore can prove the query.
-      allow get, list: if signedIn() &&
+      allow get: if isValidId(messageId) && signedIn() &&
         resource.data.participantUids is list &&
         request.auth.uid in resource.data.participantUids;
-      allow create: if signedIn() &&
+      allow list: if signedIn() &&
+        resource.data.participantUids is list &&
+        request.auth.uid in resource.data.participantUids;
+      allow create: if isValidId(messageId) &&
+        signedIn() &&
         request.resource.data.senderUid == request.auth.uid &&
         request.resource.data.participantUids is list &&
         request.resource.data.participantUids.size() == 2 &&
         request.resource.data.participantUids.hasAny([request.auth.uid]) &&
         request.resource.data.participantUids[0] != request.resource.data.participantUids[1] &&
         request.resource.data.threadKey is string &&
+        request.resource.data.threadKey.size() <= 128 &&
         exists(/databases/$(database)/documents/friendships/$(request.resource.data.threadKey)) &&
         get(/databases/$(database)/documents/friendships/$(request.resource.data.threadKey)).data.memberUids.hasAll(request.resource.data.participantUids) &&
         request.resource.data.text is string &&
         request.resource.data.text.size() > 0 &&
         request.resource.data.text.size() <= 2000;
       allow update: if false;
-      allow delete: if signedIn() &&
+      allow delete: if isValidId(messageId) && signedIn() &&
         resource.data.participantUids.hasAny([request.auth.uid]);
     }
 
     // Requests are private to their two participants. Only their recipient
     // can accept or decline a pending request.
     match /friendRequests/{requestId} {
-      // Queries filter participantUids with array-contains for the signed-in UID.
-      // Use the equivalent direct membership check so Firestore can prove the query.
-      allow get, list: if signedIn() &&
+      allow get: if isValidId(requestId) && signedIn() &&
         resource.data.participantUids is list &&
         request.auth.uid in resource.data.participantUids;
-      allow create: if signedIn() &&
+      allow list: if signedIn() &&
+        resource.data.participantUids is list &&
+        request.auth.uid in resource.data.participantUids;
+      allow create: if isValidId(requestId) &&
+        signedIn() &&
         request.resource.data.senderUid == request.auth.uid &&
         request.resource.data.recipientUid is string &&
+        request.resource.data.recipientUid.size() <= 128 &&
         request.resource.data.recipientUid != request.auth.uid &&
         request.resource.data.participantUids is list &&
         request.resource.data.participantUids.size() == 2 &&
@@ -223,7 +252,8 @@ service cloud.firestore {
           request.resource.data.recipientUid
         ]) &&
         request.resource.data.status == 'pending';
-      allow update: if signedIn() &&
+      allow update: if isValidId(requestId) &&
+        signedIn() &&
         resource.data.recipientUid == request.auth.uid &&
         resource.data.status == 'pending' &&
         request.resource.data.status in ['accepted', 'declined'] &&
@@ -231,23 +261,26 @@ service cloud.firestore {
           'status',
           'updatedAt'
         ]);
-      allow delete: if owner() ||
+      allow delete: if isValidId(requestId) && (owner() ||
         (signedIn() && resource.data.participantUids is list &&
-          request.auth.uid in resource.data.participantUids);
+          request.auth.uid in resource.data.participantUids));
     }
 
     // A friendship is created only after its request is accepted by recipient.
     match /friendships/{friendshipId} {
-      // The client queries memberUids with array-contains for the signed-in UID.
-      // Use the equivalent direct membership check so Firestore can prove the query.
-      allow get, list: if signedIn() &&
+      allow get: if isValidId(friendshipId) && signedIn() &&
         resource.data.memberUids is list &&
         request.auth.uid in resource.data.memberUids;
-      allow create: if signedIn() &&
+      allow list: if signedIn() &&
+        resource.data.memberUids is list &&
+        request.auth.uid in resource.data.memberUids;
+      allow create: if isValidId(friendshipId) &&
+        signedIn() &&
         request.resource.data.memberUids is list &&
         request.resource.data.memberUids.size() == 2 &&
         request.resource.data.memberUids.hasAny([request.auth.uid]) &&
         request.resource.data.requestId is string &&
+        request.resource.data.requestId.size() <= 128 &&
         exists(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)) &&
         get(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)).data.status == 'accepted' &&
         get(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)).data.recipientUid == request.auth.uid &&
@@ -255,17 +288,16 @@ service cloud.firestore {
           get(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)).data.participantUids
         );
       allow update: if false;
-      allow delete: if signedIn() &&
+      allow delete: if isValidId(friendshipId) && signedIn() &&
         resource.data.memberUids is list &&
         request.auth.uid in resource.data.memberUids;
     }
 
-    // Shared announcements and platform settings are writable only by Owner
-    // and assigned Administrators.
+    // Shared announcements and platform settings are writable only by Owner.
     match /adminConfig/{configId} {
-      allow get, list: if signedIn();
-      allow create, update: if owner() || hasStaffRole(['admin']);
-      allow delete: if owner();
+      allow get: if isValidId(configId) && signedIn();
+      allow list: if signedIn();
+      allow create, update, delete: if isValidId(configId) && owner();
     }
 
     match /test/connection {

@@ -1,8 +1,14 @@
 import dns from 'node:dns/promises';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import net from 'node:net';
 import { Readable } from 'node:stream';
 import type { ReadableStream as NodeWebReadableStream } from 'node:stream/web';
-import type { Request, Response } from 'express';
+
+function sendJson(res: ServerResponse, statusCode: number, payload: unknown): void {
+  res.statusCode = statusCode;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.end(JSON.stringify(payload));
+}
 
 const DEFAULT_USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -219,7 +225,7 @@ async function fetchWithValidatedRedirects(
   throw new Error('Too many redirects from upstream host');
 }
 
-export async function handleProxyRequest(req: Request, res: Response): Promise<void> {
+export async function handleProxyRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Range, Content-Type, Accept, Origin');
@@ -229,17 +235,19 @@ export async function handleProxyRequest(req: Request, res: Response): Promise<v
   );
 
   if (req.method === 'OPTIONS') {
-    res.status(204).end();
+    res.statusCode = 204;
+    res.end();
     return;
   }
 
-  const rawUrl = typeof req.query.url === 'string' ? req.query.url : '';
+  const requestUrl = new URL(req.url || '/', 'http://localhost');
+  const rawUrl = requestUrl.searchParams.get('url') || '';
   if (!rawUrl) {
-    res.status(400).json({ error: 'Missing required query parameter: url' });
+    sendJson(res, 400, { error: 'Missing required query parameter: url' });
     return;
   }
 
-  const referer = parseOptionalReferer(req.query.referer);
+  const referer = parseOptionalReferer(requestUrl.searchParams.get('referer'));
   const upstreamHeaders: Record<string, string> = {
     'User-Agent': DEFAULT_USER_AGENT,
     Accept: '*/*',
@@ -272,7 +280,7 @@ export async function handleProxyRequest(req: Request, res: Response): Promise<v
     );
 
     if (!upstreamRes.ok && upstreamRes.status !== 206) {
-      res.status(upstreamRes.status).json({
+      sendJson(res, upstreamRes.status, {
         error: `Upstream responded with status ${upstreamRes.status}`,
       });
       return;
@@ -287,10 +295,10 @@ export async function handleProxyRequest(req: Request, res: Response): Promise<v
         ? rewriteM3u8Manifest(manifestText, finalUrl, referer)
         : manifestText;
 
-      res.status(200);
+      res.statusCode = 200;
       res.setHeader('Content-Type', 'application/vnd.apple.mpegurl; charset=utf-8');
       res.setHeader('Cache-Control', 'no-store');
-      res.send(rewritten);
+      res.end(rewritten);
       return;
     }
 
@@ -305,19 +313,19 @@ export async function handleProxyRequest(req: Request, res: Response): Promise<v
     ) {
       const textBody = await upstreamRes.text();
       if (textBody.trimStart().startsWith('#EXTM3U')) {
-        res.status(200);
+        res.statusCode = 200;
         res.setHeader('Content-Type', 'application/vnd.apple.mpegurl; charset=utf-8');
         res.setHeader('Cache-Control', 'no-store');
-        res.send(rewriteM3u8Manifest(textBody, finalUrl, referer));
+        res.end(rewriteM3u8Manifest(textBody, finalUrl, referer));
         return;
       }
-      res.status(upstreamRes.status);
+      res.statusCode = upstreamRes.status;
       res.setHeader('Content-Type', inferContentType(finalUrl, upstreamType));
-      res.send(textBody);
+      res.end(textBody);
       return;
     }
 
-    res.status(upstreamRes.status);
+    res.statusCode = upstreamRes.status;
     res.setHeader('Content-Type', inferContentType(finalUrl, upstreamType));
 
     const acceptRanges = upstreamRes.headers.get('accept-ranges');
@@ -336,7 +344,7 @@ export async function handleProxyRequest(req: Request, res: Response): Promise<v
     const nodeStream = Readable.fromWeb(upstreamRes.body as unknown as NodeWebReadableStream);
     nodeStream.on('error', (streamErr) => {
       if (!res.headersSent) {
-        res.status(502).json({ error: 'Upstream stream interrupted' });
+        sendJson(res, 502, { error: 'Upstream stream interrupted' });
       } else {
         res.destroy(streamErr);
       }
@@ -350,14 +358,14 @@ export async function handleProxyRequest(req: Request, res: Response): Promise<v
     const message = error instanceof Error ? error.message : 'Proxy request failed';
     const isClientAbort = message.toLowerCase().includes('abort');
     if (isClientAbort) {
-      res.status(504).json({ error: 'Upstream request timed out' });
+      sendJson(res, 504, { error: 'Upstream request timed out' });
       return;
     }
     const isValidationErr =
       message.includes('Invalid') ||
       message.includes('Disallowed') ||
       message.includes('Only HTTP');
-    res.status(isValidationErr ? 400 : 502).json({ error: message });
+    sendJson(res, isValidationErr ? 400 : 502, { error: message });
   } finally {
     clearTimeout(timeout);
     req.off('close', onClientClose);

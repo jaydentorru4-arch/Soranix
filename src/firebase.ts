@@ -34,7 +34,19 @@ import {
   deleteDoc,
   type Unsubscribe
 } from 'firebase/firestore';
-import firebaseConfig from '../firebase-applet-config.json';
+import defaultFirebaseConfig from '../firebase-applet-config.json';
+
+const viteEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env || {};
+const firebaseConfig = {
+  ...defaultFirebaseConfig,
+  apiKey: viteEnv.VITE_FIREBASE_API_KEY || defaultFirebaseConfig.apiKey,
+  authDomain: viteEnv.VITE_FIREBASE_AUTH_DOMAIN || defaultFirebaseConfig.authDomain,
+  projectId: viteEnv.VITE_FIREBASE_PROJECT_ID || defaultFirebaseConfig.projectId,
+  storageBucket: viteEnv.VITE_FIREBASE_STORAGE_BUCKET || defaultFirebaseConfig.storageBucket,
+  messagingSenderId: viteEnv.VITE_FIREBASE_MESSAGING_SENDER_ID || defaultFirebaseConfig.messagingSenderId,
+  appId: viteEnv.VITE_FIREBASE_APP_ID || defaultFirebaseConfig.appId,
+  firestoreDatabaseId: viteEnv.VITE_FIREBASE_FIRESTORE_DATABASE_ID || defaultFirebaseConfig.firestoreDatabaseId,
+};
 
 // Initialize Firebase
 export const app = initializeApp(firebaseConfig);
@@ -359,50 +371,39 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
       (currentUser.email || '').trim().toLowerCase() === 'jaydentorru4@gmail.com';
     const isSelf = targetUid === currentUser.uid;
 
-    // Staff updates must touch only fields their Firestore role allows.
+    const STAFF_MODERATION_ROLES = ['admin', 'developer', 'tester', 'moderator', 'custom', 'staff'];
+    const MAX_STAFF_MUTE_MS = 5 * 60 * 60 * 1000;
+
+    // Non-owner delegated staff can moderate non-owner users (ban/unban + <= 5h chat mute),
+    // and can only adjust their own level/money through the self-update path below.
     if (!isSelf && !isVerifiedOwner) {
       const callerProfile = await getDoc(doc(db, 'users', currentUser.uid));
       const callerRole = String(callerProfile.data()?.staffRole || '').toLowerCase();
-      if (!['admin', 'moderator'].includes(callerRole)) return;
+      if (!STAFF_MODERATION_ROLES.includes(callerRole)) return;
 
       const targetRef = doc(db, 'users', targetUid);
       const targetSnapshot = await getDoc(targetRef);
       if (!targetSnapshot.exists()) return;
       const existing = targetSnapshot.data();
+      if (existing.isOwner === true) {
+        throw new Error('The Platform Owner account cannot be moderated.');
+      }
+
+      const rawMutedUntil = Number(userData.mutedUntil || 0);
+      const maxAllowedMuteUntil = Date.now() + MAX_STAFF_MUTE_MS;
+      const cappedMutedUntil = rawMutedUntil > maxAllowedMuteUntil ? maxAllowedMuteUntil : Math.max(0, rawMutedUntil);
+
       const moderationChanged =
         !!existing.isBanned !== !!userData.isBanned ||
-        Number(existing.mutedUntil || 0) !== Number(userData.mutedUntil || 0) ||
+        Number(existing.mutedUntil || 0) !== cappedMutedUntil ||
         String(existing.bannedReason || '') !== String(userData.bannedReason || '');
 
       if (moderationChanged) {
         await updateDoc(targetRef, {
           isBanned: !!userData.isBanned,
-          bannedReason: userData.bannedReason || '',
-          mutedUntil: userData.mutedUntil || 0,
+          bannedReason: String(userData.bannedReason || '').slice(0, 300),
+          mutedUntil: cappedMutedUntil,
           updatedAt: new Date().toISOString()
-        });
-      } else {
-        if (callerRole !== 'admin') return;
-        const adminChanges = {
-          stardust: typeof userData.stardust === 'number' ? userData.stardust : 0,
-          level: userData.level || 1,
-          xp: userData.xp || 0,
-          title: userData.title || 'Novice Voyager',
-          inventory: Array.isArray(userData.inventory) ? userData.inventory : [],
-          updatedAt: new Date().toISOString()
-        };
-        const adminChanged =
-          Number(existing.stardust || 0) !== adminChanges.stardust ||
-          Number(existing.level || 1) !== adminChanges.level ||
-          Number(existing.xp || 0) !== adminChanges.xp ||
-          String(existing.title || '') !== adminChanges.title ||
-          JSON.stringify(existing.inventory || []) !== JSON.stringify(adminChanges.inventory);
-        if (!adminChanged) return;
-        await updateDoc(targetRef, adminChanges);
-        await updateDoc(doc(db, 'publicProfiles', targetUid), {
-          level: adminChanges.level,
-          title: adminChanges.title,
-          updatedAt: adminChanges.updatedAt
         });
       }
       return;
@@ -471,7 +472,7 @@ export async function fetchAllUsers(): Promise<UserProfileData[]> {
       staffRole = String(ownProfile.data()?.staffRole || '').toLowerCase();
     }
 
-    const canReadRegistry = isOwner || ['admin', 'developer', 'tester', 'moderator'].includes(staffRole);
+    const canReadRegistry = isOwner || ['admin', 'developer', 'tester', 'moderator', 'custom', 'staff'].includes(staffRole);
     const sourceCollection = canReadRegistry ? 'users' : 'publicProfiles';
     const snap = await getDocs(collection(db, sourceCollection));
     const profiles: UserProfileData[] = [];

@@ -54,6 +54,11 @@
           "description": "Equipped rank or role title",
           "maxLength": 64
         },
+        "role": {
+          "type": "string",
+          "description": "Display role title for delegated staff or owner",
+          "maxLength": 64
+        },
         "staffRole": {
           "type": "string",
           "description": "Assigned administrative or moderation staff role",
@@ -66,6 +71,19 @@
         "isOwner": {
           "type": "boolean",
           "description": "Whether user is the platform system owner"
+        },
+        "isBanned": {
+          "type": "boolean",
+          "description": "Whether the account is currently suspended"
+        },
+        "bannedReason": {
+          "type": "string",
+          "description": "Reason for account suspension",
+          "maxLength": 300
+        },
+        "mutedUntil": {
+          "type": "number",
+          "description": "Epoch millisecond timestamp until chat mute expires (max 5 hours for delegated staff)"
         },
         "equippedFrame": {
           "type": "string",

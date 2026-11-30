@@ -59,8 +59,12 @@ async function startServer() {
     }
   });
 
-  app.options('/api/proxy', handleProxyRequest);
-  app.get('/api/proxy', handleProxyRequest);
+  app.options('/api/proxy', (req, res) => {
+    void handleProxyRequest(req, res);
+  });
+  app.get('/api/proxy', (req, res) => {
+    void handleProxyRequest(req, res);
+  });
 
   const isProd = process.env.NODE_ENV === 'production';
   const distDir = path.resolve(__dirname, 'dist');

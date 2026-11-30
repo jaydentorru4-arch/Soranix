@@ -487,8 +487,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       <div className="relative flex-1 min-h-0 bg-black flex items-center justify-center">
         <video
           ref={videoRef}
-          className="w-full h-full object-contain bg-black"
-          controls
+          className="w-full h-full object-contain bg-black cursor-pointer"
           playsInline
           crossOrigin="anonymous"
           poster={poster}
@@ -506,6 +505,26 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           onEnded={() => {
             onPlayStateChange?.(false);
             onEnded?.();
+          }}
+          onDoubleClick={(e) => {
+            const video = videoRef.current;
+            if (!video) return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            if (x > rect.width / 2) {
+              video.currentTime = Math.min(video.duration || 9999, video.currentTime + 10);
+            } else {
+              video.currentTime = Math.max(0, video.currentTime - 10);
+            }
+          }}
+          onClick={() => {
+            const video = videoRef.current;
+            if (!video) return;
+            if (video.paused) {
+              video.play().catch(() => {});
+            } else {
+              video.pause();
+            }
           }}
         >
           {proxiedSubtitles.map((sub, idx) => (
@@ -599,7 +618,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   onClick={() => handleQualitySelect(q)}
                   className={`px-2 py-0.5 rounded-md font-mono font-bold transition-all cursor-pointer ${
                     active
-                      ? 'bg-cyan-600 text-white'
+                      ? 'bg-purple-600 text-white'
                       : 'bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white'
                   }`}
                 >
