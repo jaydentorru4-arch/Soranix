@@ -10964,8 +10964,16 @@
     // 24. ANIME DETAIL & TRAILER PREVIEW MODAL
     // ----------------------------------------------------
     function findAnimeById(id) {
-      const numId = parseInt(id, 10);
-      return AppState.animeCatalog.find(a => a.id === numId) || BASELINE_ANIME_CATALOG.find(a => a.id === numId) || BASELINE_ANIME_CATALOG[0];
+      const numId = Number(id);
+      if (!Number.isFinite(numId)) return null;
+      const catalogMatch = (Array.isArray(AppState.animeCatalog) ? AppState.animeCatalog : []).find(a => Number(a?.id) === numId);
+      if (catalogMatch) return catalogMatch;
+      const baselineMatch = (Array.isArray(BASELINE_ANIME_CATALOG) ? BASELINE_ANIME_CATALOG : []).find(a => Number(a?.id) === numId);
+      if (baselineMatch) return baselineMatch;
+      const featuredMatch = (typeof FEATURED_HERO_ANIME_LIST !== 'undefined' && Array.isArray(FEATURED_HERO_ANIME_LIST))
+        ? FEATURED_HERO_ANIME_LIST.find(a => Number(a?.id) === numId)
+        : null;
+      return featuredMatch || null;
     }
 
     function openAnimeDetailModal(id) {
@@ -12745,14 +12753,57 @@
       return FEATURED_HERO_ANIME_LIST.length ? dayNumber % FEATURED_HERO_ANIME_LIST.length : 0;
     }
     let activeFeaturedHeroIndex = getDailyFeaturedHeroIndex();
+    let activeFeaturedHeroAnimeId = Number(FEATURED_HERO_ANIME_LIST[activeFeaturedHeroIndex]?.id) || null;
     let featuredHeroCarouselTimer = null;
+    let featuredHeroShuffleBag = [];
 
-    function renderFeaturedHeroShowcase(index) {
-      if (index >= FEATURED_HERO_ANIME_LIST.length) index = 0;
-      if (index < 0) index = FEATURED_HERO_ANIME_LIST.length - 1;
-      activeFeaturedHeroIndex = index;
-      const anime = FEATURED_HERO_ANIME_LIST[index];
-      if (!anime) return;
+    function getFeaturedHeroAnimePool() {
+      const byId = new Map();
+      // Blend the curated picks with the latest catalog so the carousel has a
+      // much larger pool and does not repeat the same short set every visit.
+      [...(Array.isArray(FEATURED_HERO_ANIME_LIST) ? FEATURED_HERO_ANIME_LIST : []),
+       ...(Array.isArray(AppState.animeCatalog) ? AppState.animeCatalog : [])].forEach(anime => {
+        const id = Number(anime?.id);
+        if (Number.isFinite(id) && id > 0 && anime?.title) byId.set(id, anime);
+      });
+      return Array.from(byId.values());
+    }
+
+    function refillFeaturedHeroShuffleBag(currentId) {
+      const pool = getFeaturedHeroAnimePool().filter(anime => Number(anime.id) !== Number(currentId));
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      featuredHeroShuffleBag = pool;
+    }
+
+    function getNextShuffledFeaturedAnime() {
+      const currentId = activeFeaturedHeroAnimeId;
+      if (!featuredHeroShuffleBag.length) refillFeaturedHeroShuffleBag(currentId);
+      // If the catalog grew while the carousel was running, refresh the bag
+      // before falling back to a repeat.
+      if (!featuredHeroShuffleBag.length) {
+        const pool = getFeaturedHeroAnimePool().filter(anime => Number(anime.id) !== Number(currentId));
+        if (!pool.length) return null;
+        refillFeaturedHeroShuffleBag(currentId);
+      }
+      return featuredHeroShuffleBag.shift() || null;
+    }
+
+    function renderFeaturedHeroShowcase(indexOrAnime) {
+      let anime = null;
+      if (indexOrAnime && typeof indexOrAnime === 'object') {
+        anime = indexOrAnime;
+      } else {
+        const index = Number(indexOrAnime);
+        if (!Number.isInteger(index) || index < 0 || index >= FEATURED_HERO_ANIME_LIST.length) return;
+        anime = FEATURED_HERO_ANIME_LIST[index];
+      }
+      if (!anime || !Number.isFinite(Number(anime.id))) return;
+      activeFeaturedHeroAnimeId = Number(anime.id);
+      const curatedIndex = FEATURED_HERO_ANIME_LIST.findIndex(item => Number(item.id) === activeFeaturedHeroAnimeId);
+      activeFeaturedHeroIndex = curatedIndex >= 0 ? curatedIndex : -1;
 
       const bgImg = $('anime-hero-bg');
       const titleEl = $('anime-hero-title');
@@ -12783,7 +12834,7 @@
 
       // Update dots
       document.querySelectorAll('.hero-carousel-dot').forEach((dot, idx) => {
-        if (idx === activeFeaturedHeroIndex) {
+        if (idx === activeFeaturedHeroIndex && activeFeaturedHeroIndex >= 0) {
           dot.className = 'hero-carousel-dot w-6 h-1.5 rounded-full bg-accent transition-all cursor-pointer';
         } else {
           dot.className = 'hero-carousel-dot w-2 h-1.5 rounded-full bg-white/20 hover:bg-white/40 transition-all cursor-pointer';
@@ -12792,17 +12843,28 @@
     }
 
     function nextFeaturedHeroAnime() {
-      renderFeaturedHeroShowcase(activeFeaturedHeroIndex + 1);
+      const nextAnime = getNextShuffledFeaturedAnime();
+      if (nextAnime) renderFeaturedHeroShowcase(nextAnime);
     }
 
     function prevFeaturedHeroAnime() {
-      renderFeaturedHeroShowcase(activeFeaturedHeroIndex - 1);
+      // Manual previous follows the curated set; auto-rotation remains shuffled.
+      const currentIndex = Math.max(0, FEATURED_HERO_ANIME_LIST.findIndex(item => Number(item.id) === Number(activeFeaturedHeroAnimeId)));
+      const previous = FEATURED_HERO_ANIME_LIST[(currentIndex - 1 + FEATURED_HERO_ANIME_LIST.length) % FEATURED_HERO_ANIME_LIST.length];
+      if (previous) renderFeaturedHeroShowcase(previous);
     }
 
     function startFeaturedHeroCarousel() {
-      // Keep the recommended anime fixed for the day so click targets never move.
       if (featuredHeroCarouselTimer) clearInterval(featuredHeroCarouselTimer);
-      featuredHeroCarouselTimer = null;
+      featuredHeroCarouselTimer = setInterval(() => {
+        const detailModal = $('anime-detail-modal');
+        const playerModal = $('anime-video-player-modal');
+        const hero = $('anime-hero-banner');
+        if (!hero || hero.offsetParent === null) return;
+        if (detailModal && !detailModal.classList.contains('hidden')) return;
+        if (playerModal && !playerModal.classList.contains('hidden')) return;
+        nextFeaturedHeroAnime();
+      }, 5000);
     }
 
     function stopFeaturedHeroCarousel() {
@@ -13566,9 +13628,9 @@
         else favBadge.classList.add('hidden');
       }
 
-      // Select the same daily recommendation for every visit today.
-      // The selected anime stays stable while the user opens its details or player.
-      renderFeaturedHeroShowcase(getDailyFeaturedHeroIndex());
+      // Start with today's curated pick, then rotate through a shuffled,
+      // de-duplicated mix of curated and freshly loaded catalog anime.
+      renderFeaturedHeroShowcase(FEATURED_HERO_ANIME_LIST[getDailyFeaturedHeroIndex()]);
       startFeaturedHeroCarousel();
 
       // Render Continue Watching section
