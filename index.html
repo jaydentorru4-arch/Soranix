@@ -13463,8 +13463,9 @@
         else favBadge.classList.add('hidden');
       }
 
-      // Start 3-second auto-preview anime carousel
-      renderFeaturedHeroShowcase(0);
+      // Select the same daily recommendation for every visit today.
+      // The selected anime stays stable while the user opens its details or player.
+      renderFeaturedHeroShowcase(getDailyFeaturedHeroIndex());
       startFeaturedHeroCarousel();
 
       // Render Continue Watching section
