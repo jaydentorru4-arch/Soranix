@@ -328,6 +328,7 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
     const currentUser = auth.currentUser;
     const targetUid = String(userData?.authUid || userData?.uid || '');
     if (!currentUser || !targetUid) return;
+    if (currentUser.isAnonymous) throw new Error('Sign in with an account before saving your profile.');
 
     const isVerifiedOwner = !currentUser.isAnonymous && !!currentUser.emailVerified &&
       (currentUser.email || '').trim().toLowerCase() === 'jaydentorru4@gmail.com';
@@ -475,6 +476,7 @@ export async function updateUserProfile(userId: string, data: Partial<UserProfil
 
 // Listen to real-time updates for single user profile
 export function subscribeToUserProfile(userId: string, onUpdate: (data: UserProfileData) => void): Unsubscribe {
+  if (!auth.currentUser || auth.currentUser.isAnonymous) return () => undefined;
   const userRef = doc(db, 'users', userId);
   return onSnapshot(userRef, (docSnap) => {
     if (docSnap.exists()) {
@@ -693,6 +695,7 @@ export async function deleteFirestoreFriendship(friendUid: string): Promise<void
 
 
 export function subscribeToAdminConfig(onUpdate: (config: any) => void): Unsubscribe {
+  if (!auth.currentUser || auth.currentUser.isAnonymous) return () => undefined;
   const configRef = doc(db, 'adminConfig', 'main');
   return onSnapshot(configRef, (docSnap) => {
     if (docSnap.exists()) {
