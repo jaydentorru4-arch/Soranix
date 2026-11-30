@@ -92,10 +92,11 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
 // Fast test connection on boot with timeout
 export async function testConnection(): Promise<boolean> {
   try {
-    const fetchPromise = getDoc(doc(db, 'test', 'connection'));
-    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000));
-    await Promise.race([fetchPromise, timeoutPromise]);
-    return true;
+    // A timeout is a failed/unknown connection, never a successful one.
+    return await Promise.race([
+      getDoc(doc(db, 'test', 'connection')).then(() => true),
+      new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 3000))
+    ]);
   } catch (error) {
     console.warn("Firebase client connection notice:", error);
     return false;
@@ -202,10 +203,13 @@ export interface UserProfileData {
 }
 
 function buildPublicProfile(uid: string, profile: any): Record<string, any> {
+  const rawUsername = String(profile.username || profile.displayName || 'Voyager')
+    .trim().replace(/\s+/g, '').slice(0, 24);
+  const username = rawUsername.length >= 3 ? rawUsername : 'Voyager';
   return {
     id: uid,
     authUid: uid,
-    username: String(profile.username || profile.displayName || 'Voyager').slice(0, 24),
+    username,
     displayName: String(profile.displayName || profile.username || 'Voyager').slice(0, 80),
     avatarDataUrl: profile.avatarDataUrl || null,
     equippedFrame: profile.equippedFrame || 'galaxy',
@@ -234,6 +238,22 @@ export async function syncUserProfile(user: User): Promise<UserProfileData> {
     const snap = await getDoc(userRef);
     if (snap.exists()) {
       const existingProfile = { ...(snap.data() as UserProfileData), id: uid, authUid: uid };
+      // Reconcile the verified owner account when its profile predates role support.
+      if (isOwner) {
+        Object.assign(existingProfile, {
+          staffRole: 'owner',
+          role: 'owner',
+          isAdmin: true,
+          isOwner: true
+        });
+        await setDoc(userRef, {
+          staffRole: 'owner',
+          role: 'owner',
+          isAdmin: true,
+          isOwner: true,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+      }
       await writePublicProfile(uid, existingProfile);
       return existingProfile;
     }
@@ -406,7 +426,8 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
     await setDoc(doc(db, 'users', targetUid), payload, { merge: true });
     await writePublicProfile(targetUid, payload);
   } catch (error) {
-    console.warn('saveUserToFirestore notice:', error);
+    console.error('saveUserToFirestore failed:', error);
+    throw error;
   }
 }
 
@@ -447,7 +468,8 @@ export async function updateUserProfile(userId: string, data: Partial<UserProfil
       updatedAt: new Date().toISOString()
     });
   } catch (error) {
-    console.warn(`updateUserProfile notice for users/${userId}:`, error);
+    console.error(`updateUserProfile failed for users/${userId}:`, error);
+    throw error;
   }
 }
 
@@ -465,6 +487,7 @@ export function subscribeToUserProfile(userId: string, onUpdate: (data: UserProf
 
 // Listen to real-time updates for ALL users across devices & browsers
 export function subscribeToAllUsers(onUpdate: (users: UserProfileData[]) => void, onError?: (error: unknown) => void): Unsubscribe {
+  if (!auth.currentUser || auth.currentUser.isAnonymous) return () => undefined;
   return onSnapshot(collection(db, 'publicProfiles'), (snap) => {
     const users: UserProfileData[] = [];
     snap.forEach((item) => {
@@ -480,6 +503,7 @@ export function subscribeToAllUsers(onUpdate: (users: UserProfileData[]) => void
 
 // Listen to real-time updates for Global Chat across devices & browsers
 export function subscribeToGlobalChat(onUpdate: (messages: any[]) => void, onError?: (error: unknown) => void): Unsubscribe {
+  if (!auth.currentUser || auth.currentUser.isAnonymous) return () => undefined;
   // Keep a bounded live window so chat snapshots do not download the entire
   // conversation history every time a new message arrives.
   const chatCol = query(
@@ -529,7 +553,7 @@ export async function purgeFirestoreChat(): Promise<void> {
 // Listen to one authenticated direct-message thread across devices.
 export function subscribeToDirectMessages(threadKey: string, onUpdate: (messages: any[]) => void, onError?: (error: unknown) => void): Unsubscribe {
   const currentUser = auth.currentUser;
-  if (!currentUser || !threadKey) return () => undefined;
+  if (!currentUser || currentUser.isAnonymous || !threadKey) return () => undefined;
   const messagesQuery = query(
     collection(db, 'directMessages'),
     where('threadKey', '==', threadKey),
@@ -608,7 +632,7 @@ export async function setFirestoreFriendRequestStatus(requestId: string, status:
 }
 
 export function subscribeToFriendActivity(uid: string, onUpdate: (requests: any[]) => void, onError?: (error: unknown) => void): Unsubscribe {
-  if (!auth.currentUser || auth.currentUser.uid !== uid) return () => undefined;
+  if (!auth.currentUser || auth.currentUser.isAnonymous || auth.currentUser.uid !== uid) return () => undefined;
   const activityQuery = query(
     collection(db, 'friendRequests'),
     where('participantUids', 'array-contains', uid),
@@ -625,6 +649,7 @@ export function subscribeToFriendActivity(uid: string, onUpdate: (requests: any[
 export async function createFirestoreFriendship(friendshipData: any): Promise<void> {
   const currentUser = auth.currentUser;
   const memberUids = Array.isArray(friendshipData.memberUids) ? friendshipData.memberUids : [];
+  if (!currentUser || currentUser.isAnonymous) throw new Error('Sign in with an account to manage friendships.');
   const memberUsernames = Array.isArray(friendshipData.memberUsernames) ? friendshipData.memberUsernames : [];
   if (!currentUser || !memberUids.includes(currentUser.uid) || memberUids.length !== 2 || !friendshipData.requestId) {
     throw new Error('Invalid friendship participants or accepted request.');
@@ -646,7 +671,7 @@ export async function createFirestoreFriendship(friendshipData: any): Promise<vo
 }
 
 export function subscribeToFriendships(uid: string, onUpdate: (friendships: any[]) => void, onError?: (error: unknown) => void): Unsubscribe {
-  if (!auth.currentUser || auth.currentUser.uid !== uid) return () => undefined;
+  if (!auth.currentUser || auth.currentUser.isAnonymous || auth.currentUser.uid !== uid) return () => undefined;
   const friendshipsQuery = query(
     collection(db, 'friendships'),
     where('memberUids', 'array-contains', uid),
@@ -684,7 +709,8 @@ export async function saveAdminConfigToFirestore(cfg: any): Promise<void> {
     const configRef = doc(db, 'adminConfig', 'main');
     await setDoc(configRef, cfg, { merge: true });
   } catch (error) {
-    console.warn('saveAdminConfigToFirestore notice:', error);
+    console.error('saveAdminConfigToFirestore failed:', error);
+    throw error;
   }
 }
 
