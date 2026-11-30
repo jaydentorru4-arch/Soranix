@@ -458,7 +458,45 @@
     ::-webkit-scrollbar-thumb:hover {
       background: var(--accent-color);
     }
-  </style>
+  
+    /* Soranix interaction, player stacking and responsive repair */
+    button, [role="button"], a, label[for] { -webkit-tap-highlight-color: transparent; }
+    button:not(:disabled), [role="button"], a, label[for] { cursor: pointer; }
+    button:disabled { cursor: not-allowed !important; opacity: .55; }
+    #anime-video-player-modal {
+      position: fixed !important; inset: 0 !important; z-index: 1000000 !important;
+      isolation: isolate !important; width: 100vw !important; height: 100dvh !important;
+      max-width: 100vw !important; max-height: 100dvh !important; overflow: hidden !important;
+      background: #05030b !important; pointer-events: auto !important;
+    }
+    #player-viewport-container { isolation: isolate; background: #000 !important; }
+    #player-viewport-container video, #player-viewport-container iframe,
+    #player-viewport-container #soranix-react-player-root, #player-viewport-container #soranix-embed-player {
+      position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
+      max-width: none !important; object-fit: contain !important; z-index: 1;
+    }
+    #player-viewport-container #player-fallback-backdrop, #player-viewport-container #player-loading-spinner,
+    #player-viewport-container #player-server-status-banner, #player-viewport-container #player-center-play-overlay { z-index: 5 !important; }
+    #hero-carousel-dots, #anime-hero-banner > button[title*="Anime (3s Auto-Preview)"] { display: none !important; }
+    @media (hover: hover) and (pointer: fine) {
+      button:not(:disabled):hover, a:hover, [role="button"]:hover { filter: brightness(1.12); }
+    }
+    @media (max-width: 767px) {
+      #anime-video-player-modal { border-radius: 0 !important; }
+      #anime-video-player-modal header { gap: .5rem !important; padding: .65rem .75rem !important; }
+      #anime-video-player-modal .max-w-7xl { padding-left: .65rem !important; padding-right: .65rem !important; }
+      #player-left-column { min-width: 0 !important; }
+      #player-viewport-container { border-radius: .65rem !important; }
+      #tab-view-home, #tab-view-profile, #tab-view-favorites, #tab-view-friends, #tab-view-rewards, #tab-view-shop, #tab-view-admin { padding-left: .75rem !important; padding-right: .75rem !important; }
+      #anime-cards-grid, #home-favourites-grid, #profile-favourites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .65rem !important; }
+      #continue-watching-grid { display: flex !important; overflow-x: auto !important; }
+      #anime-hero-banner { min-height: 250px !important; }
+      input, select, textarea { max-width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+</style>
 </head>
 <body class="relative min-h-screen bg-void text-slate-100 flex flex-col antialiased selection:bg-purple-900 selection:text-white">
 
@@ -2059,14 +2097,7 @@
                 <h2 class="text-2xl font-display font-extrabold text-white">Dashboard</h2>
                 <p class="text-xs text-slate-400">Welcome back, <span id="home-account-username" class="text-accent font-bold">Explorer</span></p>
               </div>
-              <button 
-                id="btn-stream-action"
-                onclick="toggleAnimeWatchSession()"
-                class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-500 shadow-accent-glow flex items-center gap-2 cursor-pointer transition-all"
-              >
-                <i id="btn-stream-action-icon" class="fa-solid fa-play"></i>
-                <span id="btn-stream-action-text">Watch Anime</span>
-              </button>
+              <!-- Dashboard Watch Anime shortcut removed; users start playback from an anime selection. -->
             </div>
 
             <!-- Active Anime Stream Bar (Only active when watching anime with an account) -->
@@ -2116,7 +2147,16 @@
             </div>
           </div>
 
-          <!-- Featured Anime Hero Showcase Banner (3-Second Auto-Preview Carousel) -->
+          <!-- Personal anime watchlist shelf -->
+          <section id="home-favourites-section" class="hidden space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div><h4 class="text-sm sm:text-base font-display font-bold text-white flex items-center gap-2"><i class="fa-solid fa-heart text-pink-400"></i> Favourite Anime Watchlist</h4><p class="text-[10px] text-slate-400">Your saved anime, just for your account</p></div>
+              <button type="button" onclick="switchDashboardTab('favorites')" class="text-xs text-purple-300 hover:text-white cursor-pointer">View all</button>
+            </div>
+            <div id="home-favourites-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3"></div>
+          </section>
+
+          <!-- Daily featured recommendation -->
           <div 
             id="anime-hero-banner" 
             class="relative rounded-3xl overflow-hidden border border-purple-500/30 glass-card shadow-2xl transition-all duration-500 min-h-[280px] sm:min-h-[340px] flex items-end group"
@@ -2353,7 +2393,7 @@
           <div class="flex items-center justify-between pt-2">
             <div>
               <h4 id="anime-catalog-heading" class="text-lg font-display font-bold text-white flex items-center gap-2">
-                <span>Trending Releases</span>
+                <span>Anime Catalogue</span>
               </h4>
               <p id="anime-catalog-subheading" class="text-xs text-slate-400">Official artwork &amp; metadata streamed from AniList GraphQL &amp; Jikan API</p>
             </div>
@@ -2424,6 +2464,12 @@
 
         <!-- Full Viewable Profile Content (Only shown when user is logged in) -->
         <div id="profile-unlocked-content" class="space-y-6 hidden">
+
+          <!-- Personal favourite anime shelf -->
+          <section class="glass-panel rounded-2xl p-5 sm:p-6 border border-pink-500/20 space-y-3">
+            <div class="flex items-center justify-between gap-3"><div><h3 class="text-sm font-bold text-white">My Favourite Anime</h3><p class="text-xs text-slate-400 mt-1">Your personal watchlist</p></div><button type="button" onclick="switchDashboardTab('favorites')" class="text-xs text-purple-300 hover:text-white cursor-pointer">Open watchlist</button></div>
+            <div id="profile-favourites-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+          </section>
 
           <!-- Account Security -->
           <section class="glass-panel rounded-2xl p-5 sm:p-6 border border-purple-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -5963,8 +6009,10 @@
 
       // 3. Banner Image
       const bannerImg = $('profile-banner-img');
-      if (bannerImg && u.bannerDataUrl && !AppState.isGuest) {
-        bannerImg.src = u.bannerDataUrl;
+      if (bannerImg) {
+        bannerImg.src = (!AppState.isGuest && u.bannerDataUrl)
+          ? u.bannerDataUrl
+          : 'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1600&q=80';
       }
 
       // 4. Equipped Frame
@@ -6167,6 +6215,7 @@
       }
 
       renderDailyRewardsUI();
+      if (typeof renderPersonalFavouriteShelves === "function") renderPersonalFavouriteShelves();
       if (!AppState.isGuest) {
         renderNotificationsUI();
       }
@@ -12662,7 +12711,11 @@
       }
     ];
 
-    let activeFeaturedHeroIndex = 0;
+    function getDailyFeaturedHeroIndex() {
+      const dayNumber = Math.floor(Date.now() / 86400000);
+      return FEATURED_HERO_ANIME_LIST.length ? dayNumber % FEATURED_HERO_ANIME_LIST.length : 0;
+    }
+    let activeFeaturedHeroIndex = getDailyFeaturedHeroIndex();
     let featuredHeroCarouselTimer = null;
 
     function renderFeaturedHeroShowcase(index) {
@@ -12718,11 +12771,9 @@
     }
 
     function startFeaturedHeroCarousel() {
+      // Keep the recommended anime fixed for the day so click targets never move.
       if (featuredHeroCarouselTimer) clearInterval(featuredHeroCarouselTimer);
-      // Auto-preview every 3 seconds as requested!
-      featuredHeroCarouselTimer = setInterval(() => {
-        nextFeaturedHeroAnime();
-      }, 3000);
+      featuredHeroCarouselTimer = null;
     }
 
     function stopFeaturedHeroCarousel() {
@@ -12758,23 +12809,49 @@
     // 27. FAVORITES PERSISTENCE ENGINE
     // ----------------------------------------------------
     const FAVORITES_KEY = 'soranix_favorites';
-
-    function getFavoritesList() {
-      try {
-        const data = localStorage.getItem(FAVORITES_KEY);
-        return data ? JSON.parse(data) : [];
-      } catch (e) {
-        return [];
-      }
+    function getFavoritesStorageKey() {
+      const uid = auth?.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser.uid : '';
+      const account = uid || (!AppState.isGuest ? String(AppState.user?.username || '').toLowerCase().trim() : '');
+      return account ? `${FAVORITES_KEY}_${account}` : `${FAVORITES_KEY}_guest`;
     }
-
+    function getFavoritesList() {
+      try { const data = localStorage.getItem(getFavoritesStorageKey()); return data ? JSON.parse(data) : []; }
+      catch (e) { return []; }
+    }
     function saveFavoritesList(list) {
-      localStorage.setItem(FAVORITES_KEY, JSON.stringify(list));
+      const safeList = Array.isArray(list) ? list : [];
+      localStorage.setItem(getFavoritesStorageKey(), JSON.stringify(safeList));
       updateStatsCounters();
       const badge = $('sidebar-fav-badge');
-      if (badge) badge.textContent = list.length;
+      if (badge) badge.textContent = String(safeList.length);
+      renderPersonalFavouriteShelves();
     }
-
+    function escapeSoranixText(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function renderPersonalFavouriteShelves() {
+      const list = AppState.isGuest ? [] : getFavoritesList();
+      const homeSection = $('home-favourites-section');
+      const homeGrid = $('home-favourites-grid');
+      const profileGrid = $('profile-favourites-grid');
+      const profileTabGrid = $('content-tab-favourites');
+      const cards = list.map(anime => {
+        const id = Number(anime.id);
+        const title = escapeSoranixText(anime.title?.english || anime.title?.romaji || 'Anime');
+        const poster = escapeSoranixText(anime.coverImage?.extraLarge || anime.coverImage?.large || '');
+        return `<button type="button" class="group relative min-w-0 text-left rounded-xl overflow-hidden glass-card border border-white/10 hover:border-pink-500/50 transition-all" onclick="openAnimeDetailModal(${id})">
+          <span class="block aspect-[3/4] bg-black/40 overflow-hidden"><img src="${poster}" alt="${title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80';"></span>
+          <span class="block p-2.5"><span class="block text-xs font-bold text-white truncate">${title}</span><span class="block text-[10px] text-slate-400">${Number(anime.episodes) || 12} Episodes</span></span>
+        </button>`;
+      }).join('');
+      if (homeSection) homeSection.classList.toggle('hidden', !list.length);
+      if (homeGrid) homeGrid.innerHTML = cards ? list.slice(0,6).map(anime => {
+        const id=Number(anime.id), title=escapeSoranixText(anime.title?.english||anime.title?.romaji||'Anime'), poster=escapeSoranixText(anime.coverImage?.extraLarge||anime.coverImage?.large||'');
+        return `<button type="button" class="group min-w-0 text-left rounded-xl overflow-hidden glass-card border border-white/10" onclick="openAnimeDetailModal(${id})"><span class="block aspect-[3/4] overflow-hidden"><img loading="lazy" src="${poster}" alt="${title}" class="w-full h-full object-cover"></span><span class="block p-2 text-xs font-bold truncate">${title}</span></button>`;
+      }).join('') : '';
+      if (profileGrid) profileGrid.innerHTML = cards || '<p class="col-span-full text-xs text-slate-400 py-3">Your favourites will appear here when you save an anime.</p>';
+      if (profileTabGrid) profileTabGrid.innerHTML = cards || '<div class="glass-panel rounded-xl p-5 text-center text-xs text-slate-400 col-span-full">No favourited anime yet. Use the heart button on an anime to add it to your watchlist.</div>';
+    }
     function isAnimeFavorited(id) {
       if (AppState.isGuest) return false;
       const list = getFavoritesList();
@@ -12815,9 +12892,8 @@
         showToast(`Added "${anime.title.english || anime.title.romaji}" to Favourites!`, 'success');
       }
 
-      if (AppState.currentTab === 'favorites') {
-        renderFavoritesUI();
-      }
+      renderPersonalFavouriteShelves();
+      if (AppState.currentTab === 'favorites') renderFavoritesUI();
     }
 
     function renderFavoritesUI() {
