@@ -483,8 +483,59 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   return (
     <div className="relative w-full h-full flex flex-col bg-black rounded-2xl overflow-hidden select-none">
+      {/* Top Quality & Subtitle Controls Bar (Placed at top with shrink-0 and high z-index so video never clips/overlaps it) */}
+      {(proxiedSubtitles.length > 0 || qualityOptions.length > 1) && !loading && !errorMsg && (
+        <div className="relative z-30 shrink-0 bg-[#07050e]/95 border-b border-white/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-mono font-bold text-purple-300 uppercase tracking-wider">{animeTitle}</span>
+            <span className="text-slate-500 font-mono">•</span>
+            <span className="text-[11px] font-mono text-slate-300">Episode {episodeNumber}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            {proxiedSubtitles.length > 0 && (
+              <div className="flex items-center gap-1.5">
+                <span className="text-slate-400 font-mono uppercase text-[10px]">CC:</span>
+                <select
+                  value={selectedSubtitleIndex}
+                  onChange={(e) => setSelectedSubtitleIndex(Number(e.target.value))}
+                  className="bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-purple-400 cursor-pointer"
+                >
+                  <option value={-1} className="bg-[#0a0714]">Off</option>
+                  {proxiedSubtitles.map((sub, idx) => (
+                    <option key={`${sub.lang}-${idx}`} value={idx} className="bg-[#0a0714]">
+                      {sub.lang}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            <div className="flex items-center gap-1">
+              <span className="text-slate-400 font-mono uppercase text-[10px]">Quality:</span>
+              {qualityOptions.map((q) => {
+                const active = selectedQuality.toLowerCase() === q.toLowerCase();
+                return (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => handleQualitySelect(q)}
+                    className={`px-2 py-0.5 rounded-md font-mono font-bold transition-all cursor-pointer ${
+                      active
+                        ? 'bg-purple-600 text-white shadow-accent-glow'
+                        : 'bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    {q === 'auto' ? 'Auto' : q}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Main Video Stage */}
-      <div className="relative flex-1 min-h-0 bg-black flex items-center justify-center">
+      <div className="relative flex-1 min-h-0 bg-black flex items-center justify-center overflow-hidden">
         <video
           ref={videoRef}
           className="w-full h-full object-contain bg-black cursor-pointer"
@@ -585,50 +636,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           </div>
         )}
       </div>
-
-      {/* Clean Quality & Subtitle Controls Bar */}
-      {(proxiedSubtitles.length > 0 || qualityOptions.length > 1) && !loading && !errorMsg && (
-        <div className="bg-[#090613]/95 border-t border-white/10 px-3 py-2 flex flex-wrap items-center justify-end gap-3 text-[11px]">
-          {proxiedSubtitles.length > 0 && (
-            <div className="flex items-center gap-1.5">
-              <span className="text-slate-400 font-mono uppercase text-[10px]">CC:</span>
-              <select
-                value={selectedSubtitleIndex}
-                onChange={(e) => setSelectedSubtitleIndex(Number(e.target.value))}
-                className="bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-purple-400 cursor-pointer"
-              >
-                <option value={-1} className="bg-[#0a0714]">Off</option>
-                {proxiedSubtitles.map((sub, idx) => (
-                  <option key={`${sub.lang}-${idx}`} value={idx} className="bg-[#0a0714]">
-                    {sub.lang}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          <div className="flex items-center gap-1">
-            <span className="text-slate-400 font-mono uppercase text-[10px]">Quality:</span>
-            {qualityOptions.map((q) => {
-              const active = selectedQuality.toLowerCase() === q.toLowerCase();
-              return (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => handleQualitySelect(q)}
-                  className={`px-2 py-0.5 rounded-md font-mono font-bold transition-all cursor-pointer ${
-                    active
-                      ? 'bg-purple-600 text-white'
-                      : 'bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white'
-                  }`}
-                >
-                  {q === 'auto' ? 'Auto' : q}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
     </div>
   );
 };

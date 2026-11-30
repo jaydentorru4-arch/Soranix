@@ -35,3 +35,17 @@
     box-shadow: 0 0 20px rgba(133, 0, 255, 0.45);
   }
 }
+
+/* Player-Only Fullscreen Rules */
+:fullscreen,
+:-webkit-full-screen,
+:-moz-full-screen {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #000 !important;
+  z-index: 99999 !important;
+}

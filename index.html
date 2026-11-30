@@ -4892,11 +4892,24 @@
       }
     }
 
-    function saveContinueWatching(anime, episodeNumber) {
+    function removeContinueWatchingItem(event, animeId) {
+      event.stopPropagation();
+      if (AppState.isGuest) return;
+      try {
+        const list = getContinueWatchingList().filter(item => item.animeId !== animeId);
+        localStorage.setItem(`soranix_continue_${AppState.user.username.toLowerCase()}`, JSON.stringify(list));
+        renderContinueWatchingUI();
+        showToast('Removed from continue watching', 'info');
+      } catch (e) {}
+    }
+    window.removeContinueWatchingItem = removeContinueWatchingItem;
+
+    function saveContinueWatching(anime, episodeNumber, currentTime = 0, duration = 0) {
       if (AppState.isGuest || !anime) return;
       try {
         const list = getContinueWatchingList();
         const existingIdx = list.findIndex(item => item.animeId === anime.id);
+        const percent = duration > 0 ? Math.min(100, Math.max(1, Math.round((currentTime / duration) * 100))) : Math.min(100, Math.max(1, Math.round((episodeNumber / (anime.episodes || 12)) * 100)));
         const newItem = {
           animeId: anime.id,
           title: anime.title?.english || anime.title?.romaji || 'Anime',
@@ -4904,6 +4917,9 @@
           bannerImage: anime.bannerImage || '',
           episodeNumber: episodeNumber || 1,
           totalEpisodes: anime.episodes || 12,
+          currentTime: currentTime || 0,
+          duration: duration || 0,
+          percent,
           updatedAt: Date.now()
         };
         if (existingIdx >= 0) {
@@ -4931,7 +4947,10 @@
 
       section.classList.remove('hidden');
       grid.innerHTML = list.map(item => `
-        <div onclick="launchAnimePlayer(${item.animeId}, ${item.episodeNumber})" class="glass-card rounded-2xl p-3 border border-white/10 hover:border-purple-500/40 transition-all cursor-pointer flex items-center gap-3.5 group">
+        <div onclick="launchAnimePlayer(${item.animeId}, ${item.episodeNumber}, ${item.currentTime || 0})" class="glass-card rounded-2xl p-3 border border-white/10 hover:border-purple-500/40 transition-all cursor-pointer flex items-center gap-3.5 group relative">
+          <button type="button" onclick="removeContinueWatchingItem(event, ${item.animeId})" class="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/70 hover:bg-red-600 text-slate-300 hover:text-white flex items-center justify-center text-[10px] transition-all opacity-0 group-hover:opacity-100 cursor-pointer z-10" title="Remove">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
           <div class="w-16 h-20 rounded-xl bg-black/60 overflow-hidden relative shrink-0">
             <img src="${item.coverImage}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" alt="${item.title}" onerror="this.src='https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80';" />
             <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -4941,10 +4960,10 @@
           <div class="min-w-0 flex-1 space-y-1">
             <span class="text-[10px] font-mono text-purple-400 font-bold uppercase block">Resume Episode ${item.episodeNumber}</span>
             <h4 class="text-xs font-bold text-white truncate group-hover:text-purple-300 transition-colors">${item.title}</h4>
-            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-1">
-              <div class="h-full bg-purple-600" style="width: ${Math.min(100, Math.round((item.episodeNumber / item.totalEpisodes) * 100))}%"></div>
+            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-1 relative">
+              <div class="h-full bg-purple-600 rounded-full" style="width: ${item.percent || 10}%"></div>
             </div>
-            <span class="text-[9px] text-slate-400 font-mono block">${item.episodeNumber} / ${item.totalEpisodes} Episodes</span>
+            <span class="text-[9px] text-slate-400 font-mono block">Episode ${item.episodeNumber} &bull; ${item.percent || 0}% Watched</span>
           </div>
         </div>
       `).join('');
@@ -11910,7 +11929,7 @@
       setPlayerWatchState(false);
     }
 
-    function launchAnimePlayer(animeId, episode = 1) {
+    function launchAnimePlayer(animeId, episode = 1, resumeTime = 0) {
       const anime = findAnimeById(animeId);
       if (!anime) return;
 
@@ -11924,6 +11943,9 @@
       const video = $('soranix-html5-video');
       if (video) {
         video.poster = anime.bannerImage || anime.coverImage?.extraLarge || '';
+        if (resumeTime > 0) {
+          video.currentTime = resumeTime;
+        }
       }
 
       playAnimeEpisode(title, episode);
@@ -12444,6 +12466,10 @@
         if (tot && video.duration) tot.textContent = formatVideoTime(video.duration);
         if (slider && video.duration) {
           slider.value = (video.currentTime / video.duration) * 100;
+        }
+
+        if (AppState.activePlayerAnime && video.currentTime > 2 && video.duration > 0) {
+          saveContinueWatching(AppState.activePlayerAnime, AppState.activePlayerEpisode || 1, video.currentTime, video.duration);
         }
       });
 
