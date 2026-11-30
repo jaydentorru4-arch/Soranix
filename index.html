@@ -12754,6 +12754,7 @@
     }
     let activeFeaturedHeroIndex = getDailyFeaturedHeroIndex();
     let activeFeaturedHeroAnimeId = Number(FEATURED_HERO_ANIME_LIST[activeFeaturedHeroIndex]?.id) || null;
+    let activeFeaturedHeroAnime = FEATURED_HERO_ANIME_LIST[activeFeaturedHeroIndex] || null;
     let featuredHeroCarouselTimer = null;
     let featuredHeroShuffleBag = [];
 
@@ -12802,6 +12803,7 @@
       }
       if (!anime || !Number.isFinite(Number(anime.id))) return;
       activeFeaturedHeroAnimeId = Number(anime.id);
+      activeFeaturedHeroAnime = anime;
       const curatedIndex = FEATURED_HERO_ANIME_LIST.findIndex(item => Number(item.id) === activeFeaturedHeroAnimeId);
       activeFeaturedHeroIndex = curatedIndex >= 0 ? curatedIndex : -1;
 
@@ -12875,17 +12877,17 @@
     }
 
     function playFeaturedHeroAnime() {
-      const anime = FEATURED_HERO_ANIME_LIST[activeFeaturedHeroIndex];
+      const anime = activeFeaturedHeroAnime;
       if (anime) launchAnimePlayer(anime.id, 1);
     }
 
     function openFeaturedHeroAnimeDetail() {
-      const anime = FEATURED_HERO_ANIME_LIST[activeFeaturedHeroIndex];
+      const anime = activeFeaturedHeroAnime;
       if (anime) openAnimeDetailModal(anime.id);
     }
 
     function toggleFeaturedHeroFavorite() {
-      const anime = FEATURED_HERO_ANIME_LIST[activeFeaturedHeroIndex];
+      const anime = activeFeaturedHeroAnime;
       if (anime) {
         toggleFavoriteAnime(anime);
         const favIcon = $('anime-hero-fav-icon');
