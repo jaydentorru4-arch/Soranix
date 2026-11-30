@@ -2141,132 +2141,7 @@
             </div>
           </div>
 
-          <!-- Personal Anime Library: replaces the old Trending Releases home section -->
-          <section id="personal-anime-library" class="space-y-6">
-            <div class="flex items-center justify-between gap-3">
-              <div><h3 class="text-base sm:text-lg font-display font-extrabold text-white">Your Anime Library</h3><p class="text-[10px] sm:text-xs text-slate-400">Pick up where you left off and keep your anime organised</p></div>
-            </div>
-            <div id="continue-watching-section" class="hidden space-y-3">
-              <div class="flex items-center justify-between">
-                <h4 class="text-sm sm:text-base font-display font-bold text-white flex items-center gap-2"><i class="fa-solid fa-play text-purple-400 text-xs"></i><span>Continue Watching</span></h4>
-                <span class="text-[10px] font-mono text-slate-400">Resume Recent Episodes</span>
-              </div>
-              <div id="continue-watching-grid" class="flex overflow-x-auto pb-3 pt-1 gap-3.5 no-scrollbar scroll-smooth sm:grid sm:grid-cols-2 md:grid-cols-3"></div>
-            </div>
-            <div id="home-favourites-section" class="hidden space-y-3">
-              <div class="flex items-center justify-between gap-3">
-                <div><h4 class="text-sm sm:text-base font-display font-bold text-white flex items-center gap-2"><i class="fa-solid fa-heart text-pink-400"></i> Favourited Anime</h4><p class="text-[10px] text-slate-400">Anime you have liked</p></div>
-                <button type="button" onclick="switchDashboardTab('favorites')" class="text-xs text-purple-300 hover:text-white cursor-pointer">View all</button>
-              </div>
-              <div id="home-favourites-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3"></div>
-            </div>
-            <div id="home-watchlist-section" class="hidden space-y-3">
-              <div class="flex items-center justify-between gap-3">
-                <div><h4 class="text-sm sm:text-base font-display font-bold text-white flex items-center gap-2"><i class="fa-solid fa-bookmark text-purple-300"></i> Anime Watchlist</h4><p class="text-[10px] text-slate-400">Anime you plan to watch</p></div>
-                <button type="button" onclick="switchDashboardTab('profile'); setTimeout(() => document.getElementById('profile-watchlist-grid')?.scrollIntoView({behavior:'smooth',block:'start'}), 180)" class="text-xs text-purple-300 hover:text-white cursor-pointer">View all</button>
-              </div>
-              <div id="home-watchlist-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3"></div>
-            </div>
-          </section>
-
-          <!-- Daily featured recommendation -->
-          <div 
-            id="anime-hero-banner" 
-            class="relative rounded-3xl overflow-hidden border border-purple-500/30 glass-card shadow-2xl transition-all duration-500 min-h-[280px] sm:min-h-[340px] flex items-end group"
-            onmouseenter="stopFeaturedHeroCarousel()"
-            onmouseleave="startFeaturedHeroCarousel()"
-          >
-            <!-- Background Artwork (Real Official Artwork) -->
-            <img 
-              id="anime-hero-bg" 
-              src="https://s4.anilist.co/file/anilistcdn/media/anime/banner/154587-ivXNJ23SM1xB.jpg" 
-              alt="Hero Anime Banner" 
-              class="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.65] transition-all duration-700 select-none" 
-              onerror="this.onerror=null; this.src='https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx154587-qQTzQnEJJ3oB.jpg';" 
-            />
-            <div class="absolute inset-0 bg-gradient-to-t from-[#05030B] via-[#05030B]/70 to-transparent"></div>
-            <div class="absolute inset-0 bg-gradient-to-r from-[#05030B]/95 via-[#05030B]/60 to-transparent"></div>
-
-            <!-- Carousel Next / Previous Nav Controls -->
-            <button 
-              type="button"
-              onclick="prevFeaturedHeroAnime()" 
-              class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-purple-600/80 border border-white/20 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-md shadow-md opacity-75 hover:opacity-100" 
-              title="Previous Anime (3s Auto-Preview)"
-            >
-              <i class="fa-solid fa-chevron-left text-xs"></i>
-            </button>
-            <button 
-              type="button"
-              onclick="nextFeaturedHeroAnime()" 
-              class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-purple-600/80 border border-white/20 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-md shadow-md opacity-75 hover:opacity-100" 
-              title="Next Anime (3s Auto-Preview)"
-            >
-              <i class="fa-solid fa-chevron-right text-xs"></i>
-            </button>
-
-            <!-- Top Indicator Bar with Score & 3-Second Countdown Dots -->
-            <div class="absolute top-4 right-4 sm:right-6 z-20 flex items-center gap-3">
-              <span id="anime-hero-score" class="px-2.5 py-1 rounded-xl bg-black/75 text-purple-200 border border-purple-500/40 text-xs font-mono font-bold flex items-center gap-1 shadow-sm backdrop-blur-md">
-                <i class="fa-solid fa-star text-[10px] text-purple-400"></i>
-                <span>9.1</span>
-              </span>
-              <div id="hero-carousel-dots" class="flex items-center gap-1.5 p-1 rounded-full bg-black/50 backdrop-blur-md border border-white/10">
-                <span onclick="renderFeaturedHeroShowcase(0)" class="hero-carousel-dot w-6 h-1.5 rounded-full bg-accent transition-all cursor-pointer"></span>
-                <span onclick="renderFeaturedHeroShowcase(1)" class="hero-carousel-dot w-2 h-1.5 rounded-full bg-white/20 hover:bg-white/40 transition-all cursor-pointer"></span>
-                <span onclick="renderFeaturedHeroShowcase(2)" class="hero-carousel-dot w-2 h-1.5 rounded-full bg-white/20 hover:bg-white/40 transition-all cursor-pointer"></span>
-                <span onclick="renderFeaturedHeroShowcase(3)" class="hero-carousel-dot w-2 h-1.5 rounded-full bg-white/20 hover:bg-white/40 transition-all cursor-pointer"></span>
-                <span onclick="renderFeaturedHeroShowcase(4)" class="hero-carousel-dot w-2 h-1.5 rounded-full bg-white/20 hover:bg-white/40 transition-all cursor-pointer"></span>
-              </div>
-            </div>
-
-            <!-- Hero Banner Content -->
-            <div class="relative z-10 p-6 sm:p-8 space-y-3 max-w-2xl pl-12 sm:pl-16">
-              
-              <!-- Genre Tags -->
-              <div id="anime-hero-genres" class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2 py-0.5 rounded-md bg-purple-950/80 border border-purple-500/30 text-[10px] font-mono text-purple-300">Adventure</span>
-                <span class="px-2 py-0.5 rounded-md bg-purple-950/80 border border-purple-500/30 text-[10px] font-mono text-purple-300">Drama</span>
-                <span class="px-2 py-0.5 rounded-md bg-purple-950/80 border border-purple-500/30 text-[10px] font-mono text-purple-300">Fantasy</span>
-              </div>
-
-              <h3 id="anime-hero-title" class="text-2xl sm:text-3xl lg:text-4xl font-display font-black text-white leading-tight">
-                Frieren: Beyond Journey's End
-              </h3>
-
-              <p id="anime-hero-desc" class="text-xs sm:text-sm text-slate-300 line-clamp-2 max-w-xl leading-relaxed">
-                An elf mage embarks on a poignant quest across the galaxy to understand the fleeting lives of mortals and the comrades she left behind.
-              </p>
-
-              <div class="flex flex-wrap items-center gap-3 pt-2">
-                <button 
-                  id="anime-hero-btn-play"
-                  onclick="playFeaturedHeroAnime()" 
-                  class="px-6 py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-xs font-extrabold uppercase tracking-wider text-white shadow-accent-strong cursor-pointer hover:scale-105 active:scale-95 transition-all flex items-center gap-2.5"
-                >
-                  <i class="fa-solid fa-circle-play text-sm"></i>
-                  <span>Stream Series</span>
-                </button>
-                <button 
-                  id="anime-hero-btn-info"
-                  onclick="openFeaturedHeroAnimeDetail()" 
-                  class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold text-white transition-all cursor-pointer flex items-center gap-2"
-                >
-                  <i class="fa-solid fa-circle-info text-accent text-xs"></i>
-                  <span>Details &amp; Trailer</span>
-                </button>
-                <button 
-                  id="anime-hero-btn-fav"
-                  onclick="toggleFeaturedHeroFavorite()" 
-                  class="p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-purple-400 hover:text-purple-300 transition-all cursor-pointer"
-                  title="Bookmark to Favourites"
-                >
-                  <i id="anime-hero-fav-icon" class="fa-regular fa-heart text-base"></i>
-                </button>
-              </div>
-            </div>
-          </div>
-
+          <!-- Main anime browsing area: catalogue replaces the old personal shelves -->
           <!-- Catalog Search Bar & Category Filter Engine -->
           <div class="space-y-4">
             
@@ -2406,9 +2281,9 @@
           <div class="flex items-center justify-between pt-2">
             <div>
               <h4 id="anime-catalog-heading" class="text-lg font-display font-bold text-white flex items-center gap-2">
-                <span>Anime Catalogue</span>
+                <span>Recommended Anime</span>
               </h4>
-              <p id="anime-catalog-subheading" class="text-xs text-slate-400">Official artwork &amp; metadata streamed from AniList GraphQL &amp; Jikan API</p>
+              <p id="anime-catalog-subheading" class="text-xs text-slate-400">Discover anime selected from the latest AniList catalogue</p>
             </div>
             <div id="anime-catalog-loading-indicator" class="hidden items-center gap-2 text-xs text-purple-300 font-mono">
               <i class="fa-solid fa-circle-notch animate-spin text-purple-400"></i>
@@ -2434,6 +2309,106 @@
               Reset Search Filter
             </button>
           </div>
+
+
+          <!-- Daily featured recommendation -->
+          <div 
+            id="anime-hero-banner" 
+            class="relative rounded-3xl overflow-hidden border border-purple-500/30 glass-card shadow-2xl transition-all duration-500 min-h-[280px] sm:min-h-[340px] flex items-end group"
+            onmouseenter="stopFeaturedHeroCarousel()"
+            onmouseleave="startFeaturedHeroCarousel()"
+          >
+            <!-- Background Artwork (Real Official Artwork) -->
+            <img 
+              id="anime-hero-bg" 
+              src="https://s4.anilist.co/file/anilistcdn/media/anime/banner/154587-ivXNJ23SM1xB.jpg" 
+              alt="Hero Anime Banner" 
+              class="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.65] transition-all duration-700 select-none" 
+              onerror="this.onerror=null; this.src='https://s4.anilist.co/file/anilistcdn/media/anime/cover/large/bx154587-qQTzQnEJJ3oB.jpg';" 
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#05030B] via-[#05030B]/70 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-[#05030B]/95 via-[#05030B]/60 to-transparent"></div>
+
+            <!-- Carousel Next / Previous Nav Controls -->
+            <button 
+              type="button"
+              onclick="prevFeaturedHeroAnime()" 
+              class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-purple-600/80 border border-white/20 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-md shadow-md opacity-75 hover:opacity-100" 
+              title="Previous Anime (3s Auto-Preview)"
+            >
+              <i class="fa-solid fa-chevron-left text-xs"></i>
+            </button>
+            <button 
+              type="button"
+              onclick="nextFeaturedHeroAnime()" 
+              class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-purple-600/80 border border-white/20 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-md shadow-md opacity-75 hover:opacity-100" 
+              title="Next Anime (3s Auto-Preview)"
+            >
+              <i class="fa-solid fa-chevron-right text-xs"></i>
+            </button>
+
+            <!-- Top Indicator Bar with Score & 3-Second Countdown Dots -->
+            <div class="absolute top-4 right-4 sm:right-6 z-20 flex items-center gap-3">
+              <span id="anime-hero-score" class="px-2.5 py-1 rounded-xl bg-black/75 text-purple-200 border border-purple-500/40 text-xs font-mono font-bold flex items-center gap-1 shadow-sm backdrop-blur-md">
+                <i class="fa-solid fa-star text-[10px] text-purple-400"></i>
+                <span>9.1</span>
+              </span>
+              <div id="hero-carousel-dots" class="flex items-center gap-1.5 p-1 rounded-full bg-black/50 backdrop-blur-md border border-white/10">
+                <span onclick="renderFeaturedHeroShowcase(0)" class="hero-carousel-dot w-6 h-1.5 rounded-full bg-accent transition-all cursor-pointer"></span>
+                <span onclick="renderFeaturedHeroShowcase(1)" class="hero-carousel-dot w-2 h-1.5 rounded-full bg-white/20 hover:bg-white/40 transition-all cursor-pointer"></span>
+                <span onclick="renderFeaturedHeroShowcase(2)" class="hero-carousel-dot w-2 h-1.5 rounded-full bg-white/20 hover:bg-white/40 transition-all cursor-pointer"></span>
+                <span onclick="renderFeaturedHeroShowcase(3)" class="hero-carousel-dot w-2 h-1.5 rounded-full bg-white/20 hover:bg-white/40 transition-all cursor-pointer"></span>
+                <span onclick="renderFeaturedHeroShowcase(4)" class="hero-carousel-dot w-2 h-1.5 rounded-full bg-white/20 hover:bg-white/40 transition-all cursor-pointer"></span>
+              </div>
+            </div>
+
+            <!-- Hero Banner Content -->
+            <div class="relative z-10 p-6 sm:p-8 space-y-3 max-w-2xl pl-12 sm:pl-16">
+              
+              <!-- Genre Tags -->
+              <div id="anime-hero-genres" class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md bg-purple-950/80 border border-purple-500/30 text-[10px] font-mono text-purple-300">Adventure</span>
+                <span class="px-2 py-0.5 rounded-md bg-purple-950/80 border border-purple-500/30 text-[10px] font-mono text-purple-300">Drama</span>
+                <span class="px-2 py-0.5 rounded-md bg-purple-950/80 border border-purple-500/30 text-[10px] font-mono text-purple-300">Fantasy</span>
+              </div>
+
+              <h3 id="anime-hero-title" class="text-2xl sm:text-3xl lg:text-4xl font-display font-black text-white leading-tight">
+                Frieren: Beyond Journey's End
+              </h3>
+
+              <p id="anime-hero-desc" class="text-xs sm:text-sm text-slate-300 line-clamp-2 max-w-xl leading-relaxed">
+                An elf mage embarks on a poignant quest across the galaxy to understand the fleeting lives of mortals and the comrades she left behind.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-3 pt-2">
+                <button 
+                  id="anime-hero-btn-play"
+                  onclick="playFeaturedHeroAnime()" 
+                  class="px-6 py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-xs font-extrabold uppercase tracking-wider text-white shadow-accent-strong cursor-pointer hover:scale-105 active:scale-95 transition-all flex items-center gap-2.5"
+                >
+                  <i class="fa-solid fa-circle-play text-sm"></i>
+                  <span>Stream Series</span>
+                </button>
+                <button 
+                  id="anime-hero-btn-info"
+                  onclick="openFeaturedHeroAnimeDetail()" 
+                  class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold text-white transition-all cursor-pointer flex items-center gap-2"
+                >
+                  <i class="fa-solid fa-circle-info text-accent text-xs"></i>
+                  <span>Details &amp; Trailer</span>
+                </button>
+                <button 
+                  id="anime-hero-btn-fav"
+                  onclick="toggleFeaturedHeroFavorite()" 
+                  class="p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-purple-400 hover:text-purple-300 transition-all cursor-pointer"
+                  title="Bookmark to Favourites"
+                >
+                  <i id="anime-hero-fav-icon" class="fa-regular fa-heart text-base"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
         </div>
 
       </section>
@@ -2478,15 +2453,7 @@
         <!-- Full Viewable Profile Content (Only shown when user is logged in) -->
         <div id="profile-unlocked-content" class="space-y-6 hidden">
 
-          <!-- Personal favourite anime shelf -->
-          <section class="glass-panel rounded-2xl p-5 sm:p-6 border border-pink-500/20 space-y-3">
-            <div class="flex items-center justify-between gap-3"><div><h3 class="text-sm font-bold text-white">My Favourite Anime</h3><p class="text-xs text-slate-400 mt-1">Your personal watchlist</p></div><button type="button" onclick="switchDashboardTab('favorites')" class="text-xs text-purple-300 hover:text-white cursor-pointer">Open watchlist</button></div>
-            <div id="profile-favourites-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
-          </section>
-          <section class="glass-panel rounded-2xl p-5 sm:p-6 border border-purple-500/20 space-y-3">
-            <div><h3 class="text-sm font-bold text-white">My Anime Watchlist</h3><p class="text-xs text-slate-400 mt-1">Anime you have saved to watch later</p></div>
-            <div id="profile-watchlist-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
-          </section>
+          <!-- Personal anime shelves removed; saved data remains available to account features. -->
 
           <!-- Account Security -->
           <section class="glass-panel rounded-2xl p-5 sm:p-6 border border-purple-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -8615,6 +8582,9 @@
               </div>
             </div>
             <div class="shrink-0 flex items-center gap-2">
+              <button type="button" onclick="openUserProfilePreviewModal('${uName}')" class="px-3 py-1 rounded-xl text-xs font-bold text-purple-100 bg-purple-950/70 hover:bg-purple-800 border border-purple-500/30 transition-all cursor-pointer" title="View Profile">
+                <i class="fa-solid fa-user text-[10px] mr-1"></i> View Profile
+              </button>
               ${btnHtml}
             </div>
           </div>
