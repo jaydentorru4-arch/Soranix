@@ -5052,6 +5052,14 @@
     // 3. DASHBOARD TABS SWITCHER
     // ----------------------------------------------------
     function switchDashboardTab(tabName) {
+      // Anime discovery and playback stay public; account features require sign-in.
+      const accountRequiredTabs = ['profile', 'friends', 'favorites', 'rewards', 'shop'];
+      if (AppState.isGuest && accountRequiredTabs.includes(tabName)) {
+        showToast('Create an account or sign in to use this feature. Anime browsing and watching remain free.', 'info');
+        openAuthModal('login');
+        return;
+      }
+
       // Access Guard: protect admin tab
       if (tabName === 'admin' && (AppState.isGuest || !canAccessAdminPanel(AppState.user))) {
         openAdminTab();
@@ -8763,6 +8771,12 @@
       const targetUser = users[key] || Object.values(users).find(u => u.username.toLowerCase() === key);
       if (!targetUser) return;
 
+      // Only the verified platform owner can remove a staff assignment.
+      // Keep the protected owner identity untouched and clear every delegated flag.
+      if (isOwner(targetUser)) {
+        showToast('The Platform Owner role cannot be revoked.', 'error');
+        return;
+      }
       targetUser.staffRole = '';
       targetUser.role = '';
       targetUser.title = 'Novice Voyager';
@@ -8770,7 +8784,18 @@
       targetUser.isOwner = false;
       users[targetUser.username.toLowerCase()] = targetUser;
       saveUsersDB(users);
-      saveUserToFirestore(targetUser).catch(error => console.warn('Role revoke Firestore sync notice:', error));
+      saveUserToFirestore(targetUser).catch(error => {
+        console.warn('Role revoke Firestore sync notice:', error);
+        showToast('Role removed locally, but cloud sync failed. Check Firestore permissions.', 'error');
+      });
+
+      // If the affected staff member is signed in on this device, remove panel
+      // access immediately rather than waiting for the next login.
+      if (auth.currentUser && (targetUser.authUid || targetUser.id) === auth.currentUser.uid) {
+        AppState.user = { ...AppState.user, ...targetUser, isAdmin: false, isOwner: false };
+        if (AppState.currentTab === 'admin') switchDashboardTab('home');
+        updateViewableProfileUI();
+      }
 
       addNotification(targetUser.username, {
         title: 'Staff Role Revoked',
@@ -12022,6 +12047,11 @@
 
     function toggleFavoriteAnime(anime) {
       if (!anime) return;
+      if (AppState.isGuest || !auth.currentUser || auth.currentUser.isAnonymous) {
+        showToast('Sign in to save anime to your Favourites. You can still browse and watch without an account.', 'info');
+        openAuthModal('login');
+        return;
+      }
       let list = getFavoritesList();
       const numId = parseInt(anime.id, 10);
       const exists = list.some(item => item.id === numId);
