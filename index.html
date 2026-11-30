@@ -12883,10 +12883,10 @@
           <button type="button" onclick="event.stopPropagation(); ${action}" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/75 hover:bg-purple-600 text-white flex items-center justify-center text-xs cursor-pointer" title="Remove from ${type === 'watchlist' ? 'watchlist' : 'favourites'}"><i class="fa-solid ${icon} ${colour}"></i></button>
         </div>`;
       }).join('');
-      if (homeFavSection) homeFavSection.classList.toggle('hidden', favourites.length === 0);
-      if (homeFavGrid) homeFavGrid.innerHTML = renderCards(favourites.slice(0, 6), 'favourites');
-      if (homeWatchSection) homeWatchSection.classList.toggle('hidden', watchlist.length === 0);
-      if (homeWatchGrid) homeWatchGrid.innerHTML = renderCards(watchlist.slice(0, 6), 'watchlist');
+      if (homeFavSection) homeFavSection.classList.toggle('hidden', AppState.isGuest);
+      if (homeFavGrid) homeFavGrid.innerHTML = renderCards(favourites.slice(0, 6), 'favourites') || '<p class="col-span-full text-xs text-slate-400 py-3">No favourites yet. Open an anime and select Add to Favourites.</p>';
+      if (homeWatchSection) homeWatchSection.classList.toggle('hidden', AppState.isGuest);
+      if (homeWatchGrid) homeWatchGrid.innerHTML = renderCards(watchlist.slice(0, 6), 'watchlist') || '<p class="col-span-full text-xs text-slate-400 py-3">Your watchlist is empty. Open an anime and select Add to Watchlist.</p>';
       if (profileGrid) profileGrid.innerHTML = renderCards(favourites.slice(0, 8), 'favourites') || '<p class="col-span-full text-xs text-slate-400 py-3">Your favourites will appear here when you save an anime.</p>';
       if (profileWatchGrid) profileWatchGrid.innerHTML = renderCards(watchlist, 'watchlist') || '<p class="col-span-full text-xs text-slate-400 py-3">Your watchlist is empty. Add anime using the Add to Watchlist button.</p>';
       if (profileTabGrid) profileTabGrid.innerHTML = renderCards(favourites, 'favourites') || '<div class="glass-panel rounded-xl p-5 text-center text-xs text-slate-400 col-span-full">No favourited anime yet. Use the heart button on an anime to add it to your favourites.</div>';
