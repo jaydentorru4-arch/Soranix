@@ -5918,6 +5918,13 @@
       }
     }
 
+    function normalizeSoranixFrameName(value) {
+      const raw = String(value || 'galaxy').trim().toLowerCase().replace(/^frame-/, '');
+      const safe = raw.replace(/[^a-z0-9_-]/g, '');
+      const knownFrames = ["default","standard","cyberpunk","galaxy","flame","crown","void","supersaiyan","sharingan","waterdragon","cursedenergy","sandevistan","sakura","lightning","blooddemon","iceempress","solarflare","neondemon","phoenix","prism","cybergrid","moonlight","toxic","angel","dragonslayer","titanarmor","ninetails","shadowgarden","mechacore"];
+      return knownFrames.includes(safe) ? safe : 'galaxy';
+    }
+
     // ----------------------------------------------------
     // 7. VIEWABLE PROFILE UI UPDATER
     // ----------------------------------------------------
@@ -6018,7 +6025,7 @@
       // 4. Equipped Frame
       const frameWrapper = $('pfp-frame-wrapper');
       const flyoutFrameWrapper = $('flyout-frame-wrapper');
-      const curFrame = AppState.isGuest ? 'default' : (u.equippedFrame || 'galaxy');
+      const curFrame = AppState.isGuest ? 'default' : normalizeSoranixFrameName(u.equippedFrame);
       if (frameWrapper) {
         frameWrapper.className = `pfp-frame-container frame-${curFrame} p-1.5 transition-all duration-300`;
       }
@@ -6419,7 +6426,7 @@
       if (previewBio) previewBio.textContent = bioVal;
 
       if (previewFrame) {
-        previewFrame.className = `pfp-frame-container frame-${AppState.draft.equippedFrame} p-1 transition-all duration-300 shrink-0`;
+        previewFrame.className = `pfp-frame-container frame-${normalizeSoranixFrameName(AppState.draft.equippedFrame)} p-1 transition-all duration-300 shrink-0`;
       }
 
       if (AppState.draft.avatarDataUrl && previewImg && previewS) {
@@ -7848,7 +7855,7 @@
 
       const frameWrapper = $('shop-preview-frame-wrapper');
       if (frameWrapper) {
-        frameWrapper.className = `pfp-frame-container frame-${previewFrame} p-1 shrink-0 rounded-full bg-black/40`;
+        frameWrapper.className = `pfp-frame-container frame-${normalizeSoranixFrameName(previewFrame)} p-1 shrink-0 rounded-full bg-black/40`;
       }
 
       const sBadge = $('shop-preview-s-badge');
@@ -7878,7 +7885,7 @@
       // 2. Global Chat Broadcast Simulation
       const chatFrame = $('shop-preview-chat-frame');
       if (chatFrame) {
-        chatFrame.className = `pfp-frame-container frame-${previewFrame} p-0.5 shrink-0 rounded-full`;
+        chatFrame.className = `pfp-frame-container frame-${normalizeSoranixFrameName(previewFrame)} p-0.5 shrink-0 rounded-full`;
       }
 
       const chatS = $('shop-preview-chat-s');
@@ -8052,7 +8059,7 @@
                 title="View Voyager Profile"
               >
                 <!-- Avatar & Frame Preview (Circular) -->
-                <div class="pfp-frame-container frame-${m.senderFrame || 'galaxy'} p-0.5 shrink-0 rounded-full">
+                <div class="pfp-frame-container frame-${normalizeSoranixFrameName(m.senderFrame)} p-0.5 shrink-0 rounded-full">
                   <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-purple-800 to-indigo-600 flex items-center justify-center text-white text-[10px] font-bold overflow-hidden">
                     ${m.senderAvatar ? `<img src="${m.senderAvatar}" class="w-full h-full object-cover rounded-full" alt="User" />` : `<span>${m.sender[0].toUpperCase()}</span>`}
                   </div>
@@ -8248,7 +8255,7 @@
       if (animeEl) animeEl.textContent = targetUser.animeWatched || 0;
 
       if (frameEl) {
-        frameEl.className = `pfp-frame-container frame-${targetUser.equippedFrame || 'galaxy'} p-1 mb-3 rounded-full`;
+        frameEl.className = `pfp-frame-container frame-${normalizeSoranixFrameName(targetUser.equippedFrame)} p-1 mb-3 rounded-full`;
       }
 
       const avatarSrc = targetUser.avatarDataUrl || targetUser.photoURL || null;
@@ -8386,7 +8393,7 @@
             return `
               <div class="glass-card rounded-2xl p-4 border border-white/10 hover:border-purple-400/50 transition-all flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                  <div class="pfp-frame-container frame-${fData.equippedFrame || 'galaxy'} p-0.5 shrink-0 rounded-full">
+                  <div class="pfp-frame-container frame-${normalizeSoranixFrameName(fData.equippedFrame)} p-0.5 shrink-0 rounded-full">
                     <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-800 to-indigo-600 flex items-center justify-center text-white text-xs font-bold overflow-hidden">
                       ${fData.avatarDataUrl ? `<img src="${fData.avatarDataUrl}" class="w-full h-full object-cover rounded-full" alt="${fName}" />` : `<span>${fName[0].toUpperCase()}</span>`}
                     </div>
@@ -8579,7 +8586,7 @@
         return `
           <div class="glass-card rounded-2xl p-3 border border-purple-500/30 flex items-center justify-between gap-3 hover:bg-purple-950/30 transition-all">
             <div onclick="openUserProfilePreviewModal('${uName}')" class="flex items-center gap-3 cursor-pointer group">
-              <div class="pfp-frame-container frame-${frame} p-0.5 shrink-0">
+              <div class="pfp-frame-container frame-${normalizeSoranixFrameName(frame)} p-0.5 shrink-0">
                 ${avatarHtml}
               </div>
               <div>
@@ -8791,7 +8798,7 @@
 
       if (nameEl) nameEl.textContent = friendUsername;
       if (rankEl) rankEl.textContent = `Lv ${friendData.level || 1} &bull; ${friendData.title || 'Novice Voyager'}`;
-      if (frameEl) frameEl.className = `pfp-frame-container frame-${friendData.equippedFrame || 'galaxy'} p-0.5 shrink-0`;
+      if (frameEl) frameEl.className = `pfp-frame-container frame-${normalizeSoranixFrameName(friendData.equippedFrame)} p-0.5 shrink-0`;
 
       if (friendData.avatarDataUrl && imgEl && sBadge) {
         imgEl.src = friendData.avatarDataUrl;
@@ -9514,7 +9521,7 @@
           <div class="glass-card rounded-2xl p-4 border border-white/5 hover:border-purple-500/30 transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             
             <div class="flex items-center gap-3.5 min-w-0">
-              <div class="pfp-frame-container frame-${u.equippedFrame || 'galaxy'} p-0.5 shrink-0 rounded-full">
+              <div class="pfp-frame-container frame-${normalizeSoranixFrameName(u.equippedFrame)} p-0.5 shrink-0 rounded-full">
                 <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-purple-800 to-indigo-600 flex items-center justify-center text-white font-black text-sm overflow-hidden">
                   ${u.avatarDataUrl ? `<img src="${u.avatarDataUrl}" class="w-full h-full object-cover rounded-full" alt="Avatar" />` : `<span>${(u.username || 'U')[0].toUpperCase()}</span>`}
                 </div>
@@ -9798,7 +9805,7 @@
       container.innerHTML = `
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div class="flex items-center gap-3.5">
-            <div class="pfp-frame-container frame-${u.equippedFrame || 'galaxy'} p-0.5 shrink-0 rounded-full">
+            <div class="pfp-frame-container frame-${normalizeSoranixFrameName(u.equippedFrame)} p-0.5 shrink-0 rounded-full">
               <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-purple-800 to-indigo-600 flex items-center justify-center text-white font-black text-base overflow-hidden">
                 ${u.avatarDataUrl ? `<img src="${u.avatarDataUrl}" class="w-full h-full object-cover rounded-full" alt="Avatar" />` : `<span>${(u.username || 'U')[0].toUpperCase()}</span>`}
               </div>
