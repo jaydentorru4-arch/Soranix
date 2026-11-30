@@ -679,13 +679,7 @@
           <span id="header-toggle-drawer-text" class="hidden sm:inline">Hide Episodes</span>
         </button>
 
-        <button 
-          onclick="togglePlayerBrowserFullscreen()" 
-          class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer text-xs" 
-          title="Toggle Fullscreen (F)"
-        >
-          <i id="player-fullscreen-header-icon" class="fa-solid fa-expand"></i>
-        </button>
+
 
         <button 
           onclick="closeAnimePlayerModal()" 
@@ -798,13 +792,60 @@
               </div>
             </div>
 
+            <!-- Floating Fullscreen Exit Button (Visible only in player-only fullscreen mode) -->
+            <button 
+              id="player-fs-exit-overlay-btn" 
+              onclick="togglePlayerBrowserFullscreen()" 
+              class="hidden absolute top-4 right-4 z-50 px-3 py-1.5 rounded-xl bg-black/80 hover:bg-purple-600 text-white text-xs font-bold transition-all shadow-2xl border border-white/20 backdrop-blur-md cursor-pointer items-center gap-1.5"
+              title="Exit Fullscreen (Esc)"
+            >
+              <i class="fa-solid fa-compress"></i>
+              <span>Exit Fullscreen</span>
+            </button>
+
           </div>
 
           <!-- STREAMLINED CONTROL BAR BELOW VIDEO -->
           <div 
             id="player-control-bar" 
-            class="glass-card rounded-2xl px-4 py-3 border border-white/10 bg-[#0a0714]/90 backdrop-blur-2xl shadow-xl flex flex-col space-y-2.5"
+            class="glass-card rounded-2xl px-4 py-3 border border-white/10 bg-[#0a0714]/90 backdrop-blur-2xl shadow-xl flex flex-col space-y-3 relative z-30"
           >
+            <!-- Top Control Bar (CC Dropdown & Quality Selector - Cleanly above timeline, completely unobstructed by video) -->
+            <div id="player-top-control-bar" class="w-full flex items-center justify-between gap-2.5 pb-2.5 border-b border-white/10 text-xs flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-mono text-purple-400 font-bold uppercase tracking-wider">Stream Quality</span>
+                <span class="text-slate-600 font-mono text-[10px]">&bull;</span>
+                <span id="player-active-source-badge" class="px-2 py-0.5 rounded-md text-[10px] font-mono bg-purple-950/80 text-purple-300 border border-purple-500/30">Auto HD</span>
+              </div>
+
+              <div class="flex items-center gap-3 flex-wrap">
+                <!-- CC Subtitles Selector -->
+                <div class="flex items-center gap-1.5">
+                  <span class="text-slate-400 font-mono uppercase text-[10px] font-bold">CC:</span>
+                  <select 
+                    id="player-cc-select" 
+                    onchange="handlePlayerSubtitleChange(this.value)" 
+                    class="bg-[#120d22] border border-white/15 hover:border-purple-400/60 rounded-lg px-2.5 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-purple-400 cursor-pointer transition-all"
+                  >
+                    <option value="off" class="bg-[#0a0714]">Off</option>
+                    <option value="en" selected class="bg-[#0a0714]">English (Forced)</option>
+                  </select>
+                </div>
+
+                <!-- Quality Buttons: Auto, 1080p, 720p, 480p, 360p -->
+                <div class="flex items-center gap-1">
+                  <span class="text-slate-400 font-mono uppercase text-[10px] font-bold">Quality:</span>
+                  <div id="player-quality-buttons-bar" class="flex items-center gap-1 flex-wrap">
+                    <button type="button" id="quality-btn-auto" onclick="setPlayerQuality('auto')" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-purple-600 text-white shadow-accent-glow cursor-pointer transition-all">Auto</button>
+                    <button type="button" id="quality-btn-1080" onclick="setPlayerQuality('1080p')" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white cursor-pointer transition-all">1080p</button>
+                    <button type="button" id="quality-btn-720" onclick="setPlayerQuality('720p')" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white cursor-pointer transition-all">720p</button>
+                    <button type="button" id="quality-btn-480" onclick="setPlayerQuality('480p')" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white cursor-pointer transition-all">480p</button>
+                    <button type="button" id="quality-btn-360" onclick="setPlayerQuality('360p')" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white cursor-pointer transition-all">360p</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <!-- Timeline Seek Bar Row -->
             <div class="w-full flex items-center gap-3">
               <input 
@@ -891,7 +932,7 @@
                 <span id="player-time-current">00:00</span> / <span id="player-time-total">00:00</span>
               </div>
 
-              <!-- Right Group: Snapshot, Speed Settings, Theater, Fullscreen -->
+              <!-- Right Group: Snapshot, Speed Settings, Single Fullscreen Button -->
               <div class="flex items-center gap-2 flex-wrap">
                 <button 
                   onclick="takeVideoSnapshot()" 
@@ -927,21 +968,14 @@
                   </div>
                 </div>
 
+                <!-- Single Player Fullscreen Button -->
                 <button 
-                  id="player-btn-theater" 
-                  onclick="togglePlayerTheaterMode()" 
-                  class="px-2.5 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 hover:text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer text-xs" 
-                  title="Toggle Expanded Theater Mode"
-                >
-                  <i id="player-btn-theater-icon" class="fa-solid fa-expand text-[11px] text-purple-300"></i>
-                </button>
-
-                <button 
+                  id="player-btn-fullscreen"
                   onclick="togglePlayerBrowserFullscreen()" 
                   class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 hover:text-white flex items-center justify-center transition-all cursor-pointer text-xs" 
                   title="Toggle Fullscreen (F)"
                 >
-                  <i id="player-btn-fullscreen-icon" class="fa-solid fa-up-right-and-down-left-from-center text-[11px]"></i>
+                  <i id="player-btn-fullscreen-icon" class="fa-solid fa-expand text-[11px]"></i>
                 </button>
               </div>
             </div>
@@ -2077,7 +2111,7 @@
               </h4>
               <span class="text-[10px] font-mono text-slate-400">Resume Recent Episodes</span>
             </div>
-            <div id="continue-watching-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
+            <div id="continue-watching-grid" class="flex overflow-x-auto pb-3 pt-1 gap-3.5 no-scrollbar scroll-smooth sm:grid sm:grid-cols-2 md:grid-cols-3">
               <!-- Rendered dynamically -->
             </div>
           </div>
@@ -4883,9 +4917,9 @@
     window.updateGlobalChatOnlineCount = updateGlobalChatOnlineCount;
 
     function getContinueWatchingList() {
-      if (AppState.isGuest) return [];
+      const storageKey = AppState.user?.username ? `soranix_continue_${AppState.user.username.toLowerCase()}` : 'soranix_continue_guest';
       try {
-        const raw = localStorage.getItem(`soranix_continue_${AppState.user.username.toLowerCase()}`);
+        const raw = localStorage.getItem(storageKey);
         return raw ? JSON.parse(raw) : [];
       } catch (e) {
         return [];
@@ -4894,10 +4928,10 @@
 
     function removeContinueWatchingItem(event, animeId) {
       event.stopPropagation();
-      if (AppState.isGuest) return;
+      const storageKey = AppState.user?.username ? `soranix_continue_${AppState.user.username.toLowerCase()}` : 'soranix_continue_guest';
       try {
         const list = getContinueWatchingList().filter(item => item.animeId !== animeId);
-        localStorage.setItem(`soranix_continue_${AppState.user.username.toLowerCase()}`, JSON.stringify(list));
+        localStorage.setItem(storageKey, JSON.stringify(list));
         renderContinueWatchingUI();
         showToast('Removed from continue watching', 'info');
       } catch (e) {}
@@ -4905,7 +4939,8 @@
     window.removeContinueWatchingItem = removeContinueWatchingItem;
 
     function saveContinueWatching(anime, episodeNumber, currentTime = 0, duration = 0) {
-      if (AppState.isGuest || !anime) return;
+      if (!anime) return;
+      const storageKey = AppState.user?.username ? `soranix_continue_${AppState.user.username.toLowerCase()}` : 'soranix_continue_guest';
       try {
         const list = getContinueWatchingList();
         const existingIdx = list.findIndex(item => item.animeId === anime.id);
@@ -4917,8 +4952,8 @@
           bannerImage: anime.bannerImage || '',
           episodeNumber: episodeNumber || 1,
           totalEpisodes: anime.episodes || 12,
-          currentTime: currentTime || 0,
-          duration: duration || 0,
+          currentTime: Math.round(currentTime || 0),
+          duration: Math.round(duration || 0),
           percent,
           updatedAt: Date.now()
         };
@@ -4927,8 +4962,8 @@
         } else {
           list.unshift(newItem);
         }
-        const trimmed = list.slice(0, 6);
-        localStorage.setItem(`soranix_continue_${AppState.user.username.toLowerCase()}`, JSON.stringify(trimmed));
+        const trimmed = list.slice(0, 8);
+        localStorage.setItem(storageKey, JSON.stringify(trimmed));
         renderContinueWatchingUI();
       } catch (e) {}
     }
@@ -4940,15 +4975,15 @@
       if (!section || !grid) return;
 
       const list = getContinueWatchingList();
-      if (AppState.isGuest || list.length === 0) {
+      if (!list || list.length === 0) {
         section.classList.add('hidden');
         return;
       }
 
       section.classList.remove('hidden');
       grid.innerHTML = list.map(item => `
-        <div onclick="launchAnimePlayer(${item.animeId}, ${item.episodeNumber}, ${item.currentTime || 0})" class="glass-card rounded-2xl p-3 border border-white/10 hover:border-purple-500/40 transition-all cursor-pointer flex items-center gap-3.5 group relative">
-          <button type="button" onclick="removeContinueWatchingItem(event, ${item.animeId})" class="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/70 hover:bg-red-600 text-slate-300 hover:text-white flex items-center justify-center text-[10px] transition-all opacity-0 group-hover:opacity-100 cursor-pointer z-10" title="Remove">
+        <div onclick="launchAnimePlayer(${item.animeId}, ${item.episodeNumber}, ${item.currentTime || 0})" class="glass-card rounded-2xl p-3 border border-white/10 hover:border-purple-500/40 transition-all cursor-pointer flex items-center gap-3.5 group relative shrink-0 w-[270px] sm:w-auto">
+          <button type="button" onclick="removeContinueWatchingItem(event, ${item.animeId})" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/80 hover:bg-red-600 text-slate-300 hover:text-white flex items-center justify-center text-xs transition-all opacity-80 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer z-10" title="Remove">
             <i class="fa-solid fa-xmark"></i>
           </button>
           <div class="w-16 h-20 rounded-xl bg-black/60 overflow-hidden relative shrink-0">
@@ -5179,6 +5214,7 @@
         dash.classList.add('flex');
         AppState.currentView = 'dashboard';
         switchDashboardTab(tabToOpen);
+        renderContinueWatchingUI();
         startWatchTracker();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -11661,7 +11697,7 @@
       }).join('');
     }
 
-    function playAnimeEpisode(title, episodeNumber = 1, serverOverride = null) {
+    function playAnimeEpisode(title, episodeNumber = 1, serverOverride = null, resumeTime = 0) {
       const modal = $('anime-video-player-modal');
       const titleEl = $('player-anime-title');
       const subHeadingEl = $('player-subheading-title');
@@ -11866,6 +11902,7 @@
         const posterUrl = anime.bannerImage || anime.coverImage?.extraLarge || '';
         const trackMode = String(AppState.playerTrack || 'SUB').toLowerCase() === 'dub' ? 'dub' : 'sub';
 
+        let lastContinueSave = 0;
         window.SoranixHlsBridge.mountVideoPlayer(reactPlayerRoot, {
           animeTitle: displayTitle,
           anilistId: anilistId || undefined,
@@ -11874,6 +11911,7 @@
           subOrDub: trackMode,
           poster: posterUrl,
           preferredQuality: AppState.playerQuality || 'auto',
+          initialTime: resumeTime || 0,
           onProviderChange: () => {
             const badge = $('player-panel-server-badge');
             if (badge) badge.textContent = 'HD Stream';
@@ -11890,6 +11928,11 @@
             if (cur) cur.textContent = formatVideoTime(curTime);
             if (tot && duration) tot.textContent = formatVideoTime(duration);
             if (slider && duration) slider.value = (curTime / duration) * 100;
+            const now = Date.now();
+            if (now - lastContinueSave > 4000) {
+              lastContinueSave = now;
+              saveContinueWatching(anime, episode, curTime, duration);
+            }
           },
           onEnded: () => {
             triggerAutoNextEpisodeCountdown();
@@ -11948,7 +11991,7 @@
         }
       }
 
-      playAnimeEpisode(title, episode);
+      playAnimeEpisode(title, episode, null, resumeTime);
       ensureAnimeEpisodesFetched(anime);
     }
 
@@ -12356,15 +12399,20 @@
 
     function setPlayerQuality(q) {
       AppState.playerQuality = q;
-      ['1080', '720', '480'].forEach(res => {
+      const cleanQ = q.replace('p', '').toLowerCase();
+      ['auto', '1080', '720', '480', '360'].forEach(res => {
         const btn = $(`quality-btn-${res}`);
         if (!btn) return;
-        if (`${res}p` === q) {
-          btn.className = 'px-2 py-1 rounded-lg bg-purple-600 text-white cursor-pointer';
+        if (res === cleanQ || `${res}p` === q || (res === 'auto' && q === 'auto')) {
+          btn.className = 'px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-purple-600 text-white shadow-accent-glow cursor-pointer transition-all';
         } else {
-          btn.className = 'px-2 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer';
+          btn.className = 'px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white cursor-pointer transition-all';
         }
       });
+      const badge = $('player-active-source-badge');
+      if (badge) {
+        badge.textContent = q === 'auto' ? 'Auto HD' : `${q} HD`;
+      }
       const modal = $('anime-video-player-modal');
       const reactPlayerRoot = $('soranix-react-player-root');
       if (modal && !modal.classList.contains('hidden') && reactPlayerRoot && window.SoranixHlsBridge && AppState.activePlayerAnime) {
@@ -12379,9 +12427,10 @@
           subOrDub: trackMode,
           poster: anime.bannerImage || anime.coverImage?.extraLarge || '',
           preferredQuality: q,
+          subtitleMode: AppState.playerSubtitle || 'en',
           onProviderChange: () => {
-            const badge = $('player-panel-server-badge');
-            if (badge) badge.textContent = 'HD Stream';
+            const b = $('player-panel-server-badge');
+            if (b) b.textContent = 'HD Stream';
           },
           onPlayStateChange: (isPlaying) => {
             const playIcon = $('player-btn-play-icon');
@@ -12401,8 +12450,25 @@
           }
         });
       }
-      showToast(`Playback Quality switched to ${q}`, 'info');
+      showToast(`Playback Quality set to ${q.toUpperCase()}`, 'info');
     }
+
+    function handlePlayerSubtitleChange(val) {
+      AppState.playerSubtitle = val;
+      const video = getActivePlayerVideoElement();
+      if (video && video.textTracks) {
+        for (let i = 0; i < video.textTracks.length; i++) {
+          const track = video.textTracks[i];
+          if (val === 'off') {
+            track.mode = 'disabled';
+          } else {
+            track.mode = 'showing';
+          }
+        }
+      }
+      showToast(val === 'off' ? 'Subtitles turned off' : 'Subtitles set to English', 'info');
+    }
+    window.handlePlayerSubtitleChange = handlePlayerSubtitleChange;
 
     function setPlayerTrack(track) {
       AppState.playerTrack = track;
@@ -12428,22 +12494,54 @@
     }
 
     function togglePlayerBrowserFullscreen() {
-      const container = $('anime-video-player-modal');
-      const icon = $('player-fullscreen-header-icon');
+      const container = $('player-viewport-container');
       const btnIcon = $('player-btn-fullscreen-icon');
+      const exitOverlayBtn = $('player-fs-exit-overlay-btn');
 
       if (!document.fullscreenElement) {
-        container?.requestFullscreen?.().then(() => {
-          if (icon) icon.className = 'fa-solid fa-compress';
-          if (btnIcon) btnIcon.className = 'fa-solid fa-compress';
-        }).catch(() => {});
+        if (container?.requestFullscreen) {
+          container.requestFullscreen().then(() => {
+            if (btnIcon) btnIcon.className = 'fa-solid fa-compress text-[11px]';
+            if (exitOverlayBtn) {
+              exitOverlayBtn.classList.remove('hidden');
+              exitOverlayBtn.classList.add('flex');
+            }
+          }).catch(() => {});
+        } else if (container?.webkitRequestFullscreen) {
+          container.webkitRequestFullscreen();
+        }
       } else {
-        document.exitFullscreen?.().then(() => {
-          if (icon) icon.className = 'fa-solid fa-expand';
-          if (btnIcon) btnIcon.className = 'fa-solid fa-expand';
-        }).catch(() => {});
+        if (document.exitFullscreen) {
+          document.exitFullscreen().then(() => {
+            if (btnIcon) btnIcon.className = 'fa-solid fa-expand text-[11px]';
+            if (exitOverlayBtn) {
+              exitOverlayBtn.classList.remove('flex');
+              exitOverlayBtn.classList.add('hidden');
+            }
+          }).catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
       }
     }
+
+    document.addEventListener('fullscreenchange', () => {
+      const isFs = !!document.fullscreenElement;
+      const btnIcon = $('player-btn-fullscreen-icon');
+      const exitOverlayBtn = $('player-fs-exit-overlay-btn');
+      if (btnIcon) {
+        btnIcon.className = isFs ? 'fa-solid fa-compress text-[11px]' : 'fa-solid fa-expand text-[11px]';
+      }
+      if (exitOverlayBtn) {
+        if (isFs) {
+          exitOverlayBtn.classList.remove('hidden');
+          exitOverlayBtn.classList.add('flex');
+        } else {
+          exitOverlayBtn.classList.remove('flex');
+          exitOverlayBtn.classList.add('hidden');
+        }
+      }
+    });
 
     function formatVideoTime(seconds) {
       if (isNaN(seconds) || seconds < 0) return '00:00';
@@ -13285,6 +13383,9 @@
       // Start 3-second auto-preview anime carousel
       renderFeaturedHeroShowcase(0);
       startFeaturedHeroCarousel();
+
+      // Render Continue Watching section
+      renderContinueWatchingUI();
 
     }, 50);
 

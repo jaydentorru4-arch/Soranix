@@ -38,12 +38,16 @@ export interface VideoPlayerProps {
   subOrDub?: 'sub' | 'dub';
   poster?: string;
   preferredQuality?: string;
+  subtitleMode?: string;
+  initialTime?: number;
   onPlayStateChange?: (isPlaying: boolean) => void;
   onTimeUpdate?: (currentTime: number, duration: number) => void;
   onEnded?: () => void;
   onProviderChange?: (provider: string) => void;
   onStreamError?: (message: string) => void;
   onVideoElement?: (videoEl: HTMLVideoElement | null) => void;
+  onAvailableQualities?: (qualities: string[]) => void;
+  onAvailableSubtitles?: (subtitles: StreamSubtitle[]) => void;
 }
 
 const DEFAULT_PROVIDERS = ['hianime', 'animepahe', 'animekai', 'kickassanime'];
@@ -68,18 +72,51 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   subOrDub = 'sub',
   poster,
   preferredQuality,
+  subtitleMode,
+  initialTime = 0,
   onPlayStateChange,
   onTimeUpdate,
   onEnded,
   onProviderChange,
   onStreamError,
   onVideoElement,
+  onAvailableQualities,
+  onAvailableSubtitles,
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hlsRef = useRef<Hls | null>(null);
   const networkRetryCountRef = useRef(0);
   const mediaRecoveryCountRef = useRef(0);
   const triedProvidersRef = useRef<Set<string>>(new Set());
+  const appliedInitialTimeRef = useRef(false);
+
+  // Mobile double-tap tracking and seek visual feedback
+  const lastTapTimeRef = useRef(0);
+  const lastTapXRef = useRef(0);
+  const [seekToast, setSeekToast] = useState<{ text: string; side: 'left' | 'right' } | null>(null);
+  const seekToastTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const triggerSeekFeedback = useCallback((text: string, side: 'left' | 'right') => {
+    if (seekToastTimerRef.current) clearTimeout(seekToastTimerRef.current);
+    setSeekToast({ text, side });
+    seekToastTimerRef.current = setTimeout(() => {
+      setSeekToast(null);
+    }, 850);
+  }, []);
+
+  const applyInitialTime = useCallback(() => {
+    if (appliedInitialTimeRef.current) return;
+    const video = videoRef.current;
+    if (!video) return;
+    if (typeof initialTime === 'number' && initialTime > 0) {
+      try {
+        video.currentTime = initialTime;
+        appliedInitialTimeRef.current = true;
+      } catch {
+        // ignore seek exception before buffer ready
+      }
+    }
+  }, [initialTime]);
 
   const preferredQualityRef = useRef(preferredQuality);
   const onProviderChangeRef = useRef(onProviderChange);
@@ -110,12 +147,21 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [selectedQuality, setSelectedQuality] = useState<string>('auto');
   const [selectedSubtitleIndex, setSelectedSubtitleIndex] = useState<number>(0);
 
-  const availableProviders = useMemo(() => {
-    return streamData?.availableProviders?.length ? streamData.availableProviders : DEFAULT_PROVIDERS;
-  }, [streamData]);
+  // Sync subtitleMode from props
+  useEffect(() => {
+    if (subtitleMode === 'off') {
+      setSelectedSubtitleIndex(-1);
+    } else if (subtitleMode && streamData?.subtitles?.length) {
+      const idx = streamData.subtitles.findIndex((s) =>
+        s.lang.toLowerCase().includes(subtitleMode.toLowerCase())
+      );
+      setSelectedSubtitleIndex(idx >= 0 ? idx : 0);
+    }
+  }, [subtitleMode, streamData]);
 
   // Reset provider state when switching anime, episode, or audio track
   useEffect(() => {
+    appliedInitialTimeRef.current = false;
     triedProvidersRef.current = new Set();
     setSelectedProvider(initialProvider || '');
   }, [animeTitle, anilistId, episodeNumber, subOrDub, initialProvider]);
@@ -317,9 +363,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
         setLoading(false);
         setBuffering(false);
-        video.play().catch(() => {
-          // Browser autoplay policy may require user click; controls remain ready
-        });
+        applyInitialTime();
+        video.play().catch(() => {});
       });
 
       hls.on(Hls.Events.ERROR, (_event, errData) => {
@@ -353,6 +398,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       const onLoaded = () => {
         setLoading(false);
         setBuffering(false);
+        applyInitialTime();
         video.play().catch(() => {});
       };
       const onNativeErr = () => {
@@ -369,6 +415,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       const onLoaded = () => {
         setLoading(false);
         setBuffering(false);
+        applyInitialTime();
         video.play().catch(() => {});
       };
       const onDirectErr = () => {
@@ -413,37 +460,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     }
   }, [selectedSubtitleIndex, streamData]);
 
-  const handleQualitySelect = (qualityLabel: string) => {
-    setSelectedQuality(qualityLabel);
-
-    if (hlsRef.current) {
-      if (qualityLabel === 'auto') {
-        hlsRef.current.currentLevel = -1;
-        return;
-      }
-      const targetHeight = Number.parseInt(qualityLabel, 10);
-      const exact = availableLevels.find((l) => l.height === targetHeight);
-      if (exact) {
-        hlsRef.current.currentLevel = exact.index;
-        return;
-      }
-      if (availableLevels.length > 0) {
-        const closest = availableLevels.reduce((prev, curr) =>
-          Math.abs(curr.height - targetHeight) < Math.abs(prev.height - targetHeight) ? curr : prev
-        );
-        hlsRef.current.currentLevel = closest.index;
-      }
-      return;
-    }
-
-    if (streamData?.sources?.length) {
-      const idx = streamData.sources.findIndex((s) => s.quality === qualityLabel);
-      if (idx >= 0) {
-        setActiveSourceIndex(idx);
-      }
-    }
-  };
-
   const handleRetryEpisode = () => {
     triedProvidersRef.current = new Set();
     setErrorMsg(null);
@@ -472,6 +488,17 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     return ['auto', ...Array.from(new Set(nonHlsQualities))];
   }, [availableLevels, streamData]);
 
+  // Notify parent of detected qualities and subtitles
+  useEffect(() => {
+    onAvailableQualities?.(qualityOptions);
+  }, [qualityOptions, onAvailableQualities]);
+
+  useEffect(() => {
+    if (streamData?.subtitles) {
+      onAvailableSubtitles?.(streamData.subtitles);
+    }
+  }, [streamData?.subtitles, onAvailableSubtitles]);
+
   const proxiedSubtitles = useMemo(() => {
     if (!streamData?.subtitles?.length) return [];
     const referer = streamData.headers?.Referer || '';
@@ -483,59 +510,35 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   return (
     <div className="relative w-full h-full flex flex-col bg-black rounded-2xl overflow-hidden select-none">
-      {/* Top Quality & Subtitle Controls Bar (Placed at top with shrink-0 and high z-index so video never clips/overlaps it) */}
-      {(proxiedSubtitles.length > 0 || qualityOptions.length > 1) && !loading && !errorMsg && (
-        <div className="relative z-30 shrink-0 bg-[#07050e]/95 border-b border-white/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono font-bold text-purple-300 uppercase tracking-wider">{animeTitle}</span>
-            <span className="text-slate-500 font-mono">•</span>
-            <span className="text-[11px] font-mono text-slate-300">Episode {episodeNumber}</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            {proxiedSubtitles.length > 0 && (
-              <div className="flex items-center gap-1.5">
-                <span className="text-slate-400 font-mono uppercase text-[10px]">CC:</span>
-                <select
-                  value={selectedSubtitleIndex}
-                  onChange={(e) => setSelectedSubtitleIndex(Number(e.target.value))}
-                  className="bg-white/5 border border-white/10 rounded-lg px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-purple-400 cursor-pointer"
-                >
-                  <option value={-1} className="bg-[#0a0714]">Off</option>
-                  {proxiedSubtitles.map((sub, idx) => (
-                    <option key={`${sub.lang}-${idx}`} value={idx} className="bg-[#0a0714]">
-                      {sub.lang}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            <div className="flex items-center gap-1">
-              <span className="text-slate-400 font-mono uppercase text-[10px]">Quality:</span>
-              {qualityOptions.map((q) => {
-                const active = selectedQuality.toLowerCase() === q.toLowerCase();
-                return (
-                  <button
-                    key={q}
-                    type="button"
-                    onClick={() => handleQualitySelect(q)}
-                    className={`px-2 py-0.5 rounded-md font-mono font-bold transition-all cursor-pointer ${
-                      active
-                        ? 'bg-purple-600 text-white shadow-accent-glow'
-                        : 'bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    {q === 'auto' ? 'Auto' : q}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Main Video Stage */}
-      <div className="relative flex-1 min-h-0 bg-black flex items-center justify-center overflow-hidden">
+      {/* Main Video Stage - Clean, pure full container with zero clipping/overlap */}
+      <div 
+        className="relative w-full h-full bg-black flex items-center justify-center overflow-hidden"
+        onTouchEnd={(e) => {
+          const now = Date.now();
+          const touch = e.changedTouches[0];
+          if (!touch) return;
+          const timeDiff = now - lastTapTimeRef.current;
+          const dist = Math.abs(touch.clientX - lastTapXRef.current);
+          if (timeDiff < 350 && dist < 50) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = touch.clientX - rect.left;
+            const video = videoRef.current;
+            if (video) {
+              if (x > rect.width / 2) {
+                video.currentTime = Math.min(video.duration || 9999, video.currentTime + 10);
+                triggerSeekFeedback('+10s', 'right');
+              } else {
+                video.currentTime = Math.max(0, video.currentTime - 10);
+                triggerSeekFeedback('-10s', 'left');
+              }
+            }
+            lastTapTimeRef.current = 0;
+          } else {
+            lastTapTimeRef.current = now;
+            lastTapXRef.current = touch.clientX;
+          }
+        }}
+      >
         <video
           ref={videoRef}
           className="w-full h-full object-contain bg-black cursor-pointer"
@@ -548,6 +551,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           onPlaying={() => {
             setLoading(false);
             setBuffering(false);
+            applyInitialTime();
           }}
           onTimeUpdate={(e) => {
             const el = e.currentTarget;
@@ -564,8 +568,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             const x = e.clientX - rect.left;
             if (x > rect.width / 2) {
               video.currentTime = Math.min(video.duration || 9999, video.currentTime + 10);
+              triggerSeekFeedback('+10s', 'right');
             } else {
               video.currentTime = Math.max(0, video.currentTime - 10);
+              triggerSeekFeedback('-10s', 'left');
             }
           }}
           onClick={() => {
@@ -590,6 +596,18 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           ))}
         </video>
 
+        {/* Double-Tap 10s Seek Feedback Indicator */}
+        {seekToast && (
+          <div
+            className={`absolute top-1/2 -translate-y-1/2 z-30 pointer-events-none px-4 py-2.5 rounded-2xl bg-black/85 border border-purple-500/50 text-white font-mono font-bold text-sm shadow-2xl backdrop-blur-md flex items-center gap-2 transition-all ${
+              seekToast.side === 'right' ? 'right-8' : 'left-8'
+            }`}
+          >
+            <i className={`fa-solid ${seekToast.side === 'right' ? 'fa-forward' : 'fa-backward'} text-purple-400`} />
+            <span>{seekToast.text}</span>
+          </div>
+        )}
+
         {/* Clean Background Loading Overlay */}
         {(loading || buffering) && !errorMsg && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm pointer-events-none px-6 text-center">
@@ -609,7 +627,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           </div>
         )}
 
-        {/* Minimal Playback Error Fallback (only shown after all background retries are exhausted) */}
+        {/* Minimal Playback Error Fallback */}
         {errorMsg && (
           <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/90 backdrop-blur-md p-6 text-center">
             <div className="max-w-sm w-full rounded-2xl border border-white/15 bg-[#0d081a]/95 p-6 space-y-4 shadow-2xl">

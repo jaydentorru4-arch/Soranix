@@ -36,16 +36,46 @@
   }
 }
 
-/* Player-Only Fullscreen Rules */
-:fullscreen,
-:-webkit-full-screen,
-:-moz-full-screen {
+html, body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  width: 100%;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Player-Only Fullscreen Rules: ONLY the box showing the anime occupies the entire screen */
+#player-viewport-container:fullscreen,
+#player-viewport-container:-webkit-full-screen,
+#player-viewport-container:-moz-full-screen {
   width: 100vw !important;
   height: 100vh !important;
-  max-width: none !important;
-  max-height: none !important;
+  max-width: 100vw !important;
+  max-height: 100vh !important;
+  aspect-ratio: auto !important;
   margin: 0 !important;
   padding: 0 !important;
   background: #000 !important;
-  z-index: 99999 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  z-index: 999999 !important;
+}
+
+#player-viewport-container:fullscreen video,
+#player-viewport-container:-webkit-full-screen video,
+#player-viewport-container:-moz-full-screen video,
+#player-viewport-container:fullscreen #soranix-html5-video,
+#player-viewport-container:fullscreen #soranix-react-player-root,
+#player-viewport-container:fullscreen #soranix-embed-player {
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: 100vw !important;
+  max-height: 100vh !important;
+  object-fit: contain !important;
 }
