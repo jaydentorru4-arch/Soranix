@@ -1,0 +1,90 @@
+import express from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { AVAILABLE_PROVIDERS, extractEpisodeStream } from './server/streamService.ts';
+import { handleProxyRequest } from './server/proxyService.ts';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const PORT = Number(process.env.PORT) || 3000;
+
+async function startServer() {
+  const app = express();
+  app.disable('x-powered-by');
+
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true, providers: AVAILABLE_PROVIDERS });
+  });
+
+  app.get('/api/stream', async (req, res) => {
+    const title = typeof req.query.title === 'string' ? req.query.title : undefined;
+    const anilistId = typeof req.query.anilistId === 'string' ? req.query.anilistId : undefined;
+    const provider = typeof req.query.provider === 'string' ? req.query.provider : undefined;
+    const rawEpisode = typeof req.query.episode === 'string' ? req.query.episode : '1';
+    const rawTrack = typeof req.query.track === 'string' ? req.query.track.toLowerCase() : 'sub';
+
+    const episode = Number.parseInt(rawEpisode, 10);
+    if (!Number.isFinite(episode) || episode < 1 || episode > 5000) {
+      res.status(400).json({
+        error: 'Invalid episode number',
+        availableProviders: AVAILABLE_PROVIDERS,
+      });
+      return;
+    }
+
+    if ((!title || !title.trim()) && (!anilistId || !anilistId.trim())) {
+      res.status(400).json({
+        error: 'Missing required query parameter: title or anilistId',
+        availableProviders: AVAILABLE_PROVIDERS,
+      });
+      return;
+    }
+
+    try {
+      const payload = await extractEpisodeStream({
+        title,
+        anilistId,
+        episode,
+        provider,
+        subOrDub: rawTrack === 'dub' ? 'dub' : 'sub',
+      });
+      res.json(payload);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Failed to extract stream';
+      res.status(502).json({
+        error: message,
+        availableProviders: AVAILABLE_PROVIDERS,
+      });
+    }
+  });
+
+  app.options('/api/proxy', handleProxyRequest);
+  app.get('/api/proxy', handleProxyRequest);
+
+  const isProd = process.env.NODE_ENV === 'production';
+  const distDir = path.resolve(__dirname, 'dist');
+
+  if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else if (fs.existsSync(distDir)) {
+    app.use(express.static(distDir));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.join(distDir, 'index.html'));
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`[Soranix] Server running on http://0.0.0.0:${PORT}`);
+  });
+}
+
+startServer().catch((err) => {
+  console.error('[Soranix] Failed to start server:', err);
+  process.exit(1);
+});

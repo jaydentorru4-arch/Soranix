@@ -446,36 +446,6 @@
       gap: 0.75rem;
     }
 
-    /* Video-only fullscreen: hide the cinema header, side panels and dashboard.
-       The viewport itself becomes the fullscreen surface, with the whole frame visible. */
-    #player-viewport-container:fullscreen {
-      width: 100vw !important;
-      height: 100vh !important;
-      min-height: 0 !important;
-      max-width: none !important;
-      max-height: none !important;
-      aspect-ratio: auto !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      border: 0 !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-      background: #000 !important;
-      overflow: hidden !important;
-    }
-    #player-viewport-container:fullscreen #soranix-html5-video,
-    #player-viewport-container:fullscreen #soranix-embed-player {
-      width: 100% !important;
-      height: 100% !important;
-      max-width: none !important;
-      max-height: none !important;
-      object-fit: contain !important;
-      background: #000 !important;
-    }
-    #player-viewport-container:fullscreen #player-fallback-backdrop {
-      border-radius: 0 !important;
-    }
-
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
@@ -804,6 +774,9 @@
               title="Anime Stream Player"
             ></iframe>
 
+            <!-- 3. Multi-Source HLS React VideoPlayer Mount -->
+            <div id="soranix-react-player-root" class="absolute inset-0 z-10 hidden bg-black"></div>
+
             <!-- Center Big Play Button Overlay -->
             <div 
               id="player-center-play-overlay" 
@@ -819,7 +792,7 @@
             <button 
               id="player-skip-intro-btn" 
               onclick="skipAnimeIntro()" 
-              class="absolute bottom-4 left-4 z-30 px-3.5 py-2 rounded-xl bg-black/80 hover:bg-purple-600/90 border border-white/20 hover:border-purple-400 text-xs font-bold text-white shadow-2xl backdrop-blur-md cursor-pointer transition-all flex items-center gap-2 group"
+              class="absolute bottom-16 left-4 z-30 px-3.5 py-2 rounded-xl bg-black/80 hover:bg-purple-600/90 border border-white/20 hover:border-purple-400 text-xs font-bold text-white shadow-2xl backdrop-blur-md cursor-pointer transition-all flex items-center gap-2 group"
             >
               <i class="fa-solid fa-forward-step text-purple-400 group-hover:text-white"></i>
               <span>Skip Intro (+85s)</span>
@@ -1041,7 +1014,7 @@
                 </button>
               </div>
               <span id="player-panel-server-badge" class="px-2 py-0.5 rounded-lg text-[10px] font-mono text-slate-400 bg-white/5 border border-white/5">
-                Server 1 HD
+                HD Stream
               </span>
             </div>
 
@@ -2081,12 +2054,12 @@
       <!-- ====================================================== -->
       <section id="tab-view-home" class="p-4 sm:p-8 space-y-6 max-w-6xl w-full mx-auto">
         
-        <!-- 1. Guest Mode Plain Dashboard (No extra clutter or widgets until account is created) -->
+        <!-- 1. Guest Mode Header (Guests can search and watch anime freely; account required for all other features) -->
         <div id="home-guest-view" class="space-y-6">
           <div class="flex items-center justify-between pb-4 border-b border-glassBorder">
             <div>
               <h2 class="text-2xl font-display font-extrabold text-white">Dashboard</h2>
-              <p class="text-xs text-slate-400">Welcome to Soranix &bull; Guest Mode</p>
+              <p class="text-xs text-slate-400">Welcome to Soranix &bull; Guest Mode (Search &amp; Watch Anime Free)</p>
             </div>
             <div class="flex items-center gap-2">
               <button onclick="openAuthModal('login')" class="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 transition-all cursor-pointer">
@@ -2097,58 +2070,55 @@
               </button>
             </div>
           </div>
-
-          <div class="glass-card rounded-2xl px-4 py-3 border border-purple-500/20 flex flex-wrap items-center justify-between gap-2">
-            <p class="text-xs text-slate-300">Browse the anime catalogue and watch episodes without creating an account.</p>
-            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-300">Free guest access</span>
-          </div>
         </div>
 
-        <!-- 2. Account Mode Plain Dashboard (Clean State, Watch Anime action) -->
+        <!-- 2. Anime Catalog & Watch Workspace (Hero, Search & Catalog visible to all; Account Tracker Header for logged-in users) -->
         <div id="home-account-view" class="space-y-6">
-          <div id="home-account-header" class="flex items-center justify-between pb-4 border-b border-glassBorder">
-            <div>
-              <h2 class="text-2xl font-display font-extrabold text-white">Dashboard</h2>
-              <p class="text-xs text-slate-400">Welcome back, <span id="home-account-username" class="text-accent font-bold">Explorer</span></p>
-            </div>
-            <button 
-              id="btn-stream-action"
-              onclick="toggleAnimeWatchSession()"
-              class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-500 shadow-accent-glow flex items-center gap-2 cursor-pointer transition-all"
-            >
-              <i id="btn-stream-action-icon" class="fa-solid fa-play"></i>
-              <span id="btn-stream-action-text">Watch Anime</span>
-            </button>
-          </div>
-
-          <!-- Active Anime Stream Bar (Only active when watching anime) -->
-          <div id="active-anime-stream-banner" class="glass-panel rounded-2xl p-5 border border-purple-500/30 hidden">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-purple-950/80 border border-purple-500/40 flex items-center justify-center text-accent text-lg shrink-0">
-                  <i class="fa-solid fa-film animate-pulse"></i>
-                </div>
-                <div>
-                  <div class="flex items-center gap-2">
-                    <h4 class="text-sm font-bold text-white">Streaming Anime</h4>
-                  </div>
-                  <p class="text-xs text-slate-400">
-                    Earning <span class="text-amber-300 font-semibold">+50 Stardust</span> &amp; <span class="text-purple-300 font-semibold">+50 XP</span> per 5 mins of anime watched.
-                  </p>
-                </div>
+          <div id="home-account-header" class="space-y-6 hidden">
+            <div class="flex items-center justify-between pb-4 border-b border-glassBorder">
+              <div>
+                <h2 class="text-2xl font-display font-extrabold text-white">Dashboard</h2>
+                <p class="text-xs text-slate-400">Welcome back, <span id="home-account-username" class="text-accent font-bold">Explorer</span></p>
               </div>
-              <div class="flex items-center gap-4 w-full sm:w-auto">
-                <div class="text-right">
-                  <div class="text-xs font-mono font-bold text-purple-300">
-                    <span id="stream-cycle-seconds">0s</span> / 300s (<span id="stream-cycle-percent">0%</span>)
+              <button 
+                id="btn-stream-action"
+                onclick="toggleAnimeWatchSession()"
+                class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-500 shadow-accent-glow flex items-center gap-2 cursor-pointer transition-all"
+              >
+                <i id="btn-stream-action-icon" class="fa-solid fa-play"></i>
+                <span id="btn-stream-action-text">Watch Anime</span>
+              </button>
+            </div>
+
+            <!-- Active Anime Stream Bar (Only active when watching anime with an account) -->
+            <div id="active-anime-stream-banner" class="glass-panel rounded-2xl p-5 border border-purple-500/30 hidden">
+              <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-purple-950/80 border border-purple-500/40 flex items-center justify-center text-accent text-lg shrink-0">
+                    <i class="fa-solid fa-film animate-pulse"></i>
                   </div>
-                  <div class="w-36 h-2 rounded-full bg-white/10 overflow-hidden mt-1">
-                    <div id="stream-progress-bar" class="h-full bg-purple-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h4 class="text-sm font-bold text-white">Streaming Anime</h4>
+                    </div>
+                    <p class="text-xs text-slate-400">
+                      Earning <span class="text-amber-300 font-semibold">+50 Stardust</span> &amp; <span class="text-purple-300 font-semibold">+50 XP</span> per 5 mins of anime watched.
+                    </p>
                   </div>
                 </div>
-                <button onclick="toggleAnimeWatchSession()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-slate-300 cursor-pointer">
-                  Pause
-                </button>
+                <div class="flex items-center gap-4 w-full sm:w-auto">
+                  <div class="text-right">
+                    <div class="text-xs font-mono font-bold text-purple-300">
+                      <span id="stream-cycle-seconds">0s</span> / 300s (<span id="stream-cycle-percent">0%</span>)
+                    </div>
+                    <div class="w-36 h-2 rounded-full bg-white/10 overflow-hidden mt-1">
+                      <div id="stream-progress-bar" class="h-full bg-purple-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+                  </div>
+                  <button onclick="toggleAnimeWatchSession()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-slate-300 cursor-pointer">
+                    Pause
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -2930,6 +2900,39 @@
       <!-- VIEW 2 - TAB 5: COSMIC SHOP                            -->
       <!-- ====================================================== -->
       <section id="tab-view-shop" class="p-4 sm:p-8 space-y-6 max-w-6xl w-full mx-auto hidden">
+        <!-- Locked Gate when user is in Guest Mode -->
+        <div id="shop-guest-locked" class="glass-panel rounded-3xl p-8 sm:p-14 text-center border border-dashed border-cyan-500/30 flex flex-col items-center justify-center space-y-4">
+          <div class="w-16 h-16 rounded-3xl bg-cyan-950/60 border border-cyan-500/40 flex items-center justify-center text-cyan-300 text-3xl shadow-[0_0_25px_rgba(6,182,212,0.25)]">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <div class="space-y-1.5">
+            <h3 class="font-display font-extrabold text-2xl text-white">Cosmic Shop Locked</h3>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+              You do not have access to the Cosmic Shop, inventory vault, or cosmetic purchases without an account. Sign in or create an account to browse and unlock items.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-3">
+            <button onclick="openAuthModal('signup')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-xs font-bold text-white shadow-accent-strong cursor-pointer transition-all flex items-center gap-2">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>Create Account</span>
+            </button>
+            <button onclick="openAuthModal('login')" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 cursor-pointer transition-all flex items-center gap-2">
+              <i class="fa-solid fa-lock"></i>
+              <span>Log In</span>
+            </button>
+            <button onclick="triggerFirebaseGoogleLogin()" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 cursor-pointer transition-all flex items-center gap-2">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+              </svg>
+              <span>Sign in with Google</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="shop-unlocked-content" class="space-y-6 hidden">
         <!-- Shop Header -->
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-glassBorder">
           <div>
@@ -3014,6 +3017,7 @@
         <!-- Dynamic Shop Catalog Cards Grid Container -->
         <div id="shop-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           <!-- Dynamically populated by renderShopCatalog() -->
+        </div>
         </div>
       </section>
 
@@ -4631,11 +4635,22 @@
       saveAdminConfigToFirestore
     } from '/src/firebase.ts';
     import { onAuthStateChanged } from 'firebase/auth';
+    import { mountVideoPlayer, unmountVideoPlayer, getActiveHlsVideoElement } from '/src/mountVideoPlayer.tsx';
+
+    window.SoranixHlsBridge = {
+      mountVideoPlayer,
+      unmountVideoPlayer,
+      getActiveHlsVideoElement
+    };
 
     function $(id) {
       return document.getElementById(id);
     }
     window.$ = $;
+
+    function getActivePlayerVideoElement() {
+      return window.SoranixHlsBridge?.getActiveHlsVideoElement?.() || $('soranix-html5-video');
+    }
 
     // ----------------------------------------------------
     // ----------------------------------------------------
@@ -4959,7 +4974,17 @@
               setCosmicTheme(AppState.user.theme, false);
             }
             updateViewableProfileUI();
+          } else {
+            AppState.isGuest = true;
+            AppState.currentUserKey = null;
+            AppState.user = createInitialUser('Guest Explorer');
+            updateViewableProfileUI();
           }
+        } else {
+          AppState.isGuest = true;
+          AppState.currentUserKey = null;
+          AppState.user = createInitialUser('Guest Explorer');
+          updateViewableProfileUI();
         }
 
         // CRITICAL: Always stay on the Main Menu screen on initial boot!
@@ -5654,26 +5679,19 @@
       const homeAccountView = $('home-account-view');
       const homeAccountHeader = $('home-account-header');
       const homeAccountUsername = $('home-account-username');
-      const streamActionButton = $('btn-stream-action');
-      const streamRewardBanner = $('active-anime-stream-banner');
       const profileGuestLocked = $('profile-guest-locked');
       const profileUnlockedContent = $('profile-unlocked-content');
 
-      // The anime catalogue and episode player are public. Only the account
-      // dashboard controls and reward features are hidden from guest visitors.
       if (homeAccountView) homeAccountView.classList.remove('hidden');
 
       if (AppState.isGuest) {
         if (homeGuestView) homeGuestView.classList.remove('hidden');
         if (homeAccountHeader) homeAccountHeader.classList.add('hidden');
-        if (streamActionButton) streamActionButton.classList.add('hidden');
-        if (streamRewardBanner) streamRewardBanner.classList.add('hidden');
         if (profileGuestLocked) profileGuestLocked.classList.remove('hidden');
         if (profileUnlockedContent) profileUnlockedContent.classList.add('hidden');
       } else {
         if (homeGuestView) homeGuestView.classList.add('hidden');
         if (homeAccountHeader) homeAccountHeader.classList.remove('hidden');
-        if (streamActionButton) streamActionButton.classList.remove('hidden');
         if (homeAccountUsername) homeAccountUsername.textContent = u.username;
         if (profileGuestLocked) profileGuestLocked.classList.add('hidden');
         if (profileUnlockedContent) profileUnlockedContent.classList.remove('hidden');
@@ -5800,6 +5818,8 @@
       const headerNotifContainer = $('header-notification-container');
       const friendsGuestLocked = $('friends-guest-locked');
       const friendsUnlockedContent = $('friends-unlocked-content');
+      const shopGuestLocked = $('shop-guest-locked');
+      const shopUnlockedContent = $('shop-unlocked-content');
 
       const friendsCount = (u.friends || []).length;
       const incomingCount = (u.incomingRequests || []).length;
@@ -5822,7 +5842,7 @@
       }
 
       if (AppState.isGuest) {
-        // Strict gating: No access to levels, stardust, streak, or notifications without an account
+        // Strict gating: No access to levels, stardust, streak, shop, or notifications without an account
         if (headerStardust) headerStardust.innerHTML = '<i class="fa-solid fa-lock text-[10px] opacity-70"></i> <span>Locked</span>';
         if (headerStreak) headerStreak.innerHTML = '<i class="fa-solid fa-lock text-[10px] opacity-70"></i> <span>Streak: Locked</span>';
         if (headerLevel) headerLevel.innerHTML = '<i class="fa-solid fa-lock text-[10px] opacity-70"></i> <span>Lv --</span>';
@@ -5835,6 +5855,8 @@
         if (headerNotifContainer) headerNotifContainer.classList.add('hidden');
         if (friendsGuestLocked) friendsGuestLocked.classList.remove('hidden');
         if (friendsUnlockedContent) friendsUnlockedContent.classList.add('hidden');
+        if (shopGuestLocked) shopGuestLocked.classList.remove('hidden');
+        if (shopUnlockedContent) shopUnlockedContent.classList.add('hidden');
       } else {
         const stardustVal = u.stardust || 0;
         const levelVal = u.level || 1;
@@ -5853,6 +5875,8 @@
         if (headerNotifContainer) headerNotifContainer.classList.remove('hidden');
         if (friendsGuestLocked) friendsGuestLocked.classList.add('hidden');
         if (friendsUnlockedContent) friendsUnlockedContent.classList.remove('hidden');
+        if (shopGuestLocked) shopGuestLocked.classList.add('hidden');
+        if (shopUnlockedContent) shopUnlockedContent.classList.remove('hidden');
       }
 
       const totalFavs = AppState.isGuest ? 0 : (typeof getFavoritesList === 'function' ? getFavoritesList().length : 0);
@@ -6267,6 +6291,11 @@
     // ----------------------------------------------------
     function toggleDashboardThemeMenu(event) {
       if (event) event.stopPropagation();
+      if (AppState.isGuest) {
+        showToast('Account Required: Please Sign Up or Log In to customize themes.', 'info');
+        openAuthModal('signup');
+        return;
+      }
       const menu = $('dashboard-theme-dropdown');
       if (menu) {
         menu.classList.toggle('hidden');
@@ -6281,6 +6310,11 @@
     }
 
     function setCosmicTheme(theme, notify = true) {
+      if (notify && AppState.isGuest) {
+        showToast('Account Required: Please Sign Up or Log In to customize themes.', 'info');
+        openAuthModal('signup');
+        return;
+      }
       if (!COSMIC_THEME_PALETTES[theme]) theme = 'violet';
       AppState.theme = theme;
       if (AppState.user) {
@@ -6433,6 +6467,11 @@
     // 12. BUG REPORT MODAL
     // ----------------------------------------------------
     function openBugReportModal() {
+      if (AppState.isGuest) {
+        showToast('Account Required: Please Log In or Sign Up to report an issue.', 'info');
+        openAuthModal('login');
+        return;
+      }
       const modal = $('bug-modal');
       if (modal) {
         modal.classList.remove('hidden');
@@ -7156,6 +7195,7 @@
 
     // Shop Catalog Rendering & Filtering
     function renderShopCatalog() {
+      if (AppState.isGuest) return;
       const grid = $('shop-catalog-grid');
       const ownedCountEl = $('shop-owned-count');
       if (!grid) return;
@@ -7358,6 +7398,11 @@
     }
 
     function equipShopItem(itemId) {
+      if (AppState.isGuest) {
+        showToast('Account Required: Please Sign Up or Log In to equip cosmetics.', 'info');
+        openAuthModal('signup');
+        return;
+      }
       const item = COSMIC_SHOP_CATALOG.find(i => i.id === itemId);
       if (!item) return;
 
@@ -7394,6 +7439,11 @@
     // LIVE PREVIEW ON CUSTOMISABLE SHOP ITEMS
     // ----------------------------------------------------
     function openShopItemPreview(itemId) {
+      if (AppState.isGuest) {
+        showToast('Account Required: Please Sign Up or Log In to preview and unlock shop items.', 'info');
+        openAuthModal('signup');
+        return;
+      }
       const item = COSMIC_SHOP_CATALOG.find(i => i.id === itemId);
       if (!item) return;
 
@@ -7550,6 +7600,13 @@
     function toggleGlobalChatPanel() {
       const panel = $('global-chat-panel');
       if (!panel) return;
+
+      if (AppState.isGuest) {
+        closeGlobalChatPanel();
+        showToast('Account Required: Please Log In or Sign Up to use Global Chat.', 'info');
+        openAuthModal('login');
+        return;
+      }
 
       if (panel.classList.contains('translate-x-full')) {
         panel.classList.remove('translate-x-full');
@@ -7777,6 +7834,11 @@
     // 18. MEMBER PROFILE PREVIEW MODAL
     // ====================================================
     function openUserProfilePreviewModal(targetUsername) {
+      if (AppState.isGuest) {
+        showToast('Account Required: Please Log In or Sign Up to view member profiles.', 'info');
+        openAuthModal('login');
+        return;
+      }
       if (!targetUsername) return;
       AppState.previewTargetUser = targetUsername;
 
@@ -8563,6 +8625,11 @@
     // ====================================================
     function toggleNotificationDropdown(event) {
       if (event) event.stopPropagation();
+      if (AppState.isGuest) {
+        showToast('Account Required: Please Log In or Sign Up to view notifications.', 'info');
+        openAuthModal('login');
+        return;
+      }
       const dropdown = $('notification-dropdown');
       if (!dropdown) return;
       dropdown.classList.toggle('hidden');
@@ -9910,12 +9977,6 @@
       AppState.currentAnimeGenre = genre;
       AppState.currentAnimeCategory = category;
 
-      // Render the bundled public catalogue immediately, so guests do not see
-      // an empty page while the remote metadata request is loading or unavailable.
-      if (!search?.trim() && !genre?.trim() && Array.isArray(AppState.animeCatalog) && AppState.animeCatalog.length) {
-        renderAnimeGrid(AppState.animeCatalog);
-      }
-
       let sortArray = ["TRENDING_DESC", "POPULARITY_DESC"];
       if (category === 'top') sortArray = ["SCORE_DESC"];
       if (category === 'popular') sortArray = ["POPULARITY_DESC"];
@@ -9974,10 +10035,6 @@
         clearTimeout(timeoutId);
         if (requestId !== catalogRequestSequence) return;
 
-        if (!response.ok) {
-          throw new Error(`AniList catalogue request failed with HTTP ${response.status}`);
-        }
-
         if (response.ok) {
           const json = await response.json();
           if (requestId !== catalogRequestSequence) return;
@@ -10024,11 +10081,8 @@
           }
         }
       } catch (err) {
-        if (requestId !== catalogRequestSequence) return;
-        if (err?.name !== 'AbortError') {
-          console.warn('AniList catalogue request failed; using bundled catalogue:', err);
-        }
-        // The catalogue remains available without the remote API or an account.
+        if (requestId !== catalogRequestSequence || err?.name === 'AbortError') return;
+        // Fallback filter on local baseline catalog
         let filtered = [...BASELINE_ANIME_CATALOG];
         if (search && search.trim()) {
           const q = search.trim().toLowerCase();
@@ -10439,6 +10493,11 @@
     }
 
     function copyShareAnimeLink() {
+      if (AppState.isGuest) {
+        showToast('Account Required: Please Log In or Sign Up to share anime links.', 'info');
+        openAuthModal('signup');
+        return;
+      }
       if (!AppState.activeAnimeDetail) return;
       const title = AppState.activeAnimeDetail.title.english || AppState.activeAnimeDetail.title.romaji;
       navigator.clipboard?.writeText(window.location.href).catch(() => {});
@@ -10485,18 +10544,33 @@
     }
 
     function getServerLabel(serverKey) {
-      return 'Integrated Player';
+      return 'HD Stream';
     }
 
     function setPlayerWatchState(isActive) {
       AppState.isWatchingAnime = isActive;
       const statusEl = $('player-reward-status-label');
       const pulseDot = $('player-reward-pulse-dot');
-      
+      const timerPill = $('player-reward-timer-pill');
+
+      if (AppState.isGuest) {
+        if (statusEl) {
+          statusEl.textContent = 'Guest: No Rewards';
+          statusEl.className = 'hidden lg:inline text-slate-300 font-bold';
+        }
+        if (timerPill) timerPill.textContent = '(Sign in)';
+        if (pulseDot) {
+          pulseDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        }
+        return;
+      }
+
+      if (timerPill) timerPill.textContent = '(+50/5m)';
+
       if (isActive) {
         if (statusEl) {
           statusEl.textContent = 'Stardust Tracker: Active';
-          statusEl.className = 'hidden sm:inline text-amber-300 font-bold';
+          statusEl.className = 'hidden lg:inline text-amber-300 font-bold';
         }
         if (pulseDot) {
           pulseDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse';
@@ -10507,7 +10581,7 @@
       } else {
         if (statusEl) {
           statusEl.textContent = 'Stardust Tracker: Paused';
-          statusEl.className = 'hidden sm:inline text-slate-400 font-bold';
+          statusEl.className = 'hidden lg:inline text-slate-400 font-bold';
         }
         if (pulseDot) {
           pulseDot.className = 'w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#f59e0b]';
@@ -10776,6 +10850,7 @@
     }
 
     function getWatchedEpisodes(anime) {
+      if (AppState.isGuest) return [];
       const map = getWatchedEpisodesMap();
       const key = getSeriesKey(anime);
       return Array.isArray(map[key]) ? map[key] : [];
@@ -11307,9 +11382,8 @@
       }
       clearTimeout(currentStreamTimeout);
 
-      // Playback remains inside the Soranix player. No external channel links
-      // or source-switcher controls are shown to visitors.
-      const configuredSource = getConfiguredEpisodeSource(anime, episode);
+      // Multi-Source HLS React VideoPlayer integration via /api/stream + /api/proxy
+      const reactPlayerRoot = $('soranix-react-player-root');
       const fallback = $('player-fallback-backdrop');
       const fallbackTitle = $('player-fallback-title');
       const fallbackMessage = $('player-fallback-message');
@@ -11331,36 +11405,53 @@
 
       if (statusBanner) statusBanner.classList.add('hidden');
       if (spinner) spinner.classList.add('hidden');
+      if (fallback) fallback.classList.add('hidden');
 
-      if (configuredSource && embedIframe) {
+      if (reactPlayerRoot && window.SoranixHlsBridge) {
+        reactPlayerRoot.classList.remove('hidden');
         setPlayerWatchState(true);
-        if (fallback) fallback.classList.add('hidden');
-        embedIframe.classList.remove('hidden');
-        if (spinner) spinner.classList.remove('hidden');
 
-        const playlistUrl = new URL('https://www.youtube-nocookie.com/embed');
-        playlistUrl.searchParams.set('listType', 'playlist');
-        playlistUrl.searchParams.set('list', configuredSource.playlistId);
-        playlistUrl.searchParams.set('index', String(configuredSource.playlistIndex));
-        playlistUrl.searchParams.set('autoplay', '1');
-        playlistUrl.searchParams.set('rel', '0');
-        embedIframe.src = playlistUrl.toString();
-        embedIframe.onload = () => {
-          if (spinner) spinner.classList.add('hidden');
-        };
-        currentStreamTimeout = setTimeout(() => {
-          if (spinner) spinner.classList.add('hidden');
-        }, 5000);
-        showToast(`Loading ${displayTitle} - Episode ${episode}`, 'info');
+        const posterUrl = anime.bannerImage || anime.coverImage?.extraLarge || '';
+        const trackMode = String(AppState.playerTrack || 'SUB').toLowerCase() === 'dub' ? 'dub' : 'sub';
+
+        window.SoranixHlsBridge.mountVideoPlayer(reactPlayerRoot, {
+          animeTitle: displayTitle,
+          anilistId: anilistId || undefined,
+          episodeNumber: episode,
+          initialProvider: serverOverride || undefined,
+          subOrDub: trackMode,
+          poster: posterUrl,
+          preferredQuality: AppState.playerQuality || 'auto',
+          onProviderChange: () => {
+            const badge = $('player-panel-server-badge');
+            if (badge) badge.textContent = 'HD Stream';
+          },
+          onPlayStateChange: (isPlaying) => {
+            const playIcon = $('player-btn-play-icon');
+            if (playIcon) playIcon.className = isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+            setPlayerWatchState(isPlaying);
+          },
+          onTimeUpdate: (curTime, duration) => {
+            const cur = $('player-time-current');
+            const tot = $('player-time-total');
+            const slider = $('player-timeline-slider');
+            if (cur) cur.textContent = formatVideoTime(curTime);
+            if (tot && duration) tot.textContent = formatVideoTime(duration);
+            if (slider && duration) slider.value = (curTime / duration) * 100;
+          },
+          onEnded: () => {
+            triggerAutoNextEpisodeCountdown();
+          }
+        });
+        showToast(`Streaming ${displayTitle} - Episode ${episode}`, 'info');
       } else {
         setPlayerWatchState(false);
         if (fallbackTitle) fallbackTitle.textContent = 'Episode unavailable';
         if (fallbackMessage) {
           const episodeTitle = getEpisodeMeta(anime, episode).title;
-          fallbackMessage.textContent = `${displayTitle} - Episode ${episode}: ${episodeTitle}. This episode is not currently available in the in-site player.`;
+          fallbackMessage.textContent = `${displayTitle} - Episode ${episode}: ${episodeTitle}. Stream player could not initialize.`;
         }
         if (fallback) fallback.classList.remove('hidden');
-        showToast('This episode is not available in the in-site player yet.', 'info');
       }
 
     }
@@ -11410,6 +11501,12 @@
       const modal = $('anime-video-player-modal');
       const video = $('soranix-html5-video');
       const embed = $('soranix-embed-player');
+      const reactPlayerRoot = $('soranix-react-player-root');
+
+      if (reactPlayerRoot && window.SoranixHlsBridge) {
+        window.SoranixHlsBridge.unmountVideoPlayer(reactPlayerRoot);
+        reactPlayerRoot.classList.add('hidden');
+      }
       
       if (video) {
         video.pause();
@@ -11449,6 +11546,11 @@
     }
 
     function toggleCurrentEpisodeWatched() {
+      if (AppState.isGuest) {
+        showToast('Account Required: Please Log In or Sign Up to track watched episodes and earn Stardust.', 'info');
+        openAuthModal('signup');
+        return;
+      }
       const anime = AppState.activePlayerAnime;
       const episode = AppState.activePlayerEpisode || 1;
       if (!anime) return;
@@ -11503,6 +11605,11 @@
     }
 
     function launchWatchTogetherParty() {
+      if (AppState.isGuest) {
+        showToast('Account Required: Please Log In or Sign Up to host a Watch Together party.', 'info');
+        openAuthModal('signup');
+        return;
+      }
       const anime = AppState.activePlayerAnime;
       const ep = AppState.activePlayerEpisode || 1;
       const code = 'SX-' + Math.random().toString(36).substring(2, 8).toUpperCase();
@@ -11561,7 +11668,12 @@
     }
 
     function takeVideoSnapshot() {
-      const video = $('soranix-html5-video');
+      if (AppState.isGuest) {
+        showToast('Account Required: Please Log In or Sign Up to capture video snapshots.', 'info');
+        openAuthModal('signup');
+        return;
+      }
+      const video = getActivePlayerVideoElement();
       const title = AppState.activePlayerAnimeTitle || 'Anime';
       const ep = AppState.activePlayerEpisode || 1;
       const filename = `Soranix-${slugifyAnimeTitle(title)}-ep${ep}-${Date.now()}.png`;
@@ -11638,7 +11750,7 @@
     }
 
     function setPlayerPlaybackSpeed(speed) {
-      const video = $('soranix-html5-video');
+      const video = getActivePlayerVideoElement();
       const val = parseFloat(speed) || 1.0;
       if (video) {
         video.playbackRate = val;
@@ -11664,7 +11776,7 @@
     }
 
     function toggleVideoPlayback() {
-      const video = $('soranix-html5-video');
+      const video = getActivePlayerVideoElement();
       const playIcon = $('player-btn-play-icon');
       const overlay = $('player-center-play-overlay');
       if (!video) return;
@@ -11683,13 +11795,13 @@
     }
 
     function handleVideoSeek(percent) {
-      const video = $('soranix-html5-video');
+      const video = getActivePlayerVideoElement();
       if (!video || !video.duration) return;
       video.currentTime = (percent / 100) * video.duration;
     }
 
     function seekVideoRelative(seconds) {
-      const video = $('soranix-html5-video');
+      const video = getActivePlayerVideoElement();
       if (!video) return;
       video.currentTime = Math.max(0, Math.min(video.duration || 9999, video.currentTime + seconds));
     }
@@ -11759,7 +11871,7 @@
     }
 
     function toggleVideoMute() {
-      const video = $('soranix-html5-video');
+      const video = getActivePlayerVideoElement();
       const icon = $('player-vol-icon');
       const slider = $('player-vol-slider');
       if (!video) return;
@@ -11775,7 +11887,7 @@
     }
 
     function setVideoVolume(val) {
-      const video = $('soranix-html5-video');
+      const video = getActivePlayerVideoElement();
       const icon = $('player-vol-icon');
       if (!video) return;
 
@@ -11801,6 +11913,42 @@
           btn.className = 'px-2 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer';
         }
       });
+      const modal = $('anime-video-player-modal');
+      const reactPlayerRoot = $('soranix-react-player-root');
+      if (modal && !modal.classList.contains('hidden') && reactPlayerRoot && window.SoranixHlsBridge && AppState.activePlayerAnime) {
+        const anime = AppState.activePlayerAnime;
+        const displayTitle = AppState.activePlayerAnimeTitle || anime.title?.english || anime.title?.romaji || 'Anime';
+        const trackMode = String(AppState.playerTrack || 'SUB').toLowerCase() === 'dub' ? 'dub' : 'sub';
+        window.SoranixHlsBridge.mountVideoPlayer(reactPlayerRoot, {
+          animeTitle: displayTitle,
+          anilistId: anime.id || undefined,
+          episodeNumber: AppState.activePlayerEpisode || 1,
+          initialProvider: AppState.playerServer && AppState.playerServer !== 'integrated' ? AppState.playerServer : undefined,
+          subOrDub: trackMode,
+          poster: anime.bannerImage || anime.coverImage?.extraLarge || '',
+          preferredQuality: q,
+          onProviderChange: () => {
+            const badge = $('player-panel-server-badge');
+            if (badge) badge.textContent = 'HD Stream';
+          },
+          onPlayStateChange: (isPlaying) => {
+            const playIcon = $('player-btn-play-icon');
+            if (playIcon) playIcon.className = isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+            setPlayerWatchState(isPlaying);
+          },
+          onTimeUpdate: (curTime, duration) => {
+            const cur = $('player-time-current');
+            const tot = $('player-time-total');
+            const slider = $('player-timeline-slider');
+            if (cur) cur.textContent = formatVideoTime(curTime);
+            if (tot && duration) tot.textContent = formatVideoTime(duration);
+            if (slider && duration) slider.value = (curTime / duration) * 100;
+          },
+          onEnded: () => {
+            triggerAutoNextEpisodeCountdown();
+          }
+        });
+      }
       showToast(`Playback Quality switched to ${q}`, 'info');
     }
 
@@ -11821,37 +11969,29 @@
         if (sub) sub.className = 'px-2 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer';
         showToast('Audio set to English Dub', 'info');
       }
+      const modal = $('anime-video-player-modal');
+      if (modal && !modal.classList.contains('hidden') && AppState.activePlayerAnime) {
+        playAnimeEpisode(AppState.activePlayerAnimeTitle || AppState.activePlayerAnime?.title?.english || 'Anime', AppState.activePlayerEpisode || 1);
+      }
     }
 
     function togglePlayerBrowserFullscreen() {
-      // Fullscreen only the actual video viewport, not the complete cinema modal.
-      // This leaves the header, episode drawer, side panels and dashboard out of view.
-      const videoViewport = $('player-viewport-container');
-      if (!videoViewport) return;
-
-      if (document.fullscreenElement) {
-        const exitRequest = document.exitFullscreen?.();
-        if (exitRequest && typeof exitRequest.catch === 'function') {
-          exitRequest.catch(error => console.warn('Could not exit player fullscreen:', error));
-        }
-        return;
-      }
-
-      const enterRequest = videoViewport.requestFullscreen?.();
-      if (enterRequest && typeof enterRequest.catch === 'function') {
-        enterRequest.catch(error => console.warn('Could not enter video-only fullscreen:', error));
-      }
-    }
-
-    // Keep both fullscreen buttons in sync, including when the user presses Escape.
-    document.addEventListener('fullscreenchange', () => {
-      const isVideoFullscreen = document.fullscreenElement === $('player-viewport-container');
+      const container = $('anime-video-player-modal');
       const icon = $('player-fullscreen-header-icon');
       const btnIcon = $('player-btn-fullscreen-icon');
-      const iconClass = isVideoFullscreen ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
-      if (icon) icon.className = iconClass;
-      if (btnIcon) btnIcon.className = iconClass;
-    });
+
+      if (!document.fullscreenElement) {
+        container?.requestFullscreen?.().then(() => {
+          if (icon) icon.className = 'fa-solid fa-compress';
+          if (btnIcon) btnIcon.className = 'fa-solid fa-compress';
+        }).catch(() => {});
+      } else {
+        document.exitFullscreen?.().then(() => {
+          if (icon) icon.className = 'fa-solid fa-expand';
+          if (btnIcon) btnIcon.className = 'fa-solid fa-expand';
+        }).catch(() => {});
+      }
+    }
 
     function formatVideoTime(seconds) {
       if (isNaN(seconds) || seconds < 0) return '00:00';
@@ -12082,12 +12222,18 @@
     }
 
     function isAnimeFavorited(id) {
+      if (AppState.isGuest) return false;
       const list = getFavoritesList();
       const numId = parseInt(id, 10);
       return list.some(item => item.id === numId);
     }
 
     function toggleFavoriteAnime(anime) {
+      if (AppState.isGuest) {
+        showToast('Account Required: Please Log In or Sign Up to save favourites.', 'info');
+        openAuthModal('signup');
+        return;
+      }
       if (!anime) return;
       if (AppState.isGuest || !auth.currentUser || auth.currentUser.isAnonymous) {
         showToast('Sign in to save anime to your Favourites. You can still browse and watch without an account.', 'info');
@@ -12121,9 +12267,46 @@
     }
 
     function renderFavoritesUI() {
-      const list = getFavoritesList();
       const container = $('tab-view-favorites');
       if (!container) return;
+
+      if (AppState.isGuest) {
+        container.innerHTML = `
+          <div class="glass-panel rounded-3xl p-8 sm:p-14 text-center border border-dashed border-pink-500/30 flex flex-col items-center justify-center space-y-4">
+            <div class="w-16 h-16 rounded-3xl bg-pink-950/60 border border-pink-500/40 flex items-center justify-center text-pink-300 text-3xl shadow-[0_0_25px_rgba(236,72,153,0.25)]">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="font-display font-extrabold text-2xl text-white">Favourites Locked</h3>
+              <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+                You do not have access to saved favourites or bookmarks without an account. Sign in or create an account to save your favorite anime series.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-3">
+              <button onclick="openAuthModal('signup')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-xs font-bold text-white shadow-accent-strong cursor-pointer transition-all flex items-center gap-2">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>Create Account</span>
+              </button>
+              <button onclick="openAuthModal('login')" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 cursor-pointer transition-all flex items-center gap-2">
+                <i class="fa-solid fa-lock"></i>
+                <span>Log In</span>
+              </button>
+              <button onclick="triggerFirebaseGoogleLogin()" class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 cursor-pointer transition-all flex items-center gap-2">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                  <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+                </svg>
+                <span>Sign in with Google</span>
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const list = getFavoritesList();
 
       if (list.length === 0) {
         container.innerHTML = `
@@ -12637,9 +12820,13 @@
       if (!AppState.catalogInitialised) {
         fetchAniListCatalog();
       }
-      const favs = getFavoritesList();
+      const favs = AppState.isGuest ? [] : getFavoritesList();
       const favBadge = $('sidebar-fav-badge');
-      if (favBadge) favBadge.textContent = favs.length;
+      if (favBadge) {
+        favBadge.textContent = favs.length;
+        if (favs.length > 0) favBadge.classList.remove('hidden');
+        else favBadge.classList.add('hidden');
+      }
 
       // Start 3-second auto-preview anime carousel
       renderFeaturedHeroShowcase(0);
