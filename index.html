@@ -584,6 +584,14 @@
                 <i id="detail-fav-btn-icon" class="fa-regular fa-heart text-purple-400"></i>
                 <span id="detail-fav-btn-label">Add to Favourites</span>
               </button>
+              <button
+                id="btn-detail-toggle-watchlist"
+                onclick="toggleWatchlistFromDetail()"
+                class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-slate-200 transition-all cursor-pointer flex items-center gap-2"
+              >
+                <i id="detail-watchlist-btn-icon" class="fa-regular fa-bookmark text-purple-300"></i>
+                <span id="detail-watchlist-btn-label">Add to Watchlist</span>
+              </button>
               <button 
                 onclick="copyShareAnimeLink()" 
                 class="p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white transition-all cursor-pointer"
@@ -2133,27 +2141,32 @@
             </div>
           </div>
 
-          <!-- Continue Watching Section (Dynamically populated) -->
-          <div id="continue-watching-section" class="hidden space-y-3">
-            <div class="flex items-center justify-between">
-              <h4 class="text-sm sm:text-base font-display font-bold text-white flex items-center gap-2">
-                <i class="fa-solid fa-play text-purple-400 text-xs"></i>
-                <span>Continue Watching</span>
-              </h4>
-              <span class="text-[10px] font-mono text-slate-400">Resume Recent Episodes</span>
-            </div>
-            <div id="continue-watching-grid" class="flex overflow-x-auto pb-3 pt-1 gap-3.5 no-scrollbar scroll-smooth sm:grid sm:grid-cols-2 md:grid-cols-3">
-              <!-- Rendered dynamically -->
-            </div>
-          </div>
-
-          <!-- Personal anime watchlist shelf -->
-          <section id="home-favourites-section" class="hidden space-y-3">
+          <!-- Personal Anime Library: replaces the old Trending Releases home section -->
+          <section id="personal-anime-library" class="space-y-6">
             <div class="flex items-center justify-between gap-3">
-              <div><h4 class="text-sm sm:text-base font-display font-bold text-white flex items-center gap-2"><i class="fa-solid fa-heart text-pink-400"></i> Favourite Anime Watchlist</h4><p class="text-[10px] text-slate-400">Your saved anime, just for your account</p></div>
-              <button type="button" onclick="switchDashboardTab('favorites')" class="text-xs text-purple-300 hover:text-white cursor-pointer">View all</button>
+              <div><h3 class="text-base sm:text-lg font-display font-extrabold text-white">Your Anime Library</h3><p class="text-[10px] sm:text-xs text-slate-400">Pick up where you left off and keep your anime organised</p></div>
             </div>
-            <div id="home-favourites-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3"></div>
+            <div id="continue-watching-section" class="hidden space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-sm sm:text-base font-display font-bold text-white flex items-center gap-2"><i class="fa-solid fa-play text-purple-400 text-xs"></i><span>Continue Watching</span></h4>
+                <span class="text-[10px] font-mono text-slate-400">Resume Recent Episodes</span>
+              </div>
+              <div id="continue-watching-grid" class="flex overflow-x-auto pb-3 pt-1 gap-3.5 no-scrollbar scroll-smooth sm:grid sm:grid-cols-2 md:grid-cols-3"></div>
+            </div>
+            <div id="home-favourites-section" class="hidden space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div><h4 class="text-sm sm:text-base font-display font-bold text-white flex items-center gap-2"><i class="fa-solid fa-heart text-pink-400"></i> Favourited Anime</h4><p class="text-[10px] text-slate-400">Anime you have liked</p></div>
+                <button type="button" onclick="switchDashboardTab('favorites')" class="text-xs text-purple-300 hover:text-white cursor-pointer">View all</button>
+              </div>
+              <div id="home-favourites-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3"></div>
+            </div>
+            <div id="home-watchlist-section" class="hidden space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div><h4 class="text-sm sm:text-base font-display font-bold text-white flex items-center gap-2"><i class="fa-solid fa-bookmark text-purple-300"></i> Anime Watchlist</h4><p class="text-[10px] text-slate-400">Anime you plan to watch</p></div>
+                <button type="button" onclick="switchDashboardTab('watchlist')" class="text-xs text-purple-300 hover:text-white cursor-pointer">View all</button>
+              </div>
+              <div id="home-watchlist-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3"></div>
+            </div>
           </section>
 
           <!-- Daily featured recommendation -->
@@ -2469,6 +2482,10 @@
           <section class="glass-panel rounded-2xl p-5 sm:p-6 border border-pink-500/20 space-y-3">
             <div class="flex items-center justify-between gap-3"><div><h3 class="text-sm font-bold text-white">My Favourite Anime</h3><p class="text-xs text-slate-400 mt-1">Your personal watchlist</p></div><button type="button" onclick="switchDashboardTab('favorites')" class="text-xs text-purple-300 hover:text-white cursor-pointer">Open watchlist</button></div>
             <div id="profile-favourites-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+          </section>
+          <section class="glass-panel rounded-2xl p-5 sm:p-6 border border-purple-500/20 space-y-3">
+            <div><h3 class="text-sm font-bold text-white">My Anime Watchlist</h3><p class="text-xs text-slate-400 mt-1">Anime you have saved to watch later</p></div>
+            <div id="profile-watchlist-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
           </section>
 
           <!-- Account Security -->
@@ -11009,6 +11026,7 @@
       ensureAnimeEpisodesFetched(anime);
 
       updateDetailModalFavoriteButton();
+      updateDetailModalWatchlistButton();
 
       if (modal) {
         modal.classList.remove('hidden');
@@ -11064,6 +11082,10 @@
       if (!AppState.activeAnimeDetail) return;
       toggleFavoriteAnime(AppState.activeAnimeDetail);
       updateDetailModalFavoriteButton();
+    }
+
+    function noopWatchlistButtonRefresh() {
+      updateDetailModalWatchlistButton();
     }
 
     // ====================================================
@@ -12837,27 +12859,37 @@
       return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     }
     function renderPersonalFavouriteShelves() {
-      const list = AppState.isGuest ? [] : getFavoritesList();
-      const homeSection = $('home-favourites-section');
-      const homeGrid = $('home-favourites-grid');
+      const favourites = AppState.isGuest ? [] : getFavoritesList();
+      const watchlist = AppState.isGuest ? [] : getAnimeWatchlist();
+      const homeFavSection = $('home-favourites-section');
+      const homeFavGrid = $('home-favourites-grid');
+      const homeWatchSection = $('home-watchlist-section');
+      const homeWatchGrid = $('home-watchlist-grid');
       const profileGrid = $('profile-favourites-grid');
+      const profileWatchGrid = $('profile-watchlist-grid');
       const profileTabGrid = $('content-tab-favourites');
-      const cards = list.map(anime => {
+      const renderCards = (items, type) => items.map(anime => {
         const id = Number(anime.id);
         const title = escapeSoranixText(anime.title?.english || anime.title?.romaji || 'Anime');
         const poster = escapeSoranixText(anime.coverImage?.extraLarge || anime.coverImage?.large || '');
-        return `<button type="button" class="group relative min-w-0 text-left rounded-xl overflow-hidden glass-card border border-white/10 hover:border-pink-500/50 transition-all" onclick="openAnimeDetailModal(${id})">
-          <span class="block aspect-[3/4] bg-black/40 overflow-hidden"><img src="${poster}" alt="${title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80';"></span>
-          <span class="block p-2.5"><span class="block text-xs font-bold text-white truncate">${title}</span><span class="block text-[10px] text-slate-400">${Number(anime.episodes) || 12} Episodes</span></span>
-        </button>`;
+        const icon = type === 'watchlist' ? 'fa-bookmark' : 'fa-heart';
+        const colour = type === 'watchlist' ? 'text-purple-300' : 'text-pink-400';
+        const action = type === 'watchlist' ? `toggleAnimeWatchlist(findAnimeById(${id}) || ${JSON.stringify({})})` : `toggleFavoriteAnime(findAnimeById(${id}) || ${JSON.stringify({})})`;
+        return `<div class="group relative min-w-0 rounded-xl overflow-hidden glass-card border border-white/10 hover:border-purple-500/40 transition-all">
+          <button type="button" class="block w-full text-left" onclick="openAnimeDetailModal(${id})">
+            <span class="block aspect-[3/4] bg-black/40 overflow-hidden"><img src="${poster}" alt="${title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform"></span>
+            <span class="block p-2.5"><span class="block text-xs font-bold text-white truncate">${title}</span><span class="block text-[10px] text-slate-400">${Number(anime.episodes) || 12} Episodes</span></span>
+          </button>
+          <button type="button" onclick="event.stopPropagation(); ${action}" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/75 hover:bg-purple-600 text-white flex items-center justify-center text-xs cursor-pointer" title="Remove from ${type === 'watchlist' ? 'watchlist' : 'favourites'}"><i class="fa-solid ${icon} ${colour}"></i></button>
+        </div>`;
       }).join('');
-      if (homeSection) homeSection.classList.toggle('hidden', !list.length);
-      if (homeGrid) homeGrid.innerHTML = cards ? list.slice(0,6).map(anime => {
-        const id=Number(anime.id), title=escapeSoranixText(anime.title?.english||anime.title?.romaji||'Anime'), poster=escapeSoranixText(anime.coverImage?.extraLarge||anime.coverImage?.large||'');
-        return `<button type="button" class="group min-w-0 text-left rounded-xl overflow-hidden glass-card border border-white/10" onclick="openAnimeDetailModal(${id})"><span class="block aspect-[3/4] overflow-hidden"><img loading="lazy" src="${poster}" alt="${title}" class="w-full h-full object-cover"></span><span class="block p-2 text-xs font-bold truncate">${title}</span></button>`;
-      }).join('') : '';
-      if (profileGrid) profileGrid.innerHTML = cards || '<p class="col-span-full text-xs text-slate-400 py-3">Your favourites will appear here when you save an anime.</p>';
-      if (profileTabGrid) profileTabGrid.innerHTML = cards || '<div class="glass-panel rounded-xl p-5 text-center text-xs text-slate-400 col-span-full">No favourited anime yet. Use the heart button on an anime to add it to your watchlist.</div>';
+      if (homeFavSection) homeFavSection.classList.toggle('hidden', favourites.length === 0);
+      if (homeFavGrid) homeFavGrid.innerHTML = renderCards(favourites.slice(0, 6), 'favourites');
+      if (homeWatchSection) homeWatchSection.classList.toggle('hidden', watchlist.length === 0);
+      if (homeWatchGrid) homeWatchGrid.innerHTML = renderCards(watchlist.slice(0, 6), 'watchlist');
+      if (profileGrid) profileGrid.innerHTML = renderCards(favourites.slice(0, 8), 'favourites') || '<p class="col-span-full text-xs text-slate-400 py-3">Your favourites will appear here when you save an anime.</p>';
+      if (profileWatchGrid) profileWatchGrid.innerHTML = renderCards(watchlist.slice(0, 8), 'watchlist') || '<p class="col-span-full text-xs text-slate-400 py-3">Your watchlist is empty. Add anime using the Add to Watchlist button.</p>';
+      if (profileTabGrid) profileTabGrid.innerHTML = renderCards(favourites, 'favourites') || '<div class="glass-panel rounded-xl p-5 text-center text-xs text-slate-400 col-span-full">No favourited anime yet. Use the heart button on an anime to add it to your favourites.</div>';
     }
     function isAnimeFavorited(id) {
       if (AppState.isGuest) return false;
