@@ -446,6 +446,36 @@
       gap: 0.75rem;
     }
 
+    /* Video-only fullscreen: hide the cinema header, side panels and dashboard.
+       The viewport itself becomes the fullscreen surface, with the whole frame visible. */
+    #player-viewport-container:fullscreen {
+      width: 100vw !important;
+      height: 100vh !important;
+      min-height: 0 !important;
+      max-width: none !important;
+      max-height: none !important;
+      aspect-ratio: auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: #000 !important;
+      overflow: hidden !important;
+    }
+    #player-viewport-container:fullscreen #soranix-html5-video,
+    #player-viewport-container:fullscreen #soranix-embed-player {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none !important;
+      max-height: none !important;
+      object-fit: contain !important;
+      background: #000 !important;
+    }
+    #player-viewport-container:fullscreen #player-fallback-backdrop {
+      border-radius: 0 !important;
+    }
+
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 6px;
@@ -11794,22 +11824,34 @@
     }
 
     function togglePlayerBrowserFullscreen() {
-      const container = $('anime-video-player-modal');
-      const icon = $('player-fullscreen-header-icon');
-      const btnIcon = $('player-btn-fullscreen-icon');
+      // Fullscreen only the actual video viewport, not the complete cinema modal.
+      // This leaves the header, episode drawer, side panels and dashboard out of view.
+      const videoViewport = $('player-viewport-container');
+      if (!videoViewport) return;
 
-      if (!document.fullscreenElement) {
-        container?.requestFullscreen?.().then(() => {
-          if (icon) icon.className = 'fa-solid fa-compress';
-          if (btnIcon) btnIcon.className = 'fa-solid fa-compress';
-        }).catch(() => {});
-      } else {
-        document.exitFullscreen?.().then(() => {
-          if (icon) icon.className = 'fa-solid fa-expand';
-          if (btnIcon) btnIcon.className = 'fa-solid fa-expand';
-        }).catch(() => {});
+      if (document.fullscreenElement) {
+        const exitRequest = document.exitFullscreen?.();
+        if (exitRequest && typeof exitRequest.catch === 'function') {
+          exitRequest.catch(error => console.warn('Could not exit player fullscreen:', error));
+        }
+        return;
+      }
+
+      const enterRequest = videoViewport.requestFullscreen?.();
+      if (enterRequest && typeof enterRequest.catch === 'function') {
+        enterRequest.catch(error => console.warn('Could not enter video-only fullscreen:', error));
       }
     }
+
+    // Keep both fullscreen buttons in sync, including when the user presses Escape.
+    document.addEventListener('fullscreenchange', () => {
+      const isVideoFullscreen = document.fullscreenElement === $('player-viewport-container');
+      const icon = $('player-fullscreen-header-icon');
+      const btnIcon = $('player-btn-fullscreen-icon');
+      const iconClass = isVideoFullscreen ? 'fa-solid fa-compress' : 'fa-solid fa-expand';
+      if (icon) icon.className = iconClass;
+      if (btnIcon) btnIcon.className = iconClass;
+    });
 
     function formatVideoTime(seconds) {
       if (isNaN(seconds) || seconds < 0) return '00:00';
