@@ -9,6 +9,9 @@ import {
   signInWithEmailAndPassword,
   fetchSignInMethodsForEmail,
   updateProfile,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  updatePassword,
   signInAnonymously,
   signOut as fbSignOut,
   onAuthStateChanged,
@@ -140,6 +143,28 @@ export async function loginWithEmail(email: string, password: string): Promise<U
 
 export async function getEmailSignInMethods(email: string): Promise<string[]> {
   return fetchSignInMethodsForEmail(auth, email.trim().toLowerCase());
+}
+
+// Change the password for the currently signed-in email/password account.
+// Firebase requires recent authentication before sensitive credential changes.
+export async function changeCurrentUserPassword(currentPassword: string, newPassword: string): Promise<void> {
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.isAnonymous || !currentUser.email) {
+    throw new Error('Sign in with your email account before changing your password.');
+  }
+
+  const hasPasswordProvider = currentUser.providerData.some(provider => provider.providerId === 'password');
+  if (!hasPasswordProvider) {
+    throw new Error('This account uses Google sign-in. Its password is managed by Google, not Soranix.');
+  }
+
+  if (typeof newPassword !== 'string' || newPassword.length < 6) {
+    throw new Error('Your new password must contain at least 6 characters.');
+  }
+
+  const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
+  await reauthenticateWithCredential(currentUser, credential);
+  await updatePassword(currentUser, newPassword);
 }
 
 
