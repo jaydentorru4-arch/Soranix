@@ -2431,7 +2431,23 @@
 
         <!-- Full Viewable Profile Content (Only shown when user is logged in) -->
         <div id="profile-unlocked-content" class="space-y-6 hidden">
-          
+
+          <!-- Account Security -->
+          <section class="glass-panel rounded-2xl p-5 sm:p-6 border border-purple-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-purple-950/70 border border-purple-500/30 flex items-center justify-center text-purple-300 shrink-0">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-white">Account Security</h3>
+                <p class="text-xs text-slate-400 mt-1">Change the password used to sign in to your Soranix account.</p>
+              </div>
+            </div>
+            <button onclick="openPasswordChangeModal()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white shadow-accent-glow transition-all cursor-pointer">
+              <i class="fa-solid fa-key mr-1.5"></i> Change Password
+            </button>
+          </section>
+
           <!-- 1. FULL-WIDTH PROFILE HEADER BANNER -->
           <div class="relative w-full rounded-3xl overflow-hidden glass-panel border border-glassBorder shadow-2xl">
           
@@ -4270,6 +4286,65 @@
   </div>
 
   <!-- ========================================================== -->
+  <!-- MODAL: CHANGE ACCOUNT PASSWORD                             -->
+  <!-- ========================================================== -->
+  <div id="password-change-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-xl">
+    <div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 relative shadow-2xl border border-purple-500/30">
+      <button type="button" onclick="closePasswordChangeModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-white cursor-pointer" title="Close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="mb-6">
+        <div class="w-11 h-11 rounded-xl bg-purple-950/70 border border-purple-500/30 flex items-center justify-center text-purple-300 mb-3">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <h3 class="text-xl font-display font-bold text-white">Change Password</h3>
+        <p id="password-change-account-label" class="text-xs text-slate-400 mt-1">Update the password for your Soranix account.</p>
+      </div>
+
+      <div id="password-change-google-help" class="hidden rounded-2xl border border-blue-500/30 bg-blue-950/20 p-4 space-y-3">
+        <p class="text-sm font-semibold text-white">This account uses Google sign-in</p>
+        <p class="text-xs text-slate-300 leading-relaxed">Your password is managed by Google, not Soranix. Change it in your Google Account security settings.</p>
+        <a href="https://myaccount.google.com/signinoptions/password" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold text-white">
+          Open Google password settings <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        </a>
+      </div>
+
+      <div id="password-change-unsupported" class="hidden rounded-2xl border border-amber-500/30 bg-amber-950/20 p-4">
+        <p class="text-sm font-semibold text-white">Password changes unavailable</p>
+        <p id="password-change-unsupported-text" class="text-xs text-slate-300 leading-relaxed mt-1">Sign in with an email and password account to change your password here.</p>
+      </div>
+
+      <form id="password-change-form" onsubmit="handlePasswordChangeSubmit(event)" class="space-y-3">
+        <div id="password-change-fields" class="space-y-3">
+          <p class="text-[11px] text-slate-400">For your security, confirm your current password first.</p>
+          <div>
+            <label for="password-current-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Current password</label>
+            <input id="password-current-input" type="password" autocomplete="current-password" required minlength="6" class="w-full px-3.5 py-3 rounded-xl bg-black/40 border border-white/10 text-white text-sm focus:outline-none focus:border-purple-400" placeholder="Enter current password" />
+          </div>
+          <div>
+            <label for="password-new-input" class="block text-xs font-semibold text-slate-300 mb-1.5">New password</label>
+            <input id="password-new-input" type="password" autocomplete="new-password" required minlength="6" class="w-full px-3.5 py-3 rounded-xl bg-black/40 border border-white/10 text-white text-sm focus:outline-none focus:border-purple-400" placeholder="At least 6 characters" />
+          </div>
+          <div>
+            <label for="password-confirm-input" class="block text-xs font-semibold text-slate-300 mb-1.5">Confirm new password</label>
+            <input id="password-confirm-input" type="password" autocomplete="new-password" required minlength="6" class="w-full px-3.5 py-3 rounded-xl bg-black/40 border border-white/10 text-white text-sm focus:outline-none focus:border-purple-400" placeholder="Enter new password again" />
+          </div>
+        </div>
+
+        <div id="password-change-submit-row" class="flex items-center gap-2 pt-2">
+          <button id="password-change-submit" type="submit" class="flex-1 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-extrabold text-white shadow-accent-glow cursor-pointer transition-all">
+            Update Password
+          </button>
+          <button type="button" onclick="closePasswordChangeModal()" class="px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 cursor-pointer">
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
   <!-- MODAL 2: EDIT PROFILE MODAL (With Username Uniqueness)     -->
   <!-- ========================================================== -->
   <div id="edit-profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-xl overflow-y-auto">
@@ -4608,6 +4683,7 @@
       getGoogleRedirectResult,
       createEmailAccount,
       loginWithEmail,
+      changeCurrentUserPassword,
       signInAnonymouslyUser,
       signOutUser,
       syncUserProfile,
@@ -5967,6 +6043,113 @@
         renderNotificationsUI();
       }
       checkBannedOverlayState();
+    }
+
+    // ----------------------------------------------------
+    // ACCOUNT PASSWORD MANAGEMENT
+    // ----------------------------------------------------
+    function openPasswordChangeModal() {
+      if (AppState.isGuest) {
+        showToast('Sign in to manage your account password.', 'info');
+        openAuthModal('login');
+        return;
+      }
+
+      const modal = $('password-change-modal');
+      const fields = $('password-change-fields');
+      const googleHelp = $('password-change-google-help');
+      const unsupported = $('password-change-unsupported');
+      const unsupportedText = $('password-change-unsupported-text');
+      const submitRow = $('password-change-submit-row');
+      const accountLabel = $('password-change-account-label');
+      const form = $('password-change-form');
+      const user = auth.currentUser;
+      const providers = user?.providerData || [];
+      const hasPasswordProvider = !!user && !user.isAnonymous && providers.some(provider => provider.providerId === 'password');
+      const hasGoogleProvider = providers.some(provider => provider.providerId === 'google.com');
+
+      form?.reset();
+      if (fields) fields.classList.toggle('hidden', !hasPasswordProvider);
+      if (googleHelp) googleHelp.classList.toggle('hidden', !hasGoogleProvider || hasPasswordProvider);
+      if (unsupported) unsupported.classList.toggle('hidden', hasPasswordProvider || hasGoogleProvider);
+      if (submitRow) submitRow.classList.toggle('hidden', !hasPasswordProvider);
+      if (accountLabel) {
+        accountLabel.textContent = hasPasswordProvider && user?.email
+          ? 'Changing the password for ' + user.email
+          : 'Password settings for your sign-in method.';
+      }
+      if (unsupportedText) {
+        unsupportedText.textContent = 'This older local-only account does not have a Firebase password credential. Sign in with a secure email-based account to use password changes.';
+      }
+
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closePasswordChangeModal() {
+      const modal = $('password-change-modal');
+      if (modal) {
+        modal.classList.remove('flex');
+        modal.classList.add('hidden');
+      }
+      document.body.style.overflow = '';
+    }
+
+    async function handlePasswordChangeSubmit(event) {
+      event.preventDefault();
+      if (AppState.isGuest || !auth.currentUser || auth.currentUser.isAnonymous) {
+        showToast('Sign in again before changing your password.', 'error');
+        closePasswordChangeModal();
+        openAuthModal('login');
+        return;
+      }
+
+      const currentPassword = $('password-current-input')?.value || '';
+      const newPassword = $('password-new-input')?.value || '';
+      const confirmPassword = $('password-confirm-input')?.value || '';
+      if (newPassword.length < 6) {
+        showToast('Your new password must contain at least 6 characters.', 'error');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showToast('Your new passwords do not match.', 'error');
+        return;
+      }
+      if (currentPassword === newPassword) {
+        showToast('Choose a new password that is different from your current one.', 'error');
+        return;
+      }
+
+      const submit = $('password-change-submit');
+      if (submit) {
+        submit.disabled = true;
+        submit.textContent = 'Updating...';
+      }
+
+      try {
+        await changeCurrentUserPassword(currentPassword, newPassword);
+        $('password-change-form')?.reset();
+        closePasswordChangeModal();
+        showToast('Your Soranix password has been updated successfully.', 'success');
+      } catch (error) {
+        console.error('Password change failed:', error);
+        const messages = {
+          'auth/invalid-credential': 'Your current password is incorrect. Please try again.',
+          'auth/wrong-password': 'Your current password is incorrect. Please try again.',
+          'auth/weak-password': 'Choose a stronger password with at least 6 characters.',
+          'auth/requires-recent-login': 'For security, sign out and sign back in, then try changing your password again.',
+          'auth/too-many-requests': 'Too many attempts. Please try again later.'
+        };
+        showToast(messages[error?.code] || error?.message || 'Password could not be changed. Please try again.', 'error');
+      } finally {
+        if (submit) {
+          submit.disabled = false;
+          submit.textContent = 'Update Password';
+        }
+      }
     }
 
     // ----------------------------------------------------
@@ -12844,6 +13027,9 @@
     window.closeGearMenu = closeGearMenu;
     window.openEditProfileModal = openEditProfileModal;
     window.closeEditProfileModal = closeEditProfileModal;
+    window.openPasswordChangeModal = openPasswordChangeModal;
+    window.closePasswordChangeModal = closePasswordChangeModal;
+    window.handlePasswordChangeSubmit = handlePasswordChangeSubmit;
     window.updateLivePreview = updateLivePreview;
     window.renderFeaturedHeroShowcase = renderFeaturedHeroShowcase;
     window.nextFeaturedHeroAnime = nextFeaturedHeroAnime;
