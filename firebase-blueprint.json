@@ -105,6 +105,23 @@
           "description": "Cadet profile transmission biography",
           "maxLength": 500
         },
+        "animeWatched": {
+          "type": "number",
+          "description": "Total anime series watched"
+        },
+        "episodesWatched": {
+          "type": "number",
+          "description": "Total episodes watched"
+        },
+        "favorites": {
+          "type": "array",
+          "description": "Compact list of favourited anime showcase items"
+        },
+        "lastClaimedDate": {
+          "type": "string",
+          "description": "Local YYYY-MM-DD date string of last claimed daily reward",
+          "maxLength": 32
+        },
         "createdAt": {
           "type": "string",
           "description": "Timestamp when profile was created",
@@ -117,6 +134,92 @@
         }
       },
       "required": ["id", "displayName", "stardust", "streak"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Publicly viewable member showcase profile without private email or moderation data.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Auth UID",
+          "maxLength": 128
+        },
+        "authUid": {
+          "type": "string",
+          "description": "Auth UID",
+          "maxLength": 128
+        },
+        "username": {
+          "type": "string",
+          "description": "Unique member handle",
+          "maxLength": 24
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name",
+          "maxLength": 80
+        },
+        "avatarDataUrl": {
+          "type": "string",
+          "description": "Avatar image URL or compressed data URL"
+        },
+        "bannerDataUrl": {
+          "type": "string",
+          "description": "Profile banner URL or compressed data URL"
+        },
+        "equippedFrame": {
+          "type": "string",
+          "description": "Equipped avatar frame ID",
+          "maxLength": 64
+        },
+        "equippedNameGlow": {
+          "type": "string",
+          "description": "Equipped username glow CSS class",
+          "maxLength": 64
+        },
+        "equippedChatBadge": {
+          "type": "string",
+          "description": "Equipped chat badge title",
+          "maxLength": 64
+        },
+        "bio": {
+          "type": "string",
+          "description": "User bio",
+          "maxLength": 500
+        },
+        "level": {
+          "type": "number",
+          "description": "User level"
+        },
+        "title": {
+          "type": "string",
+          "description": "Rank or role title",
+          "maxLength": 80
+        },
+        "animeWatched": {
+          "type": "number",
+          "description": "Total anime watched"
+        },
+        "episodesWatched": {
+          "type": "number",
+          "description": "Total episodes watched"
+        },
+        "streak": {
+          "type": "number",
+          "description": "Current daily streak count"
+        },
+        "favorites": {
+          "type": "array",
+          "description": "User favourited anime showcase list"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Last update ISO timestamp",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "authUid", "username", "displayName", "level", "title", "updatedAt"]
     },
     "UserFavorite": {
       "title": "UserFavorite",
@@ -190,6 +293,11 @@
           "description": "Sender name glow CSS class",
           "maxLength": 64
         },
+        "senderChatBadge": {
+          "type": "string",
+          "description": "Sender equipped chat badge title",
+          "maxLength": 64
+        },
         "senderLevel": {
           "type": "number",
           "description": "Sender level"
@@ -201,6 +309,15 @@
         "isOwner": {
           "type": "boolean",
           "description": "Whether sender is platform owner"
+        },
+        "isSystemAdmin": {
+          "type": "boolean",
+          "description": "Whether message is an official system broadcast"
+        },
+        "broadcastColor": {
+          "type": "string",
+          "description": "Validated hex color for official system chat broadcasts",
+          "pattern": "^#[0-9a-fA-F]{6}$"
         },
         "message": {
           "type": "string",
@@ -287,6 +404,12 @@
         "$ref": "#/entities/UserProfile"
       },
       "description": "Stores user profile, stardust currency, friends, and cosmetic customization."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": {
+        "$ref": "#/entities/PublicProfile"
+      },
+      "description": "Publicly viewable member showcase directory containing banner, cosmetics, stats, bio, and favourited anime."
     },
     "/users/{userId}/favorites/{favoriteId}": {
       "schema": {

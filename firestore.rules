@@ -63,6 +63,9 @@ service cloud.firestore {
           'inventory',
           'bio',
           'friends',
+          'animeWatched',
+          'episodesWatched',
+          'favorites',
           'lastClaimedDate',
           'createdAt',
           'updatedAt'
@@ -138,27 +141,70 @@ service cloud.firestore {
       }
     }
 
+    function isValidPublicProfile(data, uid) {
+      return data.id == uid &&
+        data.authUid == uid &&
+        data.username is string &&
+        data.username.size() >= 3 &&
+        data.username.size() <= 24 &&
+        data.displayName is string &&
+        data.displayName.size() <= 80 &&
+        (!('avatarDataUrl' in data) || data.avatarDataUrl == null || (data.avatarDataUrl is string && data.avatarDataUrl.size() <= 350000)) &&
+        (!('bannerDataUrl' in data) || data.bannerDataUrl == null || (data.bannerDataUrl is string && data.bannerDataUrl.size() <= 450000)) &&
+        (!('equippedFrame' in data) || data.equippedFrame == null || (data.equippedFrame is string && data.equippedFrame.size() <= 64)) &&
+        (!('equippedNameGlow' in data) || data.equippedNameGlow == null || (data.equippedNameGlow is string && data.equippedNameGlow.size() <= 64)) &&
+        (!('equippedChatBadge' in data) || data.equippedChatBadge == null || (data.equippedChatBadge is string && data.equippedChatBadge.size() <= 64)) &&
+        (!('bio' in data) || data.bio == null || (data.bio is string && data.bio.size() <= 500)) &&
+        data.level is number &&
+        data.level >= 1 &&
+        data.level <= 9999 &&
+        data.title is string &&
+        data.title.size() <= 80 &&
+        (!('animeWatched' in data) || (data.animeWatched is number && data.animeWatched >= 0 && data.animeWatched <= 100000)) &&
+        (!('episodesWatched' in data) || (data.episodesWatched is number && data.episodesWatched >= 0 && data.episodesWatched <= 1000000)) &&
+        (!('streak' in data) || (data.streak is number && data.streak >= 0 && data.streak <= 100000)) &&
+        (!('favorites' in data) || (
+          data.favorites is list &&
+          data.favorites.size() <= 24 &&
+          (data.favorites.size() == 0 || (data.favorites[0] is map && data.favorites[0].id is number))
+        )) &&
+        data.updatedAt is string &&
+        data.updatedAt.size() <= 64;
+    }
+
     // Member directory contains no private email, moderation or account fields.
     match /publicProfiles/{uid} {
       allow get, list: if signedIn();
       allow create: if isValidId(uid) && (owner() || (
         signedIn() &&
         request.auth.uid == uid &&
-        request.resource.data.authUid == uid &&
-        request.resource.data.username is string &&
-        request.resource.data.username.size() >= 3 &&
-        request.resource.data.username.size() <= 24 &&
+        isValidPublicProfile(request.resource.data, uid) &&
+        request.resource.data.keys().hasAll([
+          'id',
+          'authUid',
+          'username',
+          'displayName',
+          'level',
+          'title',
+          'updatedAt'
+        ]) &&
         request.resource.data.keys().hasOnly([
           'id',
           'authUid',
           'username',
           'displayName',
           'avatarDataUrl',
+          'bannerDataUrl',
           'equippedFrame',
           'equippedNameGlow',
           'equippedChatBadge',
+          'bio',
           'level',
           'title',
+          'animeWatched',
+          'episodesWatched',
+          'streak',
+          'favorites',
           'updatedAt'
         ])
       ));
@@ -166,16 +212,22 @@ service cloud.firestore {
         signedIn() &&
         request.auth.uid == uid &&
         resource.data.authUid == uid &&
-        request.resource.data.authUid == uid &&
+        isValidPublicProfile(request.resource.data, uid) &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'username',
           'displayName',
           'avatarDataUrl',
+          'bannerDataUrl',
           'equippedFrame',
           'equippedNameGlow',
           'equippedChatBadge',
+          'bio',
           'level',
           'title',
+          'animeWatched',
+          'episodesWatched',
+          'streak',
+          'favorites',
           'updatedAt'
         ])
       ));
@@ -198,7 +250,8 @@ service cloud.firestore {
         request.resource.data.time is number &&
         request.resource.data.isAdmin == (owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator', 'custom', 'staff'])) &&
         request.resource.data.isOwner == owner() &&
-        (!request.resource.data.get('isSystemAdmin', false) || owner() || hasStaffRole(['admin']));
+        (!request.resource.data.get('isSystemAdmin', false) || owner() || hasStaffRole(['admin'])) &&
+        (!('broadcastColor' in request.resource.data) || request.resource.data.broadcastColor == null || (request.resource.data.broadcastColor is string && request.resource.data.broadcastColor.matches('^#[0-9a-fA-F]{6}$')));
       allow update: if isValidId(messageId) && (owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator', 'custom', 'staff']));
       allow delete: if isValidId(messageId) && (owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator', 'custom', 'staff']));
     }

@@ -113,6 +113,34 @@
       --accent-glow-strong: rgba(132, 204, 22, 0.8);
       --accent-rgb: 132, 204, 22;
     }
+    [data-theme="abyss"] {
+      --accent-color: #2563EB;
+      --accent-secondary: #1D4ED8;
+      --accent-glow: rgba(37, 99, 235, 0.45);
+      --accent-glow-strong: rgba(37, 99, 235, 0.8);
+      --accent-rgb: 37, 99, 235;
+    }
+    [data-theme="sunset"] {
+      --accent-color: #FB7185;
+      --accent-secondary: #F97316;
+      --accent-glow: rgba(251, 113, 133, 0.45);
+      --accent-glow-strong: rgba(249, 115, 22, 0.8);
+      --accent-rgb: 251, 113, 133;
+    }
+    [data-theme="monochrome"] {
+      --accent-color: #E2E8F0;
+      --accent-secondary: #94A3B8;
+      --accent-glow: rgba(226, 232, 240, 0.35);
+      --accent-glow-strong: rgba(226, 232, 240, 0.7);
+      --accent-rgb: 226, 232, 240;
+    }
+    [data-theme="amethyst"] {
+      --accent-color: #C084FC;
+      --accent-secondary: #7E22CE;
+      --accent-glow: rgba(192, 132, 252, 0.45);
+      --accent-glow-strong: rgba(126, 34, 206, 0.8);
+      --accent-rgb: 192, 132, 252;
+    }
 
     html, body {
       width: 100%;
@@ -175,7 +203,29 @@
       box-shadow: 0 0 20px var(--accent-glow);
     }
 
-    /* Avatar Decoration Frames - Circular PFP Geometry */
+    /* Avatar Decoration Frames - Distinct Multi-Ring Circular PFP Geometry */
+    @keyframes soranixSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes soranixSpinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(139, 92, 246, 0.65)); transform: scale(1); }
+      50% { filter: drop-shadow(0 0 18px rgba(167, 139, 250, 0.95)); transform: scale(1.02); }
+    }
+    @keyframes flamePulse {
+      0% { box-shadow: 0 0 16px #F59E0B, 0 0 30px #EF4444; }
+      100% { box-shadow: 0 0 28px #F59E0B, 0 0 48px #EF4444; }
+    }
+    @keyframes chakraSurge {
+      0% { transform: rotate(0deg) scale(1); filter: brightness(1); }
+      50% { transform: rotate(180deg) scale(1.04); filter: brightness(1.2); }
+      100% { transform: rotate(360deg) scale(1); filter: brightness(1); }
+    }
+
     .pfp-frame-container {
       position: relative;
       display: inline-flex;
@@ -183,25 +233,25 @@
       justify-content: center;
       border-radius: 9999px;
       overflow: visible !important;
+      isolation: isolate;
     }
 
     .frame-default {
       border: 2px solid rgba(255, 255, 255, 0.25) !important;
       border-radius: 9999px;
-      box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.5);
     }
 
     .frame-standard {
-      border: 2px solid rgba(255, 255, 255, 0.35) !important;
+      border: 2px solid rgba(226, 232, 240, 0.45) !important;
       border-radius: 9999px;
-      box-shadow: 0 0 15px rgba(255, 255, 255, 0.15);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.18), inset 0 0 8px rgba(255, 255, 255, 0.12);
     }
 
     .frame-cyberpunk {
       border: 3px solid #06B6D4 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 22px #06B6D4, inset 0 0 14px #EC4899 !important;
-      position: relative;
+      box-shadow: 0 0 18px #06B6D4, inset 0 0 12px #EC4899 !important;
     }
     .frame-cyberpunk::before {
       content: '';
@@ -209,58 +259,60 @@
       inset: -6px;
       border: 2px dashed #EC4899;
       border-radius: 9999px;
-      animation: spin 14s linear infinite;
+      animation: soranixSpin 12s linear infinite;
       pointer-events: none;
     }
 
     .frame-galaxy {
       border: 3px solid #A855F7 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 26px #A855F7, 0 0 48px rgba(168, 85, 247, 0.45) !important;
-      position: relative;
+      box-shadow: 0 0 22px #A855F7, 0 0 40px rgba(168, 85, 247, 0.4) !important;
     }
     .frame-galaxy::after {
       content: '';
       position: absolute;
-      inset: -7px;
+      inset: -6px;
       border: 2px solid transparent;
       border-top-color: #22D3EE;
       border-bottom-color: #EC4899;
       border-radius: 9999px;
-      animation: spin 6s linear infinite;
+      animation: soranixSpin 6s linear infinite;
       pointer-events: none;
     }
 
     .frame-flame {
       border: 3px solid #F59E0B !important;
       border-radius: 9999px;
-      box-shadow: 0 0 26px #F59E0B, 0 0 46px #EF4444 !important;
-      position: relative;
-      animation: flamePulse 2.5s ease-in-out infinite alternate;
+      box-shadow: 0 0 22px #F59E0B, 0 0 40px #EF4444 !important;
+      animation: flamePulse 2.2s ease-in-out infinite alternate;
     }
-    @keyframes flamePulse {
-      0% { box-shadow: 0 0 18px #F59E0B, 0 0 32px #EF4444; }
-      100% { box-shadow: 0 0 32px #F59E0B, 0 0 54px #EF4444; }
+    .frame-flame::before {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 9999px;
+      border: 2px dotted #EF4444;
+      animation: soranixSpinReverse 10s linear infinite;
+      pointer-events: none;
     }
 
     .frame-crown {
       border: 3px solid #FBBF24 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 28px rgba(251, 191, 36, 0.75) !important;
-      position: relative;
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.75), inset 0 0 10px rgba(254, 240, 138, 0.5) !important;
     }
     .frame-crown::before {
       content: '\f521';
       font-family: "Font Awesome 6 Free";
       font-weight: 900;
       position: absolute;
-      top: -15px;
+      top: -12px;
       left: 50%;
       transform: translateX(-50%);
       color: #FBBF24;
-      font-size: 1rem;
+      font-size: 0.9rem;
       line-height: 1;
-      text-shadow: 0 0 14px #FBBF24;
+      text-shadow: 0 0 12px #FBBF24;
       z-index: 20;
       pointer-events: none;
     }
@@ -268,122 +320,399 @@
     .frame-void {
       border: 3px solid #8B5CF6 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #8B5CF6, inset 0 0 20px #4C1D95 !important;
+      background: radial-gradient(circle, rgba(46,16,101,0.5) 60%, transparent 100%);
+      box-shadow: 0 0 26px #7C3AED, inset 0 0 18px #1E1B4B !important;
       animation: pulseGlow 3s ease-in-out infinite;
     }
+    .frame-void::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      border-left-color: #C084FC;
+      border-right-color: #4C1D95;
+      animation: soranixSpin 4.5s linear infinite;
+      pointer-events: none;
+    }
 
-    /* Extended Anime & Cosmic Shop Frames - All Circular (rounded-full) */
     .frame-supersaiyan {
       border: 3px solid #FACC15 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #FACC15, 0 0 45px rgba(234, 179, 8, 0.8), inset 0 0 15px #FEF08A !important;
-      animation: flamePulse 1.8s ease-in-out infinite alternate;
+      box-shadow: 0 0 22px #FACC15, 0 0 42px rgba(250, 204, 21, 0.7), inset 0 0 14px #FEF08A !important;
     }
-    .frame-sharingan {
-      border: 3px solid #EF4444 !important;
+    .frame-supersaiyan::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #EF4444, inset 0 0 15px #7F1D1D !important;
+      border: 2px dashed #FEF08A;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+      animation: soranixSpin 3.5s linear infinite;
+      pointer-events: none;
     }
+
+    .frame-sharingan {
+      border: 3px solid #DC2626 !important;
+      border-radius: 9999px;
+      box-shadow: 0 0 20px #EF4444, inset 0 0 14px #450A0A !important;
+    }
+    .frame-sharingan::before {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 9999px;
+      border: 2px dashed #111827;
+      outline: 2px solid rgba(220, 38, 38, 0.85);
+      animation: soranixSpin 8s linear infinite;
+      pointer-events: none;
+    }
+
     .frame-waterdragon {
       border: 3px solid #06B6D4 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #06B6D4, 0 0 40px #0284C7, inset 0 0 10px #38BDF8 !important;
+      box-shadow: 0 0 20px #06B6D4, 0 0 36px #0284C7, inset 0 0 10px #67E8F9 !important;
     }
-    .frame-cursedenergy {
-      border: 3px solid #6366F1 !important;
+    .frame-waterdragon::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #4338CA, 0 0 50px #1E1B4B, inset 0 0 15px #818CF8 !important;
-      animation: pulseGlow 2.2s ease-in-out infinite alternate;
+      border: 2px solid transparent;
+      border-top-color: #A5F3FC;
+      border-right-color: #0EA5E9;
+      border-left-color: #14B8A6;
+      animation: soranixSpinReverse 5s linear infinite;
+      pointer-events: none;
     }
+
+    .frame-cursedenergy {
+      border: 3px solid #312E81 !important;
+      border-radius: 9999px;
+      box-shadow: 0 0 26px #4338CA, 0 0 44px #1E1B4B, inset 0 0 16px #818CF8 !important;
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+    .frame-cursedenergy::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 2px dotted #A5B4FC;
+      animation: soranixSpin 9s linear infinite;
+      pointer-events: none;
+    }
+
     .frame-sandevistan {
       border: 3px dashed #EAB308 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #84CC16, 0 0 40px #EAB308 !important;
+      box-shadow: -3px 0 14px #22D3EE, 3px 0 14px #EC4899, 0 0 24px #84CC16 !important;
     }
+    .frame-sandevistan::before {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      border-left-color: #22D3EE;
+      border-right-color: #EC4899;
+      animation: soranixSpin 2s linear infinite;
+      pointer-events: none;
+    }
+
     .frame-sakura {
       border: 3px solid #F472B6 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #F472B6, 0 0 40px rgba(244, 114, 182, 0.5) !important;
+      box-shadow: 0 0 20px #F472B6, inset 0 0 12px #FBCFE8 !important;
     }
+    .frame-sakura::before {
+      content: '\f4d8';
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      position: absolute;
+      top: -10px;
+      right: -6px;
+      color: #F9A8D4;
+      font-size: 0.78rem;
+      text-shadow: 0 0 10px #EC4899;
+      z-index: 20;
+      pointer-events: none;
+    }
+
     .frame-lightning {
-      border: 3px solid #FDE047 !important;
+      border: 3px solid #38BDF8 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #38BDF8, 0 0 50px #FDE047 !important;
+      box-shadow: 0 0 22px #38BDF8, 0 0 38px #FDE047 !important;
     }
+    .frame-lightning::before {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 9999px;
+      border: 2px dashed #FDE047;
+      animation: soranixSpin 3s linear infinite;
+      pointer-events: none;
+    }
+
     .frame-blooddemon {
-      border: 3px solid #BE123C !important;
+      border: 3px solid #9F1239 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #E11D48, 0 0 50px #881337 !important;
+      box-shadow: 0 0 24px #E11D48, 0 0 40px #4C0519, inset 0 0 14px #FDA4AF !important;
     }
+    .frame-blooddemon::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 2px dotted #FB7185;
+      animation: soranixSpinReverse 7s linear infinite;
+      pointer-events: none;
+    }
+
     .frame-iceempress {
-      border: 3px solid #A5F3FC !important;
+      border: 3px solid #CFFAFE !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #67E8F9, 0 0 45px #38BDF8, inset 0 0 15px #CFFAFE !important;
+      box-shadow: 0 0 22px #67E8F9, 0 0 38px #0EA5E9, inset 0 0 16px #ECFEFF !important;
     }
+    .frame-iceempress::before {
+      content: '\f2dc';
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #A5F3FC;
+      font-size: 0.85rem;
+      text-shadow: 0 0 10px #38BDF8;
+      z-index: 20;
+      pointer-events: none;
+    }
+
     .frame-solarflare {
       border: 3px solid #FB923C !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #F97316, 0 0 50px #DC2626 !important;
+      box-shadow: 0 0 26px #F97316, 0 0 44px #FACC15, inset 0 0 14px #FEF3C7 !important;
     }
+    .frame-solarflare::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      border-top-color: #FDE047;
+      border-bottom-color: #EA580C;
+      animation: soranixSpin 4s linear infinite;
+      pointer-events: none;
+    }
+
     .frame-neondemon {
-      border: 3px solid #C084FC !important;
+      border: 3px solid #D946EF !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #D946EF, 0 0 50px #9333EA !important;
+      box-shadow: 0 0 24px #D946EF, 0 0 42px #7E22CE, inset 0 0 12px #F5D0FE !important;
     }
+    .frame-neondemon::before {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 9999px;
+      border: 2px dashed #A855F7;
+      animation: soranixSpinReverse 6s linear infinite;
+      pointer-events: none;
+    }
+
     .frame-phoenix {
-      border: 3px solid #F97316 !important;
+      border: 3px solid #EF4444 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 35px #EF4444, 0 0 60px #FBBF24 !important;
+      box-shadow: 0 0 28px #F97316, 0 0 48px #FBBF24 !important;
+      animation: flamePulse 1.6s ease-in-out infinite alternate;
     }
+    .frame-phoenix::before {
+      content: '\f06d';
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #FBBF24;
+      font-size: 0.85rem;
+      text-shadow: 0 0 12px #EF4444;
+      z-index: 20;
+      pointer-events: none;
+    }
+
     .frame-prism {
-      border: 3px solid #E2E8F0 !important;
+      border: 3px solid transparent !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #38BDF8, 0 0 40px #EC4899 !important;
+      background: linear-gradient(#0B0615, #0B0615) padding-box,
+                  conic-gradient(#f43f5e, #eab308, #10b981, #06b6d4, #8b5cf6, #ec4899, #f43f5e) border-box !important;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.55), 0 0 36px rgba(236, 72, 153, 0.45) !important;
     }
+
     .frame-cybergrid {
-      border: 3px solid #22C55E !important;
+      border: 3px dotted #22C55E !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #15803D, inset 0 0 15px #4ADE80 !important;
+      box-shadow: 0 0 20px #16A34A, inset 0 0 14px #4ADE80 !important;
     }
+    .frame-cybergrid::before {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(74, 222, 128, 0.7);
+      border-top-color: transparent;
+      border-bottom-color: transparent;
+      animation: soranixSpin 5s linear infinite;
+      pointer-events: none;
+    }
+
     .frame-moonlight {
       border: 3px solid #E0E7FF !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #818CF8, 0 0 45px #C7D2FE !important;
+      box-shadow: 0 0 22px #818CF8, 0 0 40px #C7D2FE !important;
     }
+    .frame-moonlight::before {
+      content: '\f186';
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      position: absolute;
+      top: -10px;
+      right: -4px;
+      color: #E0E7FF;
+      font-size: 0.82rem;
+      text-shadow: 0 0 10px #818CF8;
+      z-index: 20;
+      pointer-events: none;
+    }
+
     .frame-toxic {
-      border: 3px solid #A3E635 !important;
+      border: 3px dashed #A3E635 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #65A30D, 0 0 50px #84CC16 !important;
+      box-shadow: 0 0 24px #65A30D, 0 0 40px #84CC16, inset 0 0 12px #1A2E05 !important;
     }
+    .frame-toxic::before {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 9999px;
+      border: 2px solid rgba(190, 242, 100, 0.55);
+      border-left-color: transparent;
+      animation: soranixSpinReverse 4.5s linear infinite;
+      pointer-events: none;
+    }
+
     .frame-angel {
-      border: 3px solid #FEF08A !important;
+      border: 3px solid #FEF9C3 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 35px #FFFFFF, 0 0 60px #FDE047 !important;
+      box-shadow: 0 0 26px #FFFFFF, 0 0 44px #FDE047, inset 0 0 12px #FFFFFF !important;
     }
+    .frame-angel::before {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68%;
+      height: 8px;
+      border-radius: 9999px;
+      border: 2px solid #FEF08A;
+      box-shadow: 0 0 12px #FFFFFF, 0 0 18px #FDE047;
+      z-index: 20;
+      pointer-events: none;
+    }
+
     .frame-dragonslayer {
-      border: 3px solid #DC2626 !important;
+      border: 4px double #991B1B !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #B91C1C, 0 0 50px #7F1D1D !important;
+      box-shadow: 0 0 24px #DC2626, inset 0 0 16px #1F2937 !important;
     }
+    .frame-dragonslayer::before {
+      content: '\f6d5';
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #F87171;
+      font-size: 0.85rem;
+      text-shadow: 0 0 12px #DC2626;
+      z-index: 20;
+      pointer-events: none;
+    }
+
     .frame-titanarmor {
-      border: 3px solid #D97706 !important;
+      border: 4px double #CBD5E1 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #B45309, inset 0 0 15px #78350F !important;
+      background: linear-gradient(#0B0615, #0B0615) padding-box,
+                  linear-gradient(135deg, #94A3B8, #475569, #E2E8F0) border-box !important;
+      box-shadow: 0 0 18px rgba(148, 163, 184, 0.55), inset 0 0 14px rgba(30, 41, 59, 0.9) !important;
     }
+    .frame-titanarmor::before {
+      content: '\f3ed';
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      position: absolute;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #E2E8F0;
+      background: #1E293B;
+      border: 1px solid #94A3B8;
+      border-radius: 9999px;
+      padding: 2px 4px;
+      font-size: 0.65rem;
+      line-height: 1;
+      z-index: 20;
+      pointer-events: none;
+    }
+
     .frame-ninetails {
-      border: 3px solid #EA580C !important;
+      border: 3px solid #FF4500 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 35px #F97316, 0 0 60px #C2410C !important;
+      box-shadow: 0 0 24px #FF4500, 0 0 46px #EA580C, inset 0 0 16px #FDBA74 !important;
     }
+    .frame-ninetails::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 2.5px dashed #FB923C;
+      box-shadow: 0 0 16px rgba(255, 69, 0, 0.85);
+      animation: chakraSurge 4s linear infinite;
+      pointer-events: none;
+    }
+
     .frame-shadowgarden {
-      border: 3px solid #4C1D95 !important;
+      border: 3px solid #581C87 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #581C87, inset 0 0 20px #2E1065 !important;
+      box-shadow: 0 0 24px #6B21A8, inset 0 0 18px #090314 !important;
     }
+    .frame-shadowgarden::before {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: 9999px;
+      border: 2px solid transparent;
+      border-top-color: #9333EA;
+      border-right-color: #1E1B4B;
+      animation: soranixSpin 6.5s linear infinite;
+      pointer-events: none;
+    }
+
     .frame-mechacore {
       border: 3px dashed #0284C7 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #0EA5E9, inset 0 0 15px #0369A1 !important;
+      box-shadow: 0 0 20px #0EA5E9, inset 0 0 14px #075985 !important;
+    }
+    .frame-mechacore::before {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 2px dotted #7DD3FC;
+      animation: soranixSpinReverse 5.5s linear infinite;
+      pointer-events: none;
     }
 
     /* Name Glow Effects */
@@ -1890,7 +2219,7 @@
               onclick="switchDashboardTab('rewards'); toggleGearMenu();" 
               class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-slate-200 hover:text-white hover:bg-white/5 transition-all cursor-pointer text-left"
             >
-              <i class="fa-solid fa-sparkles text-solarGold w-4 text-center"></i>
+              <i class="fa-solid fa-gift text-solarGold w-4 text-center"></i>
               <span>Daily Rewards</span>
               <span class="ml-auto w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#f59e0b]"></span>
             </button>
@@ -1983,7 +2312,7 @@
           
           <!-- Stardust Coins Pill -->
           <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-950/40 border border-amber-500/30 text-xs font-semibold text-amber-300 shadow-sm">
-            <i class="fa-solid fa-sparkles text-[10px]"></i>
+            <i class="fa-solid fa-coins text-[10px]"></i>
             <span id="header-stardust">0 Stardust</span>
           </div>
 
@@ -2189,6 +2518,34 @@
                     <span>Matrix Lime</span>
                   </div>
                   <i class="fa-solid fa-check text-xs text-lime-400 hidden theme-check-icon" data-theme-check="lime"></i>
+                </button>
+                <button onclick="setCosmicTheme('abyss'); toggleDashboardThemeMenu(event);" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-white/10 text-xs text-slate-200 transition-colors cursor-pointer text-left">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-[#2563EB] shadow-[0_0_6px_#2563eb]"></span>
+                    <span>Abyssal Deep Blue</span>
+                  </div>
+                  <i class="fa-solid fa-check text-xs text-blue-400 hidden theme-check-icon" data-theme-check="abyss"></i>
+                </button>
+                <button onclick="setCosmicTheme('sunset'); toggleDashboardThemeMenu(event);" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-white/10 text-xs text-slate-200 transition-colors cursor-pointer text-left">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-[#FB7185] shadow-[0_0_6px_#fb7185]"></span>
+                    <span>Retro Sunset</span>
+                  </div>
+                  <i class="fa-solid fa-check text-xs text-rose-400 hidden theme-check-icon" data-theme-check="sunset"></i>
+                </button>
+                <button onclick="setCosmicTheme('monochrome'); toggleDashboardThemeMenu(event);" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-white/10 text-xs text-slate-200 transition-colors cursor-pointer text-left">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-[#E2E8F0] shadow-[0_0_6px_#e2e8f0]"></span>
+                    <span>Monochrome Void</span>
+                  </div>
+                  <i class="fa-solid fa-check text-xs text-slate-200 hidden theme-check-icon" data-theme-check="monochrome"></i>
+                </button>
+                <button onclick="setCosmicTheme('amethyst'); toggleDashboardThemeMenu(event);" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-white/10 text-xs text-slate-200 transition-colors cursor-pointer text-left">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-[#C084FC] shadow-[0_0_6px_#c084fc]"></span>
+                    <span>Royal Amethyst</span>
+                  </div>
+                  <i class="fa-solid fa-check text-xs text-purple-300 hidden theme-check-icon" data-theme-check="amethyst"></i>
                 </button>
               </div>
             </div>
@@ -2663,6 +3020,7 @@
                     <i class="fa-solid fa-shield-halved text-[10px]"></i>
                     <span id="profile-title-text">Level 1 Novice Voyager</span>
                   </span>
+                  <span id="profile-chat-badge-pill" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold text-cyan-200 bg-cyan-950/70 border border-cyan-400/40"></span>
                 </div>
 
                 <p id="profile-bio-display" class="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">
@@ -2751,7 +3109,7 @@
           <!-- Stardust Coins (Starts at 0) -->
           <div class="glass-card rounded-2xl p-4 text-center flex flex-col items-center justify-center">
             <div class="w-9 h-9 rounded-xl bg-amber-950/50 border border-amber-500/30 flex items-center justify-center text-solarGold text-sm mb-1.5">
-              <i class="fa-solid fa-sparkles"></i>
+              <i class="fa-solid fa-coins"></i>
             </div>
             <span id="stats-stardust-count" class="font-display font-extrabold text-2xl text-amber-300 tabular-nums">0</span>
             <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mt-0.5">Stardust Coins</span>
@@ -3105,7 +3463,7 @@
           </div>
           <div class="flex items-center gap-3">
             <div class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-950/40 border border-amber-500/30 text-xs font-bold text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.2)]">
-              <i class="fa-solid fa-sparkles text-solarGold"></i>
+              <i class="fa-solid fa-coins text-solarGold"></i>
               <span id="shop-stardust-display">0 Stardust Available</span>
             </div>
           </div>
@@ -3694,7 +4052,7 @@
               </div>
             </div>
 
-            <div class="space-y-3">
+            <div class="space-y-3.5">
               <div>
                 <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">Broadcast Message Body</label>
                 <textarea 
@@ -3705,10 +4063,52 @@
                 ></textarea>
               </div>
 
+              <!-- System Broadcast Color Customizer -->
+              <div class="p-3 rounded-2xl bg-[#07050e]/80 border border-white/10 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-bold uppercase text-slate-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-palette text-cyan-400"></i>
+                    <span>System Broadcast Color</span>
+                  </span>
+                  <div class="flex items-center gap-2">
+                    <span id="admin-broadcast-color-hex" class="text-[11px] font-mono font-bold text-slate-200 px-2 py-0.5 rounded bg-white/5 border border-white/10">#EF4444</span>
+                    <input
+                      id="admin-broadcast-color-picker"
+                      type="color"
+                      value="#ef4444"
+                      oninput="setAdminBroadcastColor(this.value)"
+                      class="w-8 h-8 rounded-lg bg-transparent border border-white/20 cursor-pointer p-0.5"
+                      title="Pick Custom System Broadcast Color"
+                    />
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="setAdminBroadcastColor('#ef4444')" class="w-7 h-7 rounded-full border-2 border-white/20 hover:scale-110 transition-transform cursor-pointer" style="background:#ef4444" title="Crimson Red"></button>
+                  <button type="button" onclick="setAdminBroadcastColor('#a855f7')" class="w-7 h-7 rounded-full border-2 border-white/20 hover:scale-110 transition-transform cursor-pointer" style="background:#a855f7" title="Cosmic Violet"></button>
+                  <button type="button" onclick="setAdminBroadcastColor('#06b6d4')" class="w-7 h-7 rounded-full border-2 border-white/20 hover:scale-110 transition-transform cursor-pointer" style="background:#06b6d4" title="Electric Cyan"></button>
+                  <button type="button" onclick="setAdminBroadcastColor('#f59e0b')" class="w-7 h-7 rounded-full border-2 border-white/20 hover:scale-110 transition-transform cursor-pointer" style="background:#f59e0b" title="Solar Gold"></button>
+                  <button type="button" onclick="setAdminBroadcastColor('#10b981')" class="w-7 h-7 rounded-full border-2 border-white/20 hover:scale-110 transition-transform cursor-pointer" style="background:#10b981" title="Emerald Green"></button>
+                  <button type="button" onclick="setAdminBroadcastColor('#ec4899')" class="w-7 h-7 rounded-full border-2 border-white/20 hover:scale-110 transition-transform cursor-pointer" style="background:#ec4899" title="Neon Pink"></button>
+                  <button type="button" onclick="setAdminBroadcastColor('#f97316')" class="w-7 h-7 rounded-full border-2 border-white/20 hover:scale-110 transition-transform cursor-pointer" style="background:#f97316" title="Blaze Orange"></button>
+                  <button type="button" onclick="setAdminBroadcastColor('#f8fafc')" class="w-7 h-7 rounded-full border-2 border-white/20 hover:scale-110 transition-transform cursor-pointer" style="background:#f8fafc" title="Starlight White"></button>
+                </div>
+
+                <!-- Live Broadcast Style Preview -->
+                <div id="admin-broadcast-preview-card" class="rounded-xl p-2.5 border-2 transition-all" style="border-color: rgba(239,68,68,0.65); background: rgba(239,68,68,0.14);">
+                  <div class="flex items-center gap-2 text-[11px] font-bold">
+                    <span id="admin-broadcast-preview-dot" class="w-2 h-2 rounded-full" style="background:#ef4444"></span>
+                    <span id="admin-broadcast-preview-title" class="uppercase tracking-wider font-display text-white">SYSTEM BROADCAST</span>
+                    <span id="admin-broadcast-preview-badge" class="px-1.5 py-0.5 rounded-full text-[9px] font-mono font-black uppercase border" style="background: rgba(239,68,68,0.28); border-color: rgba(239,68,68,0.7); color:#ffffff;">ADMIN</span>
+                  </div>
+                  <p id="admin-broadcast-preview-body" class="text-[11px] text-slate-200 mt-1 pl-2.5 border-l-2" style="border-left-color:#ef4444">Live preview of your Global Chat broadcast styling.</p>
+                </div>
+              </div>
+
               <div class="flex items-center justify-between gap-3 flex-wrap">
                 <div class="text-[11px] text-slate-400 flex items-center gap-1.5">
                   <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                  <span>Will be tagged as <strong class="text-red-400 font-mono">[SYSTEM ADMIN]</strong></span>
+                  <span>Will be tagged as <strong class="text-white font-mono">[SYSTEM ADMIN]</strong> with your chosen color</span>
                 </div>
                 <button 
                   onclick="adminSendChatBroadcast()" 
@@ -4106,73 +4506,96 @@
   </div>
 
   <!-- ========================================================== -->
-  <!-- MODAL: MEMBER ACTION CARD / PROFILE PREVIEW MODAL          -->
+  <!-- MODAL: MEMBER ACTION CARD / FULL PROFILE PREVIEW MODAL     -->
   <!-- ========================================================== -->
-  <div id="user-profile-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
-    <div class="w-full max-w-sm glass-card rounded-3xl p-6 relative shadow-2xl border border-glassBorder space-y-4">
-      <button onclick="closeUserProfilePreviewModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-white transition-colors cursor-pointer">
-        <i class="fa-solid fa-xmark text-sm"></i>
-      </button>
+  <div id="user-profile-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-xl overflow-y-auto">
+    <div class="w-full max-w-md sm:max-w-lg glass-card rounded-3xl relative shadow-2xl border border-glassBorder overflow-hidden my-auto max-h-[90vh] flex flex-col">
+      <!-- Top Cover Banner -->
+      <div class="relative h-32 sm:h-36 w-full bg-[#0d0a1a] shrink-0 overflow-hidden">
+        <img
+          id="preview-modal-banner"
+          src="https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1600&q=80"
+          alt="User Banner"
+          class="w-full h-full object-cover object-center"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0b0618] via-[#0b0618]/45 to-black/30"></div>
+        <button onclick="closeUserProfilePreviewModal()" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 border border-white/15 text-slate-200 hover:text-white transition-colors cursor-pointer flex items-center justify-center z-20" title="Close Profile">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
 
-      <!-- Profile Header Visual -->
-      <div class="flex flex-col items-center text-center pt-2">
-        <div id="preview-modal-frame" class="pfp-frame-container frame-galaxy p-1 mb-3 rounded-full">
-          <div id="preview-modal-avatar-box" class="w-20 h-20 rounded-full bg-gradient-to-tr from-purple-800 to-indigo-600 flex items-center justify-center text-white text-2xl font-black overflow-hidden shadow-xl">
-            <span id="preview-modal-s">S</span>
-            <img id="preview-modal-img" class="w-full h-full object-cover rounded-full hidden" alt="User" />
+      <div class="px-5 sm:px-6 pb-6 -mt-11 relative z-10 overflow-y-auto space-y-4">
+        <!-- Profile Identity Zone -->
+        <div class="flex flex-col items-center text-center">
+          <div id="preview-modal-frame" class="pfp-frame-container frame-galaxy p-1 mb-3 rounded-full bg-[#0b0618]">
+            <div id="preview-modal-avatar-box" class="w-20 h-20 rounded-full bg-gradient-to-tr from-purple-800 to-indigo-600 flex items-center justify-center text-white text-2xl font-black overflow-hidden shadow-xl">
+              <span id="preview-modal-s">S</span>
+              <img id="preview-modal-img" class="w-full h-full object-cover rounded-full hidden" alt="User" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <h3 id="preview-modal-username" class="text-lg font-bold text-white font-display">VoyagerName</h3>
+            <span id="preview-modal-role-pill" class="hidden px-2 py-0.5 rounded-full text-[9px] font-mono font-bold uppercase bg-red-950/80 text-red-300 border border-red-500/40"></span>
+            <span id="preview-modal-chat-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-950/80 text-cyan-200 border border-cyan-400/40"></span>
+          </div>
+          <span id="preview-modal-title" class="text-xs text-accent font-semibold mt-0.5">Level 1 Novice Voyager</span>
+          <p id="preview-modal-bio" class="text-xs text-slate-300 mt-2 max-w-sm leading-relaxed">
+            Exploring galaxies, cataloging anime soundtracks, and discovering stargates.
+          </p>
+        </div>
+
+        <!-- Full Stats Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 py-2.5 border-y border-glassBorder text-center">
+          <div class="p-2 rounded-xl bg-white/[0.03]">
+            <span id="preview-modal-level" class="block font-bold text-sm text-purple-300">Lv 1</span>
+            <span class="text-[9px] uppercase tracking-wider text-slate-500">Level</span>
+          </div>
+          <div class="p-2 rounded-xl bg-white/[0.03]">
+            <span id="preview-modal-anime" class="block font-bold text-sm text-electricCyan">0</span>
+            <span class="text-[9px] uppercase tracking-wider text-slate-500">Anime</span>
+          </div>
+          <div class="p-2 rounded-xl bg-white/[0.03]">
+            <span id="preview-modal-episodes" class="block font-bold text-sm text-white">0</span>
+            <span class="text-[9px] uppercase tracking-wider text-slate-500">Episodes</span>
+          </div>
+          <div class="p-2 rounded-xl bg-white/[0.03]">
+            <span id="preview-modal-streak" class="block font-bold text-sm text-amber-300">0d</span>
+            <span class="text-[9px] uppercase tracking-wider text-slate-500">Streak</span>
           </div>
         </div>
 
-        <h3 id="preview-modal-username" class="text-lg font-bold text-white font-display">VoyagerName</h3>
-        <span id="preview-modal-title" class="text-xs text-accent font-semibold mt-0.5">Level 1 Novice Voyager</span>
-        <p id="preview-modal-bio" class="text-xs text-slate-300 mt-2 max-w-xs leading-relaxed">
-          Exploring galaxies, cataloging anime soundtracks, and discovering stargates.
-        </p>
-      </div>
-
-      <!-- Quick Stats Grid -->
-      <div class="grid grid-cols-3 gap-2 py-2 border-y border-glassBorder text-center">
-        <div class="p-2 rounded-xl bg-white/[0.02]">
-          <span id="preview-modal-level" class="block font-bold text-sm text-purple-300">Lv 1</span>
-          <span class="text-[9px] uppercase tracking-wider text-slate-500">Rank</span>
+        <!-- Favourited Anime Showcase -->
+        <div id="preview-modal-favourites-section" class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-heart text-pink-400"></i>
+              <span>Favourited Anime</span>
+            </span>
+            <span id="preview-modal-favourites-count" class="text-[10px] font-mono text-slate-400">0</span>
+          </div>
+          <div id="preview-modal-favourites-list" class="flex items-stretch gap-2.5 overflow-x-auto pb-1.5"></div>
         </div>
-        <div class="p-2 rounded-xl bg-white/[0.02]">
-          <span id="preview-modal-anime" class="block font-bold text-sm text-electricCyan">0</span>
-          <span class="text-[9px] uppercase tracking-wider text-slate-500">Watched</span>
-        </div>
-        <div class="p-2 rounded-xl bg-white/[0.02]">
-          <span id="preview-modal-status" class="block font-bold text-sm text-emerald-400">Online</span>
-          <span class="text-[9px] uppercase tracking-wider text-slate-500">Status</span>
-        </div>
-      </div>
 
-      <!-- Favourited Anime Preview Strip (when viewing profile) -->
-      <div id="preview-modal-favourites-section" class="hidden space-y-1.5">
-        <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-          <i class="fa-solid fa-heart text-pink-400"></i>
-          <span>Favourited Anime</span>
-        </span>
-        <div id="preview-modal-favourites-list" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
-      </div>
-
-      <!-- Actions -->
-      <div class="flex items-center gap-2 pt-1">
-        <button 
-          id="preview-modal-btn-friend" 
-          onclick="handlePreviewModalFriendAction()" 
-          class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-500 shadow-accent-glow transition-all cursor-pointer flex items-center justify-center gap-2"
-        >
-          <i class="fa-solid fa-user-plus"></i>
-          <span id="preview-modal-btn-friend-text">Add Friend</span>
-        </button>
-        <button 
-          id="preview-modal-btn-dm" 
-          onclick="handlePreviewModalDMAction()" 
-          class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/10 transition-all cursor-pointer flex items-center justify-center gap-2"
-        >
-          <i class="fa-solid fa-message text-electricCyan"></i>
-          <span>Direct Message</span>
-        </button>
+        <!-- Actions -->
+        <div class="flex items-center gap-2 pt-1">
+          <button 
+            id="preview-modal-btn-friend" 
+            onclick="handlePreviewModalFriendAction()" 
+            class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-500 shadow-accent-glow transition-all cursor-pointer flex items-center justify-center gap-2 min-h-[44px]"
+          >
+            <i class="fa-solid fa-user-plus"></i>
+            <span id="preview-modal-btn-friend-text">Add Friend</span>
+          </button>
+          <button 
+            id="preview-modal-btn-dm" 
+            onclick="handlePreviewModalDMAction()" 
+            class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/10 transition-all cursor-pointer flex items-center justify-center gap-2 min-h-[44px]"
+          >
+            <i class="fa-solid fa-message text-electricCyan"></i>
+            <span>Direct Message</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -4626,86 +5049,15 @@
 
         </div>
 
-        <!-- 3. PFP DECORATIONS / FRAMES SELECTOR (Circular Badges) -->
+        <!-- 3. PFP DECORATIONS / FRAMES SELECTOR (Circular Badges - Dynamically Populated with Unlocked Frames) -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-2.5">
-            Avatar Decoration Frames
-          </label>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="frame-selector-grid">
-            
-            <button 
-              type="button" 
-              data-frame="standard"
-              onclick="selectFrame('standard')" 
-              class="frame-option-card p-3 rounded-2xl bg-white/[0.02] border border-white/10 hover:border-purple-400/50 flex flex-col items-center gap-2 cursor-pointer transition-all"
-            >
-              <div class="w-12 h-12 rounded-full border-2 border-white/30 flex items-center justify-center text-xs text-slate-300">
-                <i class="fa-solid fa-ban"></i>
-              </div>
-              <span class="text-xs font-semibold text-slate-300">Standard Glass</span>
-            </button>
-
-            <button 
-              type="button" 
-              data-frame="cyberpunk"
-              onclick="selectFrame('cyberpunk')" 
-              class="frame-option-card p-3 rounded-2xl bg-white/[0.02] border border-white/10 hover:border-cyan-400 flex flex-col items-center gap-2 cursor-pointer transition-all"
-            >
-              <div class="w-12 h-12 rounded-full border-2 border-cyan-400 shadow-[0_0_15px_#06b6d4] flex items-center justify-center text-xs text-cyan-300">
-                <i class="fa-solid fa-bolt"></i>
-              </div>
-              <span class="text-xs font-semibold text-cyan-300">Cyberpunk Neon</span>
-            </button>
-
-            <button 
-              type="button" 
-              data-frame="galaxy"
-              onclick="selectFrame('galaxy')" 
-              class="frame-option-card p-3 rounded-2xl bg-white/[0.02] border border-purple-500/60 shadow-[0_0_15px_rgba(168,85,247,0.3)] flex flex-col items-center gap-2 cursor-pointer transition-all"
-            >
-              <div class="w-12 h-12 rounded-full border-2 border-purple-400 shadow-[0_0_15px_#a855f7] flex items-center justify-center text-xs text-purple-300">
-                <i class="fa-solid fa-circle-notch animate-spin-slow"></i>
-              </div>
-              <span class="text-xs font-semibold text-purple-300">Galaxy Ring</span>
-            </button>
-
-            <button 
-              type="button" 
-              data-frame="flame"
-              onclick="selectFrame('flame')" 
-              class="frame-option-card p-3 rounded-2xl bg-white/[0.02] border border-white/10 hover:border-amber-400 flex flex-col items-center gap-2 cursor-pointer transition-all"
-            >
-              <div class="w-12 h-12 rounded-full border-2 border-amber-400 shadow-[0_0_15px_#f59e0b] flex items-center justify-center text-xs text-amber-300">
-                <i class="fa-solid fa-fire animate-pulse"></i>
-              </div>
-              <span class="text-xs font-semibold text-amber-300">Flame Aura</span>
-            </button>
-
-            <button 
-              type="button" 
-              data-frame="crown"
-              onclick="selectFrame('crown')" 
-              class="frame-option-card p-3 rounded-2xl bg-white/[0.02] border border-white/10 hover:border-yellow-400 flex flex-col items-center gap-2 cursor-pointer transition-all"
-            >
-              <div class="w-12 h-12 rounded-full border-2 border-yellow-400 shadow-[0_0_15px_#facc15] flex items-center justify-center text-xs text-yellow-300">
-                <i class="fa-solid fa-crown"></i>
-              </div>
-              <span class="text-xs font-semibold text-yellow-300">Golden Crown</span>
-            </button>
-
-            <button 
-              type="button" 
-              data-frame="void"
-              onclick="selectFrame('void')" 
-              class="frame-option-card p-3 rounded-2xl bg-white/[0.02] border border-white/10 hover:border-indigo-400 flex flex-col items-center gap-2 cursor-pointer transition-all"
-            >
-              <div class="w-12 h-12 rounded-full border-2 border-indigo-400 shadow-[0_0_15px_#818cf8] flex items-center justify-center text-xs text-indigo-300">
-                <i class="fa-solid fa-atom animate-spin-slow"></i>
-              </div>
-              <span class="text-xs font-semibold text-indigo-300">Void Halo</span>
-            </button>
-
+          <div class="flex items-center justify-between mb-2.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">
+              Unlocked Avatar Decoration Frames
+            </label>
+            <span class="text-[11px] text-slate-400">Unlock more in Cosmic Shop</span>
           </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-60 overflow-y-auto p-1" id="frame-selector-grid"></div>
         </div>
 
         <!-- 4. CUSTOM THEME ACCENT SWITCHER -->
@@ -4858,6 +5210,7 @@
       syncUserProfile,
       saveUserToFirestore,
       fetchAllUsers,
+      fetchPublicProfileByUsername,
       updateUserProfile,
       testConnection,
       app,
@@ -4911,7 +5264,11 @@
       ice: { color: '#38BDF8', sec: '#0284C7', rgb: '56, 189, 248' },
       amber: { color: '#F97316', sec: '#C2410C', rgb: '249, 115, 22' },
       lavender: { color: '#A78BFA', sec: '#7C3AED', rgb: '167, 139, 250' },
-      lime: { color: '#84CC16', sec: '#65A30D', rgb: '132, 204, 22' }
+      lime: { color: '#84CC16', sec: '#65A30D', rgb: '132, 204, 22' },
+      abyss: { color: '#2563EB', sec: '#1D4ED8', rgb: '37, 99, 235' },
+      sunset: { color: '#FB7185', sec: '#F97316', rgb: '251, 113, 133' },
+      monochrome: { color: '#E2E8F0', sec: '#94A3B8', rgb: '226, 232, 240' },
+      amethyst: { color: '#C084FC', sec: '#7E22CE', rgb: '192, 132, 252' }
     };
 
     const USERS_DB_KEY = 'soranix_users_db';
@@ -5077,6 +5434,41 @@
     }
     window.updateGlobalChatOnlineCount = updateGlobalChatOnlineCount;
 
+    const PLAYER_TRACK_KEY = 'soranix_preferred_track';
+    function normalizePlayerTrack(track) {
+      return String(track || '').trim().toUpperCase() === 'DUB' ? 'DUB' : 'SUB';
+    }
+    function getSavedPlayerTrack() {
+      try {
+        return normalizePlayerTrack(localStorage.getItem(PLAYER_TRACK_KEY) || 'SUB');
+      } catch (e) {
+        return 'SUB';
+      }
+    }
+    function syncPlayerTrackUI(track) {
+      const normalized = normalizePlayerTrack(track);
+      const sub = $('track-btn-sub');
+      const dub = $('track-btn-dub');
+      const label = $('player-subdub-label');
+      if (label) label.textContent = normalized === 'DUB' ? 'Dub' : 'Sub';
+      if (normalized === 'DUB') {
+        if (dub) dub.className = 'px-2 py-1 rounded-lg bg-purple-600 text-white cursor-pointer';
+        if (sub) sub.className = 'px-2 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer';
+      } else {
+        if (sub) sub.className = 'px-2 py-1 rounded-lg bg-purple-600 text-white cursor-pointer';
+        if (dub) dub.className = 'px-2 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer';
+      }
+    }
+    function savePreferredPlayerTrack(track) {
+      const normalized = normalizePlayerTrack(track);
+      AppState.playerTrack = normalized;
+      try {
+        localStorage.setItem(PLAYER_TRACK_KEY, normalized);
+      } catch (e) {}
+      syncPlayerTrackUI(normalized);
+      return normalized;
+    }
+
     function getContinueWatchingStorageKey() {
       const uid = auth?.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser.uid : '';
       const uname = (!AppState.isGuest && AppState.user?.username) ? AppState.user.username.toLowerCase().trim() : '';
@@ -5134,7 +5526,7 @@
       };
     }
 
-    function saveContinueWatching(anime, episodeNumber, currentTime = 0, duration = 0) {
+    function saveContinueWatching(anime, episodeNumber, currentTime = 0, duration = 0, trackOverride = null) {
       if (!anime) return;
       const numericId = Number(anime.id);
       if (!Number.isFinite(numericId) || numericId <= 0) return;
@@ -5150,6 +5542,7 @@
         const displayTitle = anime.title?.english || anime.title?.romaji || 'Anime';
         const coverUrl = anime.coverImage?.extraLarge || anime.coverImage?.large || '';
         const bannerUrl = anime.bannerImage || coverUrl;
+        const resolvedTrack = normalizePlayerTrack(trackOverride || AppState.playerTrack || getSavedPlayerTrack());
         const newItem = {
           animeId: numericId,
           title: displayTitle,
@@ -5160,6 +5553,7 @@
           currentTime: Math.max(0, Math.round(currentTime || 0)),
           duration: Math.max(0, Math.round(duration || 0)),
           percent,
+          track: resolvedTrack,
           updatedAt: Date.now(),
           snapshot: {
             id: numericId,
@@ -5225,6 +5619,9 @@
       const numericId = Number(animeId);
       const list = getContinueWatchingList();
       const savedItem = list.find(entry => Number(entry.animeId) === numericId);
+      const preferredTrack = normalizePlayerTrack(savedItem?.track || getSavedPlayerTrack());
+      savePreferredPlayerTrack(preferredTrack);
+
       let anime = findAnimeById(numericId);
 
       if (!anime && savedItem) {
@@ -5238,6 +5635,7 @@
         showToast('Loading anime details...', 'info');
         enrichContinueWatchingAnime(numericId).then((fetched) => {
           if (fetched) {
+            savePreferredPlayerTrack(preferredTrack);
             launchAnimePlayer(fetched, Number(episodeNumber) || 1, Number(currentTime) || 0);
           } else {
             showToast('Could not open this anime entry.', 'error');
@@ -5269,6 +5667,7 @@
         const epNum = Math.max(1, Number(item.episodeNumber) || 1);
         const resumeSec = Math.max(0, Number(item.currentTime) || 0);
         const pct = Math.min(100, Math.max(2, Number(item.percent) || 10));
+        const trackLabel = normalizePlayerTrack(item.track || getSavedPlayerTrack());
         return `
         <div class="glass-card rounded-2xl border border-white/10 hover:border-purple-500/40 relative shrink-0 w-[270px] sm:w-[290px] group">
           <button
@@ -5283,7 +5682,7 @@
               </span>
             </div>
             <div class="min-w-0 flex-1 space-y-1 pr-5">
-              <span class="text-[10px] font-mono text-purple-400 font-bold uppercase block">Resume Episode ${epNum}</span>
+              <span class="text-[10px] font-mono text-purple-400 font-bold uppercase block">Resume Ep ${epNum} &bull; ${trackLabel}</span>
               <h4 class="text-xs font-bold text-white truncate group-hover:text-purple-300 transition-colors">${escapeSoranixText(item.title)}</h4>
               <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-1 relative">
                 <div class="h-full bg-purple-600 rounded-full" style="width: ${pct}%"></div>
@@ -5355,7 +5754,9 @@
         animeWatched: 0,
         episodesWatched: 0,
         favouritesCount: 0,
+        favorites: [],
         day1Claimed: false,
+        lastClaimedDate: '',
         streakDays: 0,
         bio: 'Stargazing across infinite nebulae, collecting rare cyber soundtracks, and cataloging forgotten anime classics.',
         title: 'Level 1 Novice Voyager',
@@ -5390,6 +5791,7 @@
       authModalMode: 'login', // 'login' or 'signup'
       theme: 'violet',
       layoutMode: 'cards',
+      playerTrack: getSavedPlayerTrack(),
       user: createInitialUser('Guest Explorer'),
       draft: {
         username: '',
@@ -5411,6 +5813,7 @@
       adminSubTab: 'users',
       adminUsersStatusFilter: 'all',
       adminSelectedEditorUserKey: null,
+      adminBroadcastColor: '#ef4444',
       // Watch-time Reward Engine State
       isWatchingAnime: false,
       watch: {
@@ -5451,6 +5854,12 @@
             AppState.isGuest = false;
             AppState.currentUserKey = userKey;
             AppState.user = { ...createInitialUser(users[userKey].username), ...users[userKey] };
+            AppState.user.streakDays = typeof AppState.user.streakDays === 'number'
+              ? AppState.user.streakDays
+              : (Number(AppState.user.streak) || 0);
+            AppState.user.equippedFrame = normalizeSoranixFrameName(AppState.user.equippedFrame);
+            AppState.user.equippedNameGlow = normalizeSoranixGlowName(AppState.user.equippedNameGlow) || null;
+            AppState.user.equippedChatBadge = normalizeSoranixBadgeTitle(AppState.user.equippedChatBadge) || null;
             
             if (isPlatformAdmin(AppState.user)) {
               AppState.user.isAdmin = true;
@@ -5667,6 +6076,10 @@
           }
         }
       });
+
+      if (tabName !== 'rewards' && typeof stopDailyRewardsCountdownTicker === 'function') {
+        stopDailyRewardsCountdownTicker();
+      }
 
       if (tabName === 'profile') {
         updateViewableProfileUI();
@@ -6164,10 +6577,30 @@
     }
 
     function normalizeSoranixFrameName(value) {
-      const raw = String(value || 'galaxy').trim().toLowerCase().replace(/^frame-/, '');
+      const raw = String(value || 'galaxy').trim().toLowerCase().replace(/^frame-/, '').replace(/^frame_/, '');
       const safe = raw.replace(/[^a-z0-9_-]/g, '');
       const knownFrames = ["default","standard","cyberpunk","galaxy","flame","crown","void","supersaiyan","sharingan","waterdragon","cursedenergy","sandevistan","sakura","lightning","blooddemon","iceempress","solarflare","neondemon","phoenix","prism","cybergrid","moonlight","toxic","angel","dragonslayer","titanarmor","ninetails","shadowgarden","mechacore"];
       return knownFrames.includes(safe) ? safe : 'galaxy';
+    }
+
+    function normalizeSoranixGlowName(value) {
+      if (!value) return '';
+      const raw = String(value).trim().toLowerCase().replace(/^glow_/, '');
+      const normalized = raw.startsWith('name-glow-') ? raw : `name-glow-${raw}`;
+      const knownGlows = ['name-glow-cyan','name-glow-gold','name-glow-crimson','name-glow-purple','name-glow-emerald','name-glow-pink','name-glow-rainbow','name-glow-ice','name-glow-fire','name-glow-white','name-glow-lime','name-glow-lavender'];
+      return knownGlows.includes(normalized) ? normalized : '';
+    }
+
+    function normalizeSoranixBadgeTitle(value) {
+      if (!value) return '';
+      const raw = String(value).trim();
+      if (!raw) return '';
+      if (raw === 'badge_soranix_admin') return 'Soranix Admin';
+      if (typeof COSMIC_SHOP_CATALOG !== 'undefined') {
+        const match = COSMIC_SHOP_CATALOG.find(i => i.category === 'badge' && (i.id === raw || i.badgeTitle === raw));
+        if (match?.badgeTitle) return match.badgeTitle;
+      }
+      return raw.replace(/^badge_/, '').replace(/_/g, ' ');
     }
 
     // ----------------------------------------------------
@@ -6203,11 +6636,13 @@
       const nameEl = $('profile-display-name');
       const bioEl = $('profile-bio-display');
       const titleEl = $('profile-title-text');
+      const profileChatBadgePill = $('profile-chat-badge-pill');
       const headerDisplay = $('header-user-display');
       const flyoutName = $('flyout-username');
       const flyoutRank = $('flyout-rank');
 
-      const glowClass = (!AppState.isGuest && u.equippedNameGlow) ? u.equippedNameGlow : '';
+      const glowClass = !AppState.isGuest ? normalizeSoranixGlowName(u.equippedNameGlow) : '';
+      const activeChatBadge = !AppState.isGuest ? normalizeSoranixBadgeTitle(u.equippedChatBadge) : '';
       const allGlowClasses = ['name-glow-cyan','name-glow-gold','name-glow-crimson','name-glow-purple','name-glow-emerald','name-glow-pink','name-glow-rainbow','name-glow-ice','name-glow-fire','name-glow-white','name-glow-lime','name-glow-lavender'];
 
       if (nameEl) {
@@ -6217,8 +6652,16 @@
       }
       if (bioEl) bioEl.textContent = u.bio;
       if (titleEl) {
-        const badgePrefix = (!AppState.isGuest && u.equippedChatBadge) ? `[${u.equippedChatBadge}] ` : '';
-        titleEl.textContent = AppState.isGuest ? 'Guest Explorer' : `${badgePrefix}${u.title}`;
+        titleEl.textContent = AppState.isGuest ? 'Guest Explorer' : u.title;
+      }
+      if (profileChatBadgePill) {
+        if (activeChatBadge) {
+          profileChatBadgePill.textContent = `[${activeChatBadge}]`;
+          profileChatBadgePill.classList.remove('hidden');
+        } else {
+          profileChatBadgePill.textContent = '';
+          profileChatBadgePill.classList.add('hidden');
+        }
       }
       if (headerDisplay) {
         headerDisplay.textContent = AppState.isGuest ? 'Guest Explorer' : u.username;
@@ -6231,7 +6674,7 @@
         if (glowClass) flyoutName.classList.add(glowClass);
       }
       if (flyoutRank) {
-        const badgePrefix = (!AppState.isGuest && u.equippedChatBadge) ? `[${u.equippedChatBadge}] ` : '';
+        const badgePrefix = activeChatBadge ? `[${activeChatBadge}] ` : '';
         flyoutRank.textContent = AppState.isGuest ? 'Guest (Account Required)' : `${badgePrefix}${u.title}`;
       }
 
@@ -6364,7 +6807,9 @@
       } else {
         const stardustVal = u.stardust || 0;
         const levelVal = u.level || 1;
-        const streakVal = u.streakDays || 0;
+        const streakVal = typeof getDailyRewardState === 'function'
+          ? getDailyRewardState(u).effectiveStreak
+          : (u.streakDays || 0);
 
         if (headerStardust) headerStardust.textContent = `${stardustVal.toLocaleString()} Stardust`;
         if (headerStreak) headerStreak.textContent = `Streak: ${streakVal} ${streakVal === 1 ? 'Day' : 'Days'}`;
@@ -6586,6 +7031,48 @@
     // 8. EDIT PROFILE MODAL LOGIC & USERNAME UNIQUENESS
     // (Customization strictly gated behind account)
     // ----------------------------------------------------
+    function renderEditProfileFrameGrid() {
+      const grid = $('frame-selector-grid');
+      if (!grid) return;
+
+      const ownedIds = Array.isArray(AppState.user.inventory) ? AppState.user.inventory : ['frame_galaxy'];
+      const currentDraftFrame = normalizeSoranixFrameName(AppState.draft.equippedFrame || AppState.user.equippedFrame);
+
+      const frameItems = COSMIC_SHOP_CATALOG.filter(item => item.category === 'frame' && (
+        item.frameClass === 'standard' ||
+        item.frameClass === 'galaxy' ||
+        item.frameClass === currentDraftFrame ||
+        ownedIds.includes(item.id) ||
+        isOwner(AppState.user)
+      ));
+
+      const avatarPreview = AppState.draft.avatarDataUrl || AppState.user.avatarDataUrl;
+      const initialLetter = escapeSoranixText((AppState.user.username || 'S')[0].toUpperCase());
+
+      grid.innerHTML = frameItems.map(item => {
+        const fClass = normalizeSoranixFrameName(item.frameClass);
+        const isSelected = fClass === currentDraftFrame;
+        return `
+          <button 
+            type="button" 
+            data-frame="${fClass}"
+            onclick="selectFrame('${fClass}')" 
+            class="frame-option-card p-3 rounded-2xl bg-white/[0.03] border ${isSelected ? 'border-purple-500 bg-purple-950/40 shadow-[0_0_15px_rgba(168,85,247,0.3)]' : 'border-white/10 hover:border-purple-400/50'} flex flex-col items-center gap-2.5 cursor-pointer transition-all"
+          >
+            <div class="pfp-frame-container frame-${fClass} p-1 rounded-full shrink-0 my-1">
+              <div class="w-11 h-11 rounded-full bg-[#130b24] flex items-center justify-center overflow-hidden text-xs font-bold text-white">
+                ${avatarPreview
+                  ? `<img src="${escapeSoranixText(avatarPreview)}" alt="${escapeSoranixText(item.name)}" class="w-full h-full object-cover rounded-full" />`
+                  : `<span>${initialLetter}</span>`
+                }
+              </div>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-200 line-clamp-1">${escapeSoranixText(item.name.replace(/ Frame$/, ''))}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
     function openEditProfileModal() {
       if (AppState.isGuest) {
         showToast('Customization Locked: Please Sign Up or Log In to customize your profile, avatar, frames, and themes.', 'error');
@@ -6595,7 +7082,7 @@
 
       AppState.draft.username = AppState.user.username;
       AppState.draft.bio = AppState.user.bio;
-      AppState.draft.equippedFrame = AppState.user.equippedFrame;
+      AppState.draft.equippedFrame = normalizeSoranixFrameName(AppState.user.equippedFrame);
       AppState.draft.avatarDataUrl = AppState.user.avatarDataUrl;
       AppState.draft.bannerDataUrl = AppState.user.bannerDataUrl;
 
@@ -6605,6 +7092,7 @@
       if (inputBio) inputBio.value = AppState.draft.bio;
 
       handleEditUsernameInput();
+      renderEditProfileFrameGrid();
       highlightSelectedFrameCard(AppState.draft.equippedFrame);
       updateLivePreview();
 
@@ -6686,10 +7174,10 @@
     }
 
     function selectFrame(frameName) {
-      AppState.draft.equippedFrame = frameName;
-      highlightSelectedFrameCard(frameName);
+      AppState.draft.equippedFrame = normalizeSoranixFrameName(frameName);
+      highlightSelectedFrameCard(AppState.draft.equippedFrame);
       updateLivePreview();
-      showToast(`Selected ${frameName.toUpperCase()} Frame!`, 'info');
+      showToast(`Selected ${AppState.draft.equippedFrame.toUpperCase()} Frame!`, 'info');
     }
 
     function highlightSelectedFrameCard(selectedName) {
@@ -6706,8 +7194,39 @@
       });
     }
 
-    // Local Device Photo Pickers via FileReader API
-    function handleModalAvatarUpload(event) {
+    function resizeImageToDataUrl(file, maxWidth, maxHeight, quality = 0.84) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Could not read selected image file.'));
+        reader.onload = (e) => {
+          const rawUrl = e.target?.result;
+          if (typeof rawUrl !== 'string') return reject(new Error('Invalid image data.'));
+          const img = new Image();
+          img.onerror = () => resolve(rawUrl);
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / (img.width || maxWidth), maxHeight / (img.height || maxHeight));
+            const targetW = Math.max(1, Math.round((img.width || maxWidth) * scale));
+            const targetH = Math.max(1, Math.round((img.height || maxHeight) * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return resolve(rawUrl);
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+            try {
+              const out = canvas.toDataURL('image/webp', quality);
+              if (out && out.startsWith('data:image/')) return resolve(out);
+            } catch (err) {}
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = rawUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Local Device Photo Pickers via FileReader API + Canvas Optimization
+    async function handleModalAvatarUpload(event) {
       if (AppState.isGuest) {
         showToast('Customization Locked: Sign Up or Log In to upload custom photos.', 'error');
         openAuthModal('signup');
@@ -6721,16 +7240,17 @@
         return;
       }
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        AppState.draft.avatarDataUrl = e.target?.result;
+      try {
+        AppState.draft.avatarDataUrl = await resizeImageToDataUrl(file, 320, 320, 0.85);
         updateLivePreview();
+        renderEditProfileFrameGrid();
         showToast('Avatar photo selected from device!', 'success');
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        showToast('Could not process that image file.', 'error');
+      }
     }
 
-    function handleDirectAvatarUpload(event) {
+    async function handleDirectAvatarUpload(event) {
       if (AppState.isGuest) {
         showToast('Customization Locked: Sign Up or Log In to upload custom photos.', 'error');
         openAuthModal('signup');
@@ -6739,15 +7259,14 @@
       const file = event.target.files?.[0];
       if (!file) return;
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const result = e.target?.result;
-        AppState.user.avatarDataUrl = result;
+      try {
+        AppState.user.avatarDataUrl = await resizeImageToDataUrl(file, 320, 320, 0.85);
         saveUserToLocalStorage();
         updateViewableProfileUI();
         showToast('Profile photo updated successfully!', 'success');
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        showToast('Could not process that avatar image.', 'error');
+      }
     }
 
     function resetAvatarToDefaultS() {
@@ -6758,10 +7277,11 @@
       }
       AppState.draft.avatarDataUrl = null;
       updateLivePreview();
+      renderEditProfileFrameGrid();
       showToast('Avatar reset to default "S" badge.', 'info');
     }
 
-    function handleModalBannerUpload(event) {
+    async function handleModalBannerUpload(event) {
       if (AppState.isGuest) {
         showToast('Customization Locked: Sign Up or Log In to upload custom photos.', 'error');
         openAuthModal('signup');
@@ -6770,15 +7290,15 @@
       const file = event.target.files?.[0];
       if (!file) return;
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        AppState.draft.bannerDataUrl = e.target?.result;
+      try {
+        AppState.draft.bannerDataUrl = await resizeImageToDataUrl(file, 1200, 420, 0.8);
         showToast('Custom banner selected from device!', 'success');
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        showToast('Could not process that banner image.', 'error');
+      }
     }
 
-    function handleDirectBannerUpload(event) {
+    async function handleDirectBannerUpload(event) {
       if (AppState.isGuest) {
         showToast('Customization Locked: Sign Up or Log In to upload custom photos.', 'error');
         openAuthModal('signup');
@@ -6787,15 +7307,14 @@
       const file = event.target.files?.[0];
       if (!file) return;
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const result = e.target?.result;
-        AppState.user.bannerDataUrl = result;
+      try {
+        AppState.user.bannerDataUrl = await resizeImageToDataUrl(file, 1200, 420, 0.8);
         saveUserToLocalStorage();
         updateViewableProfileUI();
         showToast('Banner updated successfully!', 'success');
-      };
-      reader.readAsDataURL(file);
+      } catch (err) {
+        showToast('Could not process that banner image.', 'error');
+      }
     }
 
     // Save Profile Changes
@@ -6957,19 +7476,139 @@
     }
 
     // ----------------------------------------------------
-    // 11. DAILY REWARDS ENGINE (Starts at Day 1, Account Required)
+    // 11. DAILY REWARDS ENGINE (24h Countdown + Missed-Day Reset)
     // ----------------------------------------------------
+    const DAILY_REWARD_AMOUNTS = [100, 150, 200, 250, 350, 500, 1000];
+    const DAILY_REWARD_COOLDOWN_MS = 24 * 60 * 60 * 1000; // 24 hours
+    const DAILY_REWARD_MISS_MS = 48 * 60 * 60 * 1000;     // 48 hours (24h cooldown + 24h window)
+    let dailyRewardsCountdownInterval = null;
+
+    function stopDailyRewardsCountdownTicker() {
+      if (dailyRewardsCountdownInterval) {
+        clearInterval(dailyRewardsCountdownInterval);
+        dailyRewardsCountdownInterval = null;
+      }
+    }
+
+    function formatCountdownHMS(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function parseLastClaimedTimestamp(val) {
+      const raw = String(val || '').trim();
+      if (!raw) return 0;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+        const [y, m, d] = raw.split('-').map(Number);
+        return new Date(y, m - 1, d, 0, 0, 0, 0).getTime();
+      }
+      const parsed = Date.parse(raw);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function getDailyRewardState(user, nowMs = Date.now()) {
+      const lastClaimedRaw = String(user?.lastClaimedDate || '').trim();
+      const lastClaimedMs = parseLastClaimedTimestamp(lastClaimedRaw);
+      const storedStreak = typeof user?.streakDays === 'number'
+        ? user.streakDays
+        : (Number(user?.streak) || 0);
+
+      let effectiveStreak = storedStreak;
+      let inCooldown = false;
+      let remainingCooldownMs = 0;
+      let graceRemainingMs = 0;
+      let missedDay = false;
+
+      if (lastClaimedMs > 0) {
+        const elapsedMs = Math.max(0, nowMs - lastClaimedMs);
+        if (elapsedMs < DAILY_REWARD_COOLDOWN_MS) {
+          inCooldown = true;
+          remainingCooldownMs = DAILY_REWARD_COOLDOWN_MS - elapsedMs;
+          effectiveStreak = Math.max(1, storedStreak);
+        } else if (elapsedMs < DAILY_REWARD_MISS_MS) {
+          inCooldown = false;
+          graceRemainingMs = DAILY_REWARD_MISS_MS - elapsedMs;
+          effectiveStreak = Math.max(1, storedStreak);
+        } else {
+          inCooldown = false;
+          effectiveStreak = 0;
+          missedDay = storedStreak > 0;
+        }
+      } else if (user?.day1Claimed || storedStreak > 0) {
+        effectiveStreak = Math.max(1, storedStreak);
+      } else {
+        effectiveStreak = 0;
+      }
+
+      const completedInCycle = inCooldown
+        ? ((effectiveStreak - 1) % 7) + 1
+        : (effectiveStreak % 7);
+      const canClaimDayIndex = inCooldown ? -1 : completedInCycle;
+
+      return {
+        effectiveStreak,
+        inCooldown,
+        claimedToday: inCooldown,
+        remainingCooldownMs,
+        graceRemainingMs,
+        missedDay,
+        completedInCycle,
+        canClaimDayIndex
+      };
+    }
+
+    function startDailyRewardsCountdownTicker() {
+      stopDailyRewardsCountdownTicker();
+      if (AppState.isGuest || AppState.currentTab !== 'rewards') return;
+
+      const initialState = getDailyRewardState(AppState.user);
+      if (!initialState.inCooldown && initialState.graceRemainingMs <= 0) return;
+
+      dailyRewardsCountdownInterval = setInterval(() => {
+        if (AppState.isGuest || AppState.currentTab !== 'rewards') {
+          stopDailyRewardsCountdownTicker();
+          return;
+        }
+        const st = getDailyRewardState(AppState.user);
+        if (initialState.inCooldown && !st.inCooldown) {
+          stopDailyRewardsCountdownTicker();
+          renderDailyRewardsUI();
+          return;
+        }
+        if (!initialState.inCooldown && st.missedDay) {
+          stopDailyRewardsCountdownTicker();
+          renderDailyRewardsUI();
+          updateStatsCounters();
+          return;
+        }
+
+        const bannerEl = $('daily-reward-countdown-text');
+        const cardTimerEl = $('daily-reward-card-timer');
+        if (st.inCooldown) {
+          const hms = formatCountdownHMS(st.remainingCooldownMs);
+          if (cardTimerEl) cardTimerEl.textContent = hms;
+          if (bannerEl) {
+            const nextDayNum = (st.completedInCycle % 7) + 1;
+            const nextAmt = DAILY_REWARD_AMOUNTS[st.completedInCycle % 7].toLocaleString();
+            bannerEl.textContent = `24h cooldown active — Day ${nextDayNum} (+${nextAmt} Stardust) unlocks in ${hms}.`;
+          }
+        } else if (st.graceRemainingMs > 0 && bannerEl) {
+          const hms = formatCountdownHMS(st.graceRemainingMs);
+          bannerEl.textContent = `Day ${st.canClaimDayIndex + 1} is ready! Claim within ${hms} or your streak resets to Day 1.`;
+        }
+      }, 1000);
+    }
+
     function renderDailyRewardsUI() {
       const container = $('daily-rewards-container');
       const streakDisplay = $('rewards-streak-display');
       if (!container) return;
 
-      const streakDays = AppState.user.streakDays || 0;
-      if (streakDisplay) {
-        streakDisplay.textContent = `Active Streak: ${streakDays} ${streakDays === 1 ? 'Day' : 'Days'}`;
-      }
-
       if (AppState.isGuest) {
+        stopDailyRewardsCountdownTicker();
         if (streakDisplay) streakDisplay.innerHTML = '<i class="fa-solid fa-lock text-amber-400"></i> <span>Streak: Locked</span>';
         container.innerHTML = `
           <div class="glass-panel rounded-2xl p-8 sm:p-12 text-center border border-dashed border-amber-500/40 flex flex-col items-center justify-center space-y-4">
@@ -7003,77 +7642,130 @@
             </div>
           </div>
         `;
-      } else {
-        const isDay1Claimed = AppState.user.day1Claimed;
+        return;
+      }
 
-        container.innerHTML = `
-          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mb-6">
-            <!-- Day 1 -->
-            <div class="glass-card rounded-2xl p-3 text-center ${isDay1Claimed ? 'border-emerald-500/40 bg-emerald-950/20' : 'border-amber-400 bg-amber-950/30 shadow-[0_0_15px_rgba(245,158,11,0.3)] animate-pulse'}">
-              <span class="text-[10px] uppercase font-bold ${isDay1Claimed ? 'text-emerald-400' : 'text-amber-300'}">Day 1 ${isDay1Claimed ? '&bull; Completed' : '&bull; Ready'}</span>
-              <p class="text-base font-extrabold ${isDay1Claimed ? 'text-white' : 'text-amber-300'} mt-1">+100</p>
-              ${isDay1Claimed ? '<i class="fa-solid fa-circle-check text-emerald-400 text-xs mt-2 block"></i>' : '<button onclick="claimDay1Reward(this)" class="mt-2 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-[10px] font-bold text-black cursor-pointer shadow-md">Claim</button>'}
-            </div>
+      const state = getDailyRewardState(AppState.user);
+      if (streakDisplay) {
+        streakDisplay.textContent = `Active Streak: ${state.effectiveStreak} ${state.effectiveStreak === 1 ? 'Day' : 'Days'}`;
+      }
 
-            <!-- Day 2 -->
-            <div class="glass-card rounded-2xl p-3 text-center opacity-60">
-              <span class="text-[10px] uppercase font-bold text-slate-400">Day 2</span>
-              <p class="text-base font-extrabold text-slate-300 mt-1">+150</p>
-              <i class="fa-solid fa-lock text-slate-500 text-xs mt-2"></i>
-            </div>
+      const cardsHtml = DAILY_REWARD_AMOUNTS.map((reward, idx) => {
+        const dayNum = idx + 1;
+        const isGrand = dayNum === 7;
+        const isClaimed = idx < state.completedInCycle;
+        const isReady = idx === state.canClaimDayIndex;
+        const isNextCooldown = state.inCooldown && idx === (state.completedInCycle % 7);
 
-            <!-- Day 3 -->
-            <div class="glass-card rounded-2xl p-3 text-center opacity-60">
-              <span class="text-[10px] uppercase font-bold text-slate-400">Day 3</span>
-              <p class="text-base font-extrabold text-slate-300 mt-1">+200</p>
-              <i class="fa-solid fa-lock text-slate-500 text-xs mt-2"></i>
+        if (isClaimed) {
+          return `
+            <div class="glass-card rounded-2xl p-3 text-center border border-emerald-500/40 bg-emerald-950/20">
+              <span class="text-[10px] uppercase font-bold text-emerald-400">Day ${dayNum} &bull; Claimed</span>
+              <p class="text-base font-extrabold text-white mt-1">+${reward.toLocaleString()}</p>
+              <i class="fa-solid fa-circle-check text-emerald-400 text-xs mt-2 block"></i>
             </div>
+          `;
+        }
 
-            <!-- Day 4 -->
-            <div class="glass-card rounded-2xl p-3 text-center opacity-60">
-              <span class="text-[10px] uppercase font-bold text-slate-400">Day 4</span>
-              <p class="text-base font-extrabold text-slate-300 mt-1">+250</p>
-              <i class="fa-solid fa-lock text-slate-500 text-xs mt-2"></i>
+        if (isReady) {
+          return `
+            <div class="glass-card rounded-2xl p-3 text-center border-2 ${isGrand ? 'border-purple-400 bg-purple-950/40 shadow-[0_0_20px_rgba(168,85,247,0.4)]' : 'border-amber-400 bg-amber-950/30 shadow-[0_0_15px_rgba(245,158,11,0.3)]'}">
+              <span class="text-[10px] uppercase font-bold ${isGrand ? 'text-purple-200' : 'text-amber-300'}">${isGrand ? 'Day 7 Grand' : `Day ${dayNum}`} &bull; Ready</span>
+              <p class="text-base font-extrabold ${isGrand ? 'text-purple-200' : 'text-amber-300'} mt-1">+${reward.toLocaleString()}</p>
+              <button type="button" onclick="claimDailyReward(${idx})" class="mt-2 w-full px-2.5 py-1.5 rounded-lg ${isGrand ? 'bg-purple-500 hover:bg-purple-400 text-white' : 'bg-amber-500 hover:bg-amber-400 text-black'} text-[11px] font-bold cursor-pointer shadow-md transition-all">
+                Claim
+              </button>
             </div>
+          `;
+        }
 
-            <!-- Day 5 (Locked) -->
-            <div class="glass-card rounded-2xl p-3 text-center opacity-60">
-              <span class="text-[10px] uppercase font-bold text-slate-400">Day 5</span>
-              <p class="text-base font-extrabold text-slate-300 mt-1">+350</p>
-              <i class="fa-solid fa-lock text-slate-500 text-xs mt-2"></i>
+        if (isNextCooldown) {
+          const hms = formatCountdownHMS(state.remainingCooldownMs);
+          return `
+            <div class="glass-card rounded-2xl p-3 text-center border border-amber-500/40 bg-amber-950/15">
+              <span class="text-[10px] uppercase font-bold text-amber-300">${isGrand ? 'Day 7 Grand' : `Day ${dayNum}`}</span>
+              <p class="text-base font-extrabold text-amber-200 mt-1">+${reward.toLocaleString()}</p>
+              <span class="mt-2 inline-flex items-center justify-center gap-1 text-[10px] font-mono font-bold text-amber-300">
+                <i class="fa-solid fa-hourglass-half"></i>
+                <span id="daily-reward-card-timer">${hms}</span>
+              </span>
             </div>
+          `;
+        }
 
-            <!-- Day 6 (Locked) -->
-            <div class="glass-card rounded-2xl p-3 text-center opacity-60">
-              <span class="text-[10px] uppercase font-bold text-slate-400">Day 6</span>
-              <p class="text-base font-extrabold text-slate-300 mt-1">+500</p>
-              <i class="fa-solid fa-lock text-slate-500 text-xs mt-2"></i>
-            </div>
-
-            <!-- Day 7 Grand (Locked) -->
-            <div class="glass-card rounded-2xl p-3 text-center opacity-60 border-purple-500/30">
-              <span class="text-[10px] uppercase font-bold text-purple-300">Day 7 Grand</span>
-              <p class="text-base font-extrabold text-purple-300 mt-1">+1,000</p>
-              <i class="fa-solid fa-gift text-purple-400 text-xs mt-2"></i>
-            </div>
+        return `
+          <div class="glass-card rounded-2xl p-3 text-center opacity-60 ${isGrand ? 'border-purple-500/30' : ''}">
+            <span class="text-[10px] uppercase font-bold ${isGrand ? 'text-purple-300' : 'text-slate-400'}">${isGrand ? 'Day 7 Grand' : `Day ${dayNum}`}</span>
+            <p class="text-base font-extrabold ${isGrand ? 'text-purple-300' : 'text-slate-300'} mt-1">+${reward.toLocaleString()}</p>
+            <span class="mt-2 inline-flex items-center justify-center gap-1 text-[10px] font-semibold text-slate-500">
+              <i class="fa-solid ${isGrand ? 'fa-gift text-purple-400' : 'fa-lock'}"></i>
+              <span>Locked</span>
+            </span>
           </div>
         `;
+      }).join('');
+
+      let statusBanner = '';
+      if (state.inCooldown) {
+        const nextDayNum = (state.completedInCycle % 7) + 1;
+        const nextAmt = DAILY_REWARD_AMOUNTS[state.completedInCycle % 7].toLocaleString();
+        const hms = formatCountdownHMS(state.remainingCooldownMs);
+        statusBanner = `24h cooldown active — Day ${nextDayNum} (+${nextAmt} Stardust) unlocks in ${hms}.`;
+      } else if (state.missedDay) {
+        statusBanner = 'You missed a day, so your streak reset back to Day 1. Claim Day 1 (+100 Stardust) to start a fresh 24-hour streak!';
+      } else if (state.graceRemainingMs > 0) {
+        statusBanner = `Day ${state.canClaimDayIndex + 1} is ready! Claim within ${formatCountdownHMS(state.graceRemainingMs)} or your streak resets to Day 1.`;
+      } else {
+        statusBanner = `Day ${state.canClaimDayIndex + 1} is ready to claim now for +${DAILY_REWARD_AMOUNTS[state.canClaimDayIndex].toLocaleString()} Stardust!`;
       }
+
+      container.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mb-4">
+          ${cardsHtml}
+        </div>
+        <div class="text-center text-xs ${state.missedDay ? 'text-amber-300 font-semibold' : 'text-slate-300'} font-mono">
+          <span id="daily-reward-countdown-text">${statusBanner}</span>
+        </div>
+      `;
+
+      startDailyRewardsCountdownTicker();
     }
 
-    function claimDay1Reward(btn) {
+    function claimDailyReward(dayIndex = null) {
       if (AppState.isGuest) {
         showToast('Please log in or sign up to claim daily login rewards!', 'info');
         openAuthModal('signup');
         return;
       }
+
+      const state = getDailyRewardState(AppState.user);
+      if (state.inCooldown || state.canClaimDayIndex < 0) {
+        showToast(`Next reward unlocks in ${formatCountdownHMS(state.remainingCooldownMs)}.`, 'info');
+        return;
+      }
+      if (dayIndex !== null && typeof dayIndex === 'number' && dayIndex !== state.canClaimDayIndex) {
+        showToast(`Please claim Day ${state.canClaimDayIndex + 1} first.`, 'info');
+        return;
+      }
+
+      const rewardAmount = DAILY_REWARD_AMOUNTS[state.canClaimDayIndex] || 100;
+      const newStreak = state.effectiveStreak + 1;
+
       AppState.user.day1Claimed = true;
-      AppState.user.streakDays = 1;
-      AppState.user.stardust = (AppState.user.stardust || 0) + 100;
+      AppState.user.streakDays = newStreak;
+      AppState.user.streak = newStreak;
+      AppState.user.lastClaimedDate = new Date().toISOString();
+      AppState.user.stardust = (AppState.user.stardust || 0) + rewardAmount;
+
+      SoranixAudio.play('coin');
       saveUserToLocalStorage();
       updateViewableProfileUI();
       renderDailyRewardsUI();
-      showToast('Day 1 Streak Claimed! +100 Stardust Coins added to your vault!', 'success');
+      showToast(`Day ${state.canClaimDayIndex + 1} Claimed (${newStreak}d streak)! 24h countdown started — +${rewardAmount.toLocaleString()} Stardust added!`, 'success');
+    }
+
+    function claimDay1Reward(btn) {
+      claimDailyReward(null);
     }
 
     // ----------------------------------------------------
@@ -7152,11 +7844,20 @@
         if (!profile?.username || !profile.authUid) return;
         const key = profile.username.toLowerCase();
         const existing = localDB[key] || createInitialUser(profile.username, profile.email || '');
+        const streakDays = typeof profile.streakDays === 'number' ? profile.streakDays : (Number(profile.streak) || 0);
+        const normFrame = normalizeSoranixFrameName(profile.equippedFrame);
+        const normGlow = normalizeSoranixGlowName(profile.equippedNameGlow) || null;
+        const normBadge = normalizeSoranixBadgeTitle(profile.equippedChatBadge) || null;
         localDB[key] = {
           ...existing,
           ...profile,
           authUid: profile.authUid,
           username: profile.username,
+          streakDays,
+          streak: streakDays,
+          equippedFrame: normFrame,
+          equippedNameGlow: normGlow,
+          equippedChatBadge: normBadge,
           password: '',
           friends: Array.isArray(existing.friends) ? existing.friends : []
         };
@@ -7164,10 +7865,19 @@
         if (!window.currentChatAvatars) window.currentChatAvatars = {};
         window.currentChatAvatars[key] = {
           avatar: profile.avatarDataUrl || null,
-          frame: profile.equippedFrame || 'galaxy',
-          glow: profile.equippedNameGlow || null,
+          bannerDataUrl: profile.bannerDataUrl || null,
+          bio: profile.bio || existing.bio || 'Exploring the anime multiverse.',
+          frame: normFrame,
+          glow: normGlow,
+          chatBadge: normBadge,
           title: profile.title || 'Novice Voyager',
-          level: profile.level || 1
+          level: profile.level || 1,
+          animeWatched: Number(profile.animeWatched) || 0,
+          episodesWatched: Number(profile.episodesWatched) || 0,
+          streak: streakDays,
+          favorites: Array.isArray(profile.favorites) ? profile.favorites : [],
+          staffRole: profile.staffRole || '',
+          isOwner: !!profile.isOwner
         };
       });
 
@@ -7180,7 +7890,13 @@
       if (!AppState.isGuest && currentProfile?.authUid === auth.currentUser?.uid) {
         const previousRole = AppState.user.staffRole || '';
         const previousBanned = AppState.user.isBanned;
-        AppState.user = { ...AppState.user, ...currentProfile };
+        AppState.user = {
+          ...AppState.user,
+          ...currentProfile,
+          streakDays: typeof currentProfile.streakDays === 'number'
+            ? currentProfile.streakDays
+            : (Number(currentProfile.streak) || AppState.user.streakDays || 0)
+        };
 
         if (AppState.user.isBanned) {
           closeAnimePlayerModal();
@@ -7209,6 +7925,7 @@
         }
         updateViewableProfileUI();
         updateStatsCounters();
+        if (AppState.currentTab === 'rewards') renderDailyRewardsUI();
       }
     }
 
@@ -7288,7 +8005,20 @@
 
         if (AppState.user?.authUid === firebaseUser.uid) {
           const wasAdmin = canAccessAdminPanel(AppState.user);
-          AppState.user = { ...AppState.user, ...profile, authUid: firebaseUser.uid, password: '' };
+          const mergedStreak = typeof profile.streakDays === 'number'
+            ? profile.streakDays
+            : (typeof profile.streak === 'number' ? profile.streak : (AppState.user.streakDays || 0));
+          AppState.user = {
+            ...AppState.user,
+            ...profile,
+            streakDays: mergedStreak,
+            streak: mergedStreak,
+            equippedFrame: normalizeSoranixFrameName(profile.equippedFrame || AppState.user.equippedFrame),
+            equippedNameGlow: normalizeSoranixGlowName(profile.equippedNameGlow || AppState.user.equippedNameGlow) || null,
+            equippedChatBadge: normalizeSoranixBadgeTitle(profile.equippedChatBadge || AppState.user.equippedChatBadge) || null,
+            authUid: firebaseUser.uid,
+            password: ''
+          };
           const ownerIdentity = !!firebaseUser.emailVerified &&
             (firebaseUser.email || '').trim().toLowerCase() === OWNER_EMAIL;
           const role = String(profile.staffRole || '').toLowerCase();
@@ -7299,8 +8029,13 @@
             AppState.user.role = 'owner';
             AppState.user.title = 'System Administrator / Owner';
           }
+          if (Array.isArray(profile.favorites) && profile.favorites.length > 0 && getFavoritesList().length === 0) {
+            localStorage.setItem(getFavoritesStorageKey(), JSON.stringify(profile.favorites));
+            renderPersonalFavouriteShelves();
+          }
           updateViewableProfileUI();
           updateStatsCounters();
+          if (AppState.currentTab === 'rewards') renderDailyRewardsUI();
           if (wasAdmin && !canAccessAdminPanel(AppState.user) && AppState.currentTab === 'admin') {
             switchDashboardTab('home');
             showToast('Your administrative role was removed. Admin access has been closed.', 'info');
@@ -7334,7 +8069,20 @@
       }
       if (AppState.user?.authUid === firebaseUser.uid) {
         const remote = await syncUserProfile(firebaseUser);
-        AppState.user = { ...AppState.user, ...remote, authUid: firebaseUser.uid, password: '' };
+        const mergedStreak = typeof remote.streakDays === 'number'
+          ? remote.streakDays
+          : (typeof remote.streak === 'number' ? remote.streak : (AppState.user.streakDays || 0));
+        AppState.user = {
+          ...AppState.user,
+          ...remote,
+          streakDays: mergedStreak,
+          streak: mergedStreak,
+          equippedFrame: normalizeSoranixFrameName(remote.equippedFrame || AppState.user.equippedFrame),
+          equippedNameGlow: normalizeSoranixGlowName(remote.equippedNameGlow || AppState.user.equippedNameGlow) || null,
+          equippedChatBadge: normalizeSoranixBadgeTitle(remote.equippedChatBadge || AppState.user.equippedChatBadge) || null,
+          authUid: firebaseUser.uid,
+          password: ''
+        };
         const ownerIdentity = !!firebaseUser.emailVerified &&
           (firebaseUser.email || '').trim().toLowerCase() === OWNER_EMAIL;
         const role = String(remote.staffRole || '').toLowerCase();
@@ -7369,6 +8117,9 @@
           .slice(0, 24);
         const users = getUsersDB();
         const cached = users[username.toLowerCase()] || {};
+        const mergedStreak = typeof remote.streakDays === 'number'
+          ? remote.streakDays
+          : (typeof remote.streak === 'number' ? remote.streak : (Number(cached.streakDays) || 0));
         const profile = {
           ...createInitialUser(username, email, ''),
           ...cached,
@@ -7377,6 +8128,11 @@
           email,
           authUid: firebaseUser.uid,
           password: '',
+          streakDays: mergedStreak,
+          streak: mergedStreak,
+          equippedFrame: normalizeSoranixFrameName(remote.equippedFrame || cached.equippedFrame),
+          equippedNameGlow: normalizeSoranixGlowName(remote.equippedNameGlow || cached.equippedNameGlow) || null,
+          equippedChatBadge: normalizeSoranixBadgeTitle(remote.equippedChatBadge || cached.equippedChatBadge) || null,
           friends: Array.isArray(remote.friends) ? remote.friends : [],
           incomingRequests: [],
           outgoingRequests: []
@@ -7391,9 +8147,9 @@
             title: 'System Administrator / Owner',
             level: Math.max(profile.level || 1, 999),
             stardust: Math.max(profile.stardust || 0, 999999),
-            equippedFrame: 'void',
-            equippedNameGlow: 'rainbow',
-            equippedChatBadge: 'badge_soranix_admin'
+            equippedFrame: normalizeSoranixFrameName(profile.equippedFrame || 'void'),
+            equippedNameGlow: normalizeSoranixGlowName(profile.equippedNameGlow || 'name-glow-rainbow') || 'name-glow-rainbow',
+            equippedChatBadge: normalizeSoranixBadgeTitle(profile.equippedChatBadge || 'Soranix Admin') || 'Soranix Admin'
           });
         } else {
           const role = String(remote.staffRole || '').toLowerCase();
@@ -7403,16 +8159,27 @@
           profile.role = STAFF_PANEL_ROLES.includes(role) ? (remote.role || role) : '';
         }
 
-        users[username.toLowerCase()] = profile;
-        saveUsersDB(users);
-        await saveUserToFirestore(profile);
         AppState.isGuest = false;
         AppState.currentUserKey = username.toLowerCase();
         AppState.user = profile;
         setActiveSession({ username, isGuest: false });
+
+        const localFavs = getFavoritesList();
+        if (Array.isArray(profile.favorites) && profile.favorites.length > 0 && localFavs.length === 0) {
+          localStorage.setItem(getFavoritesStorageKey(), JSON.stringify(profile.favorites));
+        } else if ((!Array.isArray(profile.favorites) || profile.favorites.length === 0) && localFavs.length > 0) {
+          profile.favorites = localFavs;
+          profile.favouritesCount = localFavs.length;
+        }
+
+        users[username.toLowerCase()] = profile;
+        saveUsersDB(users);
+        await saveUserToFirestore(profile);
         startCloudSync(firebaseUser);
         closeAuthModal();
+        renderPersonalFavouriteShelves();
         updateViewableProfileUI();
+        renderDailyRewardsUI();
         updateMaintenanceGuardUI();
         if (navigate || authNavigationRequested) enterDashboard('profile');
 
@@ -7760,7 +8527,7 @@
       { id: 'badge_sorcerer', name: '[Sorcerer Supreme] Badge', category: 'badge', cost: 850, badgeTitle: 'Sorcerer Supreme', icon: 'fa-solid fa-hat-wizard', desc: 'Mastery insignia of domain expansions and boundless cursed energy.' },
       { id: 'badge_captain', name: '[Space Captain] Badge', category: 'badge', cost: 500, badgeTitle: 'Space Captain', icon: 'fa-solid fa-compass', desc: 'Fleet commander authority badge on Soranix transmissions.' },
       { id: 'badge_otaku', name: '[Otaku Master] Badge', category: 'badge', cost: 400, badgeTitle: 'Otaku Master', icon: 'fa-solid fa-tv', desc: 'Certified encyclopedia of seasonal anime and classic OVAs.' },
-      { id: 'badge_bankai', name: '[Bankai Master] Badge', category: 'badge', cost: 750, badgeTitle: 'Bankai Master', icon: 'fa-solid fa-kanda', desc: 'Soul Reaper captain status unleashing final blade release.' },
+      { id: 'badge_bankai', name: '[Bankai Master] Badge', category: 'badge', cost: 750, badgeTitle: 'Bankai Master', icon: 'fa-solid fa-khanda', desc: 'Soul Reaper captain status unleashing final blade release.' },
       { id: 'badge_cyber_ronin', name: '[Cyber Ronin] Badge', category: 'badge', cost: 600, badgeTitle: 'Cyber Ronin', icon: 'fa-solid fa-shield-virus', desc: 'Masterless mercenary roaming dystopian virtual networks.' },
       { id: 'badge_pirate_king', name: '[Pirate King] Badge', category: 'badge', cost: 900, badgeTitle: 'Pirate King', icon: 'fa-solid fa-anchor', desc: 'The freest traveler sailing toward the One Treasure.' },
       { id: 'badge_alchemist', name: '[Fullmetal] Badge', category: 'badge', cost: 700, badgeTitle: 'Fullmetal Alchemist', icon: 'fa-solid fa-circle-nodes', desc: 'Equivalent exchange state alchemist pocket watch emblem.' },
@@ -7772,7 +8539,7 @@
 
       // CATEGORY 5: ANIME STICKERS (15 items)
       { id: 'pack_chibi', name: 'Chibi Expressions Pack', category: 'sticker', cost: 150, icon: 'fa-solid fa-face-smile-wink', desc: 'Anime reaction stamps: [HYPED], [EPIC], [GG], [SUGOI]' },
-      { id: 'pack_kawaii', name: 'Kawaii Anime Sparks', category: 'sticker', cost: 150, icon: 'fa-solid fa-sparkles', desc: 'Heart sparkles and blushing cute anime reaction emotes.' },
+      { id: 'pack_kawaii', name: 'Kawaii Anime Sparks', category: 'sticker', cost: 150, icon: 'fa-solid fa-heart-circle-bolt', desc: 'Heart sparks and blushing cute anime reaction emotes.' },
       { id: 'pack_battle', name: 'Shonen Battle Shouts', category: 'sticker', cost: 200, icon: 'fa-solid fa-fire-burner', desc: 'Punchy battle typography: "ORA!", "MUDA!", "PLUS ULTRA!", "BANKAI!"' },
       { id: 'pack_food', name: 'Ramen & Bento Feast', category: 'sticker', cost: 150, icon: 'fa-solid fa-bowl-food', desc: 'Steaming hot anime dishes: tonkotsu ramen, gyoza, dango, matcha.' },
       { id: 'pack_magic', name: 'Magic Circle Emotes', category: 'sticker', cost: 200, icon: 'fa-solid fa-ring', desc: 'Glowing occult pentagrams, alchemy seals, and spell arrays.' },
@@ -7793,16 +8560,16 @@
       { id: 'theme_cyan', name: 'Electric Cyan Theme', category: 'theme', cost: 200, themeId: 'cyan', icon: 'fa-solid fa-palette', desc: 'High-tech luminous turquoise and cyan sci-fi aesthetic.' },
       { id: 'theme_gold', name: 'Solar Gold Theme', category: 'theme', cost: 250, themeId: 'gold', icon: 'fa-solid fa-palette', desc: 'Prestigious warm amber and regal gold glow accents.' },
       { id: 'theme_emerald', name: 'Emerald Green Theme', category: 'theme', cost: 200, themeId: 'emerald', icon: 'fa-solid fa-palette', desc: 'Matrix green and alien planet bioluminescent accents.' },
-      { id: 'theme_crimson', name: 'Blood Crimson Theme', category: 'theme', cost: 350, themeId: 'pink', icon: 'fa-solid fa-palette', desc: 'Menacing dark crimson aesthetic with fiery neon flares.' },
-      { id: 'theme_abyss', name: 'Abyssal Deep Blue Theme', category: 'theme', cost: 300, themeId: 'cyan', icon: 'fa-solid fa-palette', desc: 'Midnight ocean trench depth with cobalt crystal highlights.' },
-      { id: 'theme_sunset', name: 'Retro Sunset Theme', category: 'theme', cost: 300, themeId: 'gold', icon: 'fa-solid fa-palette', desc: 'Warm 80s outrun gradient with orange and lavender tones.' },
-      { id: 'theme_monochrome', name: 'Monochrome Void Theme', category: 'theme', cost: 250, themeId: 'violet', icon: 'fa-solid fa-palette', desc: 'Sleek titanium and pure silver stark minimalist contrasts.' },
-      { id: 'theme_amethyst', name: 'Royal Amethyst Theme', category: 'theme', cost: 350, themeId: 'violet', icon: 'fa-solid fa-palette', desc: 'Lustrous imperial jewel purple tailored for galactic royalty.' },
+      { id: 'theme_crimson', name: 'Blood Crimson Theme', category: 'theme', cost: 350, themeId: 'crimson', icon: 'fa-solid fa-palette', desc: 'Menacing dark crimson aesthetic with fiery neon flares.' },
+      { id: 'theme_abyss', name: 'Abyssal Deep Blue Theme', category: 'theme', cost: 300, themeId: 'abyss', icon: 'fa-solid fa-palette', desc: 'Midnight ocean trench depth with cobalt crystal highlights.' },
+      { id: 'theme_sunset', name: 'Retro Sunset Theme', category: 'theme', cost: 300, themeId: 'sunset', icon: 'fa-solid fa-palette', desc: 'Warm 80s outrun gradient with orange and lavender tones.' },
+      { id: 'theme_monochrome', name: 'Monochrome Void Theme', category: 'theme', cost: 250, themeId: 'monochrome', icon: 'fa-solid fa-palette', desc: 'Sleek titanium and pure silver stark minimalist contrasts.' },
+      { id: 'theme_amethyst', name: 'Royal Amethyst Theme', category: 'theme', cost: 350, themeId: 'amethyst', icon: 'fa-solid fa-palette', desc: 'Lustrous imperial jewel purple tailored for galactic royalty.' },
 
       // CATEGORY 7: AUDIO SFX (9 items)
       { id: 'audio_coin', name: '8-Bit Stardust Coin SFX', category: 'audio', cost: 0, sfxType: 'coin', icon: 'fa-solid fa-volume-high', desc: 'Nostalgic dual-tone retro arcade chime on actions and claims.' },
       { id: 'audio_level_up', name: 'Level Up Grand Fanfare', category: 'audio', cost: 200, sfxType: 'level_up', icon: 'fa-solid fa-music', desc: 'Triumphant rising 4-note chord fanfare upon leveling up.' },
-      { id: 'audio_sword', name: 'Katana Sword Slash', category: 'audio', cost: 250, sfxType: 'sword', icon: 'fa-solid fa-kanda', desc: 'Synthesized high-speed wind slicing blade strike.' },
+      { id: 'audio_sword', name: 'Katana Sword Slash', category: 'audio', cost: 250, sfxType: 'sword', icon: 'fa-solid fa-khanda', desc: 'Synthesized high-speed wind slicing blade strike.' },
       { id: 'audio_power_up', name: 'Saiyan Ki Blast SFX', category: 'audio', cost: 250, sfxType: 'power_up', icon: 'fa-solid fa-burst', desc: 'Surging frequency ramp of explosive inner martial power.' },
       { id: 'audio_laser', name: 'Sci-Fi Laser Cannon', category: 'audio', cost: 200, sfxType: 'laser', icon: 'fa-solid fa-crosshairs', desc: 'Sharp downward photon beam blast on sending transmissions.' },
       { id: 'audio_bell', name: 'Zen Lofi Temple Bell', category: 'audio', cost: 200, sfxType: 'bell', icon: 'fa-solid fa-bell', desc: 'Harmonic resonant bell chime echoing into peaceful quiet.' },
@@ -7857,52 +8624,128 @@
         const canAfford = !AppState.isGuest && (AppState.user.stardust || 0) >= item.cost;
         let isEquipped = false;
 
-        if (item.category === 'frame' && AppState.user.equippedFrame === item.frameClass) isEquipped = true;
+        if (item.category === 'frame' && normalizeSoranixFrameName(AppState.user.equippedFrame) === normalizeSoranixFrameName(item.frameClass)) isEquipped = true;
         if (item.category === 'banner' && AppState.user.bannerDataUrl === item.bannerUrl) isEquipped = true;
-        if (item.category === 'name_glow' && AppState.user.equippedNameGlow === item.glowClass) isEquipped = true;
-        if (item.category === 'badge' && AppState.user.equippedChatBadge === item.badgeTitle) isEquipped = true;
+        if (item.category === 'name_glow' && normalizeSoranixGlowName(AppState.user.equippedNameGlow) === item.glowClass) isEquipped = true;
+        if (item.category === 'badge' && normalizeSoranixBadgeTitle(AppState.user.equippedChatBadge) === item.badgeTitle) isEquipped = true;
         if (item.category === 'theme' && (AppState.theme === item.themeId || AppState.user.theme === item.themeId)) isEquipped = true;
 
-        let badgeLabel = item.category.replace('_', ' ').toUpperCase();
+        const badgeLabel = item.category.replace('_', ' ').toUpperCase();
+        const safeUserAvatar = AppState.user.avatarDataUrl ? escapeSoranixText(AppState.user.avatarDataUrl) : '';
+        const safeUsername = escapeSoranixText(AppState.user.username || 'Voyager');
+
+        let visualPreview = '';
+        if (item.category === 'frame') {
+          visualPreview = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="pfp-frame-container frame-${normalizeSoranixFrameName(item.frameClass)} p-1.5 rounded-full shrink-0 my-1.5 ml-1">
+                <div class="w-12 h-12 rounded-full bg-[#130b24] flex items-center justify-center overflow-hidden">
+                  ${safeUserAvatar
+                    ? `<img src="${safeUserAvatar}" alt="${escapeSoranixText(item.name)}" class="w-full h-full object-cover rounded-full" />`
+                    : `<i class="${item.icon} text-base text-white"></i>`
+                  }
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-1">
+                <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.05] text-slate-300">${badgeLabel}</span>
+                ${isEquipped ? '<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">EQUIPPED</span>' : ''}
+              </div>
+            </div>
+          `;
+        } else if (item.category === 'banner') {
+          visualPreview = `
+            <div class="relative h-20 w-full rounded-xl overflow-hidden border border-white/10 bg-[#0d0a1a]">
+              <img src="${escapeSoranixText(item.bannerUrl)}" alt="${escapeSoranixText(item.name)}" loading="lazy" class="w-full h-full object-cover" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
+              <div class="absolute top-1.5 right-1.5 flex items-center gap-1">
+                ${isEquipped ? '<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/90 text-emerald-300 border border-emerald-500/40">EQUIPPED</span>' : ''}
+                <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/70 text-slate-200 border border-white/10">${badgeLabel}</span>
+              </div>
+              <div class="absolute bottom-1.5 left-2 w-7 h-7 rounded-full bg-black/70 border border-white/15 flex items-center justify-center">
+                <i class="${item.icon} text-xs text-accent"></i>
+              </div>
+            </div>
+          `;
+        } else if (item.category === 'name_glow') {
+          visualPreview = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#07050e] border border-white/10 flex items-center gap-2">
+                <i class="${item.icon} text-xs text-accent shrink-0"></i>
+                <span class="text-sm font-display font-extrabold truncate ${item.glowClass}">${safeUsername}</span>
+              </div>
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.05] text-slate-300">${badgeLabel}</span>
+                ${isEquipped ? '<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">EQUIPPED</span>' : ''}
+              </div>
+            </div>
+          `;
+        } else if (item.category === 'badge') {
+          visualPreview = `
+            <div class="flex items-center justify-between gap-2">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-950/60 border border-cyan-400/40 text-cyan-200 text-xs font-bold shadow-sm">
+                <i class="${item.icon} text-xs text-cyan-300"></i>
+                <span>[${escapeSoranixText(item.badgeTitle)}]</span>
+              </div>
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.05] text-slate-300">${badgeLabel}</span>
+                ${isEquipped ? '<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">EQUIPPED</span>' : ''}
+              </div>
+            </div>
+          `;
+        } else if (item.category === 'theme') {
+          const pal = COSMIC_THEME_PALETTES[item.themeId] || COSMIC_THEME_PALETTES.violet;
+          visualPreview = `
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="h-8 flex-1 rounded-xl border border-white/15 flex items-center px-2.5 gap-2" style="background: linear-gradient(135deg, ${pal.color}, ${pal.sec}); box-shadow: 0 0 14px rgba(${pal.rgb}, 0.35);">
+                  <span class="w-3 h-3 rounded-full bg-white/90"></span>
+                  <span class="text-[10px] font-mono font-bold text-white uppercase tracking-wider">${escapeSoranixText(item.themeId)}</span>
+                </div>
+                <div class="flex flex-col items-end gap-1 shrink-0">
+                  <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.05] text-slate-300">${badgeLabel}</span>
+                  ${isEquipped ? '<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">EQUIPPED</span>' : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          visualPreview = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-11 h-11 rounded-full bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0">
+                  <i class="${item.icon} text-base text-accent"></i>
+                </div>
+                <div class="flex flex-wrap gap-1">
+                  ${item.category === 'sticker'
+                    ? `<span class="px-2 py-0.5 rounded-md bg-purple-950/70 border border-purple-500/30 text-[10px] font-bold text-purple-200">CHAT EMOTE</span>`
+                    : `<span class="px-2 py-0.5 rounded-md bg-amber-950/50 border border-amber-500/30 text-[10px] font-mono font-bold text-amber-300">SFX READY</span>`
+                  }
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-1 shrink-0">
+                <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.05] text-slate-300">${badgeLabel}</span>
+                ${isEquipped ? '<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">EQUIPPED</span>' : ''}
+              </div>
+            </div>
+          `;
+        }
 
         return `
           <div class="glass-card rounded-2xl p-4 flex flex-col justify-between space-y-3 border ${isEquipped ? 'border-purple-500 shadow-[0_0_20px_rgba(168,85,247,0.3)] bg-purple-950/20' : 'border-white/10'} hover:border-purple-400/50 transition-all">
             <div class="space-y-3">
-              <!-- Item Header & Preview (Circular) -->
-              <div class="flex items-start justify-between gap-2">
-                ${item.category === 'frame' ? `
-                  <div class="pfp-frame-container frame-${item.frameClass} p-1 rounded-full shrink-0 my-1">
-                    <div class="w-11 h-11 rounded-full bg-[#130b24] flex items-center justify-center overflow-hidden">
-                      ${AppState.user.avatarDataUrl
-                        ? `<img src="${AppState.user.avatarDataUrl}" alt="${escapeSoranixText(item.name)}" class="w-full h-full object-cover rounded-full" />`
-                        : `<i class="${item.icon} text-base text-white"></i>`
-                      }
-                    </div>
-                  </div>
-                ` : `
-                  <div class="w-12 h-12 rounded-full bg-white/[0.04] border border-white/10 flex items-center justify-center shrink-0">
-                    <i class="${item.icon} text-lg text-accent"></i>
-                  </div>
-                `}
-                <div class="flex flex-col items-end gap-1">
-                  <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.05] text-slate-300">
-                    ${badgeLabel}
-                  </span>
-                  ${isEquipped ? '<span class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">EQUIPPED</span>' : ''}
-                </div>
-              </div>
+              ${visualPreview}
 
               <!-- Title & Description -->
               <div>
-                <h4 class="text-sm font-bold text-white line-clamp-1 ${item.glowClass || ''}">${item.name}</h4>
-                <p class="text-xs text-slate-400 mt-1 line-clamp-2 leading-relaxed">${item.desc}</p>
+                <h4 class="text-sm font-bold text-white line-clamp-1 ${item.glowClass || ''}">${escapeSoranixText(item.name)}</h4>
+                <p class="text-xs text-slate-400 mt-1 line-clamp-2 leading-relaxed">${escapeSoranixText(item.desc)}</p>
               </div>
             </div>
 
             <!-- Price & Action Button (with Live Preview on Customisables) -->
             <div class="pt-3 border-t border-glassBorder flex items-center justify-between gap-2">
               <div class="flex items-center gap-1 text-xs font-bold ${isOwned ? 'text-slate-400' : 'text-amber-300'}">
-                <i class="fa-solid fa-sparkles text-[10px] text-solarGold"></i>
+                <i class="fa-solid fa-coins text-[10px] text-solarGold"></i>
                 <span>${item.cost === 0 ? 'FREE' : `${item.cost} Stardust`}</span>
               </div>
 
@@ -8285,59 +9128,74 @@
       }
 
       container.innerHTML = msgs.map(m => {
-        const safeText = parseSpoilers(m.message);
+        const safeText = parseSpoilers(escapeSoranixText(m.message || ''));
 
-        // Official System Broadcast Message
+        // Official System Broadcast Message (Customizable Hex Color)
         if (m.isSystemAdmin || m.sender === 'SYSTEM BROADCAST') {
+          const rawHex = typeof m.broadcastColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(m.broadcastColor.trim())
+            ? m.broadcastColor.trim().toLowerCase()
+            : '#ef4444';
+          const r = parseInt(rawHex.slice(1, 3), 16);
+          const g = parseInt(rawHex.slice(3, 5), 16);
+          const b = parseInt(rawHex.slice(5, 7), 16);
+
           return `
-            <div class="glass-card rounded-2xl p-3.5 border-2 border-red-500/60 bg-gradient-to-r from-red-950/40 via-purple-950/40 to-indigo-950/40 shadow-[0_0_25px_rgba(239,68,68,0.25)] space-y-2">
+            <div class="glass-card rounded-2xl p-3.5 border-2 space-y-2" style="border-color: rgba(${r},${g},${b},0.65); background: linear-gradient(135deg, rgba(${r},${g},${b},0.22), rgba(20,10,40,0.75)); box-shadow: 0 0 24px rgba(${r},${g},${b},0.25);">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-red-400 shadow-[0_0_8px_#ef4444] animate-ping"></span>
-                  <span class="font-extrabold text-xs text-red-200 font-display uppercase tracking-wider flex items-center gap-1.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="w-2.5 h-2.5 rounded-full animate-ping" style="background: ${rawHex}; box-shadow: 0 0 8px ${rawHex};"></span>
+                  <span class="font-extrabold text-xs font-display uppercase tracking-wider flex items-center gap-1.5 text-white">
                     <i class="fa-solid fa-crown text-solarGold text-[10px]"></i>
                     <span>SYSTEM BROADCAST</span>
                   </span>
-                  <span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-black uppercase bg-red-600/40 text-red-200 border border-red-500/60 shadow-sm">
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-black uppercase border shadow-sm text-white" style="background: rgba(${r},${g},${b},0.3); border-color: rgba(${r},${g},${b},0.75);">
                     ADMIN
                   </span>
                 </div>
-                <span class="text-[10px] text-red-300/70 font-mono shrink-0">${m.timestamp || ''}</span>
+                <span class="text-[10px] text-slate-300/80 font-mono shrink-0">${escapeSoranixText(m.timestamp || '')}</span>
               </div>
-              <p class="text-xs text-white font-medium pl-3 border-l-2 border-red-500 leading-relaxed break-words">
+              <p class="text-xs text-white font-medium pl-3 border-l-2 leading-relaxed break-words" style="border-left-color: ${rawHex};">
                 ${safeText}
               </p>
             </div>
           `;
         }
 
-        const isSelf = !AppState.isGuest && m.sender.toLowerCase() === AppState.user.username.toLowerCase();
+        const safeSender = escapeSoranixText(m.sender || 'Voyager');
+        const cachedSender = window.currentChatAvatars?.[String(m.sender || '').toLowerCase()] || null;
+        const glowCls = normalizeSoranixGlowName(m.senderGlow || cachedSender?.glow) || 'text-white';
+        const badgeLabel = normalizeSoranixBadgeTitle(m.senderChatBadge || cachedSender?.chatBadge);
 
         return `
           <div class="glass-card rounded-2xl p-3 border border-white/5 hover:border-purple-500/30 transition-all space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <div 
-                onclick="openUserProfilePreviewModal('${m.sender}')" 
+                onclick="openUserProfilePreviewModal('${safeSender}')" 
                 class="flex items-center gap-2 cursor-pointer group"
                 title="View Voyager Profile"
               >
                 <!-- Avatar & Frame Preview (Circular) -->
-                <div class="pfp-frame-container frame-${normalizeSoranixFrameName(m.senderFrame)} p-0.5 shrink-0 rounded-full">
+                <div class="pfp-frame-container frame-${normalizeSoranixFrameName(m.senderFrame || cachedSender?.frame)} p-0.5 shrink-0 rounded-full">
                   <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-purple-800 to-indigo-600 flex items-center justify-center text-white text-[10px] font-bold overflow-hidden">
-                    ${m.senderAvatar ? `<img src="${m.senderAvatar}" class="w-full h-full object-cover rounded-full" alt="User" />` : `<span>${m.sender[0].toUpperCase()}</span>`}
+                    ${m.senderAvatar ? `<img src="${escapeSoranixText(m.senderAvatar)}" class="w-full h-full object-cover rounded-full" alt="User" />` : `<span>${safeSender[0]?.toUpperCase() || 'V'}</span>`}
                   </div>
                 </div>
 
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-bold text-xs group-hover:underline ${m.senderGlow || 'text-white'}">
-                    ${m.sender}
+                  <span class="font-bold text-xs group-hover:underline ${glowCls}">
+                    ${safeSender}
                   </span>
                   <span class="text-[9px] px-1.5 py-0.2 rounded bg-purple-950/80 text-purple-300 font-mono font-semibold">
-                    Lv ${m.senderLevel || 1}
+                    Lv ${Number(m.senderLevel) || 1}
                   </span>
+                  ${badgeLabel ? `
+                    <span class="text-[9px] px-1.5 py-0.2 rounded bg-cyan-950/80 text-cyan-200 border border-cyan-500/30 font-bold truncate max-w-[120px]">
+                      [${escapeSoranixText(badgeLabel)}]
+                    </span>
+                  ` : ''}
                   ${m.senderTitle ? `
                     <span class="text-[9px] px-1.5 py-0.2 rounded bg-indigo-950/80 text-cyan-300 font-semibold truncate max-w-[110px]">
-                      ${m.senderTitle}
+                      ${escapeSoranixText(m.senderTitle)}
                     </span>
                   ` : ''}
                   ${m.isOwner ? `
@@ -8346,7 +9204,7 @@
                     </span>
                   ` : (m.senderStaffRole ? `
                     <span class="text-[9px] px-1.5 py-0.2 rounded bg-purple-950/80 text-purple-300 border border-purple-500/30 font-bold font-mono truncate max-w-[120px]">
-                      ${m.senderStaffRole.toUpperCase()}
+                      ${escapeSoranixText(String(m.senderStaffRole).toUpperCase())}
                     </span>
                   ` : '')}
                   ${m.isMuted ? `
@@ -8357,7 +9215,7 @@
                 </div>
               </div>
 
-              <span class="text-[10px] text-slate-500 font-mono shrink-0">${m.timestamp || ''}</span>
+              <span class="text-[10px] text-slate-500 font-mono shrink-0">${escapeSoranixText(m.timestamp || '')}</span>
             </div>
 
             <!-- Message Body -->
@@ -8407,10 +9265,11 @@
         sender: AppState.user.username,
         senderTitle: AppState.user.title || (isPlatformOwner ? 'System Administrator / Owner' : 'Novice Voyager'),
         senderStaffRole: AppState.user.staffRole || null,
+        senderChatBadge: normalizeSoranixBadgeTitle(AppState.user.equippedChatBadge) || null,
         senderLevel: AppState.user.level || 1,
         senderAvatar: AppState.user.avatarDataUrl || null,
-        senderFrame: AppState.user.equippedFrame || 'galaxy',
-        senderGlow: AppState.user.equippedNameGlow || null,
+        senderFrame: normalizeSoranixFrameName(AppState.user.equippedFrame),
+        senderGlow: normalizeSoranixGlowName(AppState.user.equippedNameGlow) || null,
         isAdmin: isPlatformOwner || trustedStaff,
         isOwner: isPlatformOwner,
         message: messageText,
@@ -8463,62 +9322,70 @@
 
     // 18. MEMBER PROFILE PREVIEW MODAL
     // ====================================================
-    function openUserProfilePreviewModal(targetUsername) {
-      if (AppState.isGuest) {
-        showToast('Account Required: Please Log In or Sign Up to view member profiles.', 'info');
-        openAuthModal('login');
-        return;
-      }
-      if (!targetUsername) return;
-      AppState.previewTargetUser = targetUsername;
-
-      const users = getUsersDB();
-      const targetKey = targetUsername.toLowerCase().trim();
-      let targetUser = users[targetKey];
-
-      // If not in local usersDB, check if we have data cached in window.currentChatAvatars or create a clean voyager profile
-      if (!targetUser) {
-        const cached = (window.currentChatAvatars && window.currentChatAvatars[targetKey]) || null;
-        targetUser = {
-          username: targetUsername,
-          title: cached?.title || 'Cosmic Voyager',
-          level: cached?.level || 1,
-          bio: 'Cruising through anime stargates, compiling stellar soundtracks.',
-          animeWatched: 0,
-          equippedFrame: cached?.frame || 'galaxy',
-          equippedNameGlow: cached?.glow || null,
-          avatarDataUrl: cached?.avatar || null
-        };
-      }
-
-      const modal = $('user-profile-preview-modal');
+    function renderUserProfilePreviewFields(targetUser, isSelf) {
+      const DEFAULT_BANNER = 'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1600&q=80';
+      const bannerEl = $('preview-modal-banner');
       const nameEl = $('preview-modal-username');
+      const rolePillEl = $('preview-modal-role-pill');
+      const chatBadgeEl = $('preview-modal-chat-badge');
       const titleEl = $('preview-modal-title');
       const bioEl = $('preview-modal-bio');
       const lvlEl = $('preview-modal-level');
       const animeEl = $('preview-modal-anime');
+      const episodesEl = $('preview-modal-episodes');
+      const streakEl = $('preview-modal-streak');
       const frameEl = $('preview-modal-frame');
       const sBadge = $('preview-modal-s');
       const imgEl = $('preview-modal-img');
       const btnFriendText = $('preview-modal-btn-friend-text');
       const btnFriend = $('preview-modal-btn-friend');
+      const previewFavSection = $('preview-modal-favourites-section');
+      const previewFavCount = $('preview-modal-favourites-count');
+      const previewFavList = $('preview-modal-favourites-list');
 
       const allGlowClasses = ['name-glow-cyan','name-glow-gold','name-glow-crimson','name-glow-purple','name-glow-emerald','name-glow-pink','name-glow-rainbow','name-glow-ice','name-glow-fire','name-glow-white','name-glow-lime','name-glow-lavender'];
+      const glowClass = normalizeSoranixGlowName(targetUser.equippedNameGlow);
+      const chatBadge = normalizeSoranixBadgeTitle(targetUser.equippedChatBadge);
+      const streakCount = typeof targetUser.streakDays === 'number'
+        ? targetUser.streakDays
+        : (Number(targetUser.streak) || 0);
+
+      if (bannerEl) bannerEl.src = targetUser.bannerDataUrl || DEFAULT_BANNER;
 
       if (nameEl) {
         nameEl.textContent = targetUser.username;
         nameEl.classList.remove(...allGlowClasses);
-        if (targetUser.equippedNameGlow) {
-          nameEl.classList.add(targetUser.equippedNameGlow);
+        if (glowClass) nameEl.classList.add(glowClass);
+      }
+
+      if (rolePillEl) {
+        const staffLabel = targetUser.isOwner ? 'OWNER' : (targetUser.staffRole ? String(targetUser.staffRole).toUpperCase() : '');
+        if (staffLabel) {
+          rolePillEl.textContent = staffLabel;
+          rolePillEl.classList.remove('hidden');
+        } else {
+          rolePillEl.classList.add('hidden');
         }
       }
+
+      if (chatBadgeEl) {
+        if (chatBadge) {
+          chatBadgeEl.textContent = `[${chatBadge}]`;
+          chatBadgeEl.classList.remove('hidden');
+        } else {
+          chatBadgeEl.classList.add('hidden');
+        }
+      }
+
       if (titleEl) titleEl.textContent = targetUser.title || 'Novice Voyager';
       if (bioEl) bioEl.textContent = targetUser.bio || 'Exploring the anime multiverse.';
       if (lvlEl) lvlEl.textContent = `Lv ${targetUser.level || 1}`;
       if (animeEl) animeEl.textContent = targetUser.animeWatched || 0;
+      if (episodesEl) episodesEl.textContent = targetUser.episodesWatched || 0;
+      if (streakEl) streakEl.textContent = `${streakCount}d`;
 
       if (frameEl) {
-        frameEl.className = `pfp-frame-container frame-${normalizeSoranixFrameName(targetUser.equippedFrame)} p-1 mb-3 rounded-full`;
+        frameEl.className = `pfp-frame-container frame-${normalizeSoranixFrameName(targetUser.equippedFrame)} p-1 mb-3 rounded-full bg-[#0b0618]`;
       }
 
       const avatarSrc = targetUser.avatarDataUrl || targetUser.photoURL || null;
@@ -8532,8 +9399,6 @@
         sBadge.textContent = (targetUser.username[0] || 'V').toUpperCase();
       }
 
-      // Configure Friend Button State
-      const isSelf = !AppState.isGuest && targetUser.username.toLowerCase() === AppState.user.username.toLowerCase();
       const isFriend = (AppState.user.friends || []).some(f => f.toLowerCase() === targetUser.username.toLowerCase());
       const isPending = (AppState.user.outgoingRequests || []).some(f => f.toLowerCase() === targetUser.username.toLowerCase());
 
@@ -8541,53 +9406,104 @@
         if (isSelf) {
           btnFriend.disabled = true;
           btnFriendText.textContent = 'Your Profile';
-          btnFriend.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-400 bg-white/5 cursor-default flex items-center justify-center gap-2';
+          btnFriend.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold text-slate-400 bg-white/5 cursor-default flex items-center justify-center gap-2 min-h-[44px]';
         } else if (isFriend) {
           btnFriend.disabled = true;
           btnFriendText.textContent = 'Already Friends';
-          btnFriend.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-500/30 cursor-default flex items-center justify-center gap-2';
+          btnFriend.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-500/30 cursor-default flex items-center justify-center gap-2 min-h-[44px]';
         } else if (isPending) {
           btnFriend.disabled = true;
           btnFriendText.textContent = 'Request Pending';
-          btnFriend.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold text-amber-300 bg-amber-950/40 border border-amber-500/30 cursor-default flex items-center justify-center gap-2';
+          btnFriend.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold text-amber-300 bg-amber-950/40 border border-amber-500/30 cursor-default flex items-center justify-center gap-2 min-h-[44px]';
         } else {
           btnFriend.disabled = false;
           btnFriendText.textContent = 'Add Friend';
-          btnFriend.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-500 shadow-accent-glow transition-all cursor-pointer flex items-center justify-center gap-2';
+          btnFriend.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-500 shadow-accent-glow transition-all cursor-pointer flex items-center justify-center gap-2 min-h-[44px]';
         }
       }
 
-      const previewFavSection = $('preview-modal-favourites-section');
-      const previewFavList = $('preview-modal-favourites-list');
       if (previewFavSection && previewFavList) {
         const targetFavs = isSelf
           ? getFavoritesList()
           : (Array.isArray(targetUser.favorites) ? targetUser.favorites : []);
+        if (previewFavCount) previewFavCount.textContent = `${targetFavs.length}`;
+        previewFavSection.classList.remove('hidden');
+
         if (targetFavs.length > 0) {
-          previewFavList.innerHTML = targetFavs.slice(0, 8).map(fav => {
+          previewFavList.innerHTML = targetFavs.slice(0, 12).map(fav => {
             const favTitle = escapeSoranixText(fav.title?.english || fav.title?.romaji || 'Anime');
             const favPoster = escapeSoranixText(fav.coverImage?.extraLarge || fav.coverImage?.large || '');
             return `
               <button
                 type="button"
                 onclick="closeUserProfilePreviewModal(); openAnimeDetailModal(${Number(fav.id)});"
-                class="w-12 shrink-0 rounded-lg overflow-hidden border border-white/10 hover:border-purple-400/60 transition-all cursor-pointer text-left bg-black/50"
+                class="w-16 shrink-0 rounded-xl overflow-hidden border border-white/10 hover:border-purple-400/60 transition-all cursor-pointer text-left bg-black/50 group"
                 title="${favTitle}"
               >
-                <img src="${favPoster}" alt="${favTitle}" class="w-12 h-16 object-cover" />
+                <img src="${favPoster}" alt="${favTitle}" class="w-16 h-20 object-cover group-hover:scale-105 transition-transform" />
+                <span class="block px-1 py-1 text-[9px] text-slate-200 truncate font-semibold">${favTitle}</span>
               </button>
             `;
           }).join('');
-          previewFavSection.classList.remove('hidden');
         } else {
-          previewFavList.innerHTML = '';
-          previewFavSection.classList.add('hidden');
+          previewFavList.innerHTML = '<p class="text-[11px] text-slate-400 py-2">No favourited anime shared yet.</p>';
         }
       }
+    }
 
+    function openUserProfilePreviewModal(targetUsername) {
+      if (AppState.isGuest) {
+        showToast('Account Required: Please Log In or Sign Up to view member profiles.', 'info');
+        openAuthModal('login');
+        return;
+      }
+      if (!targetUsername) return;
+      AppState.previewTargetUser = targetUsername;
+
+      const users = getUsersDB();
+      const targetKey = targetUsername.toLowerCase().trim();
+      const isSelf = !AppState.isGuest && targetKey === AppState.user.username.toLowerCase();
+      let targetUser = isSelf ? { ...AppState.user, favorites: getFavoritesList() } : users[targetKey];
+
+      if (!targetUser) {
+        const cached = (window.currentChatAvatars && window.currentChatAvatars[targetKey]) || null;
+        targetUser = {
+          username: targetUsername,
+          title: cached?.title || 'Cosmic Voyager',
+          level: cached?.level || 1,
+          bio: cached?.bio || 'Exploring the anime multiverse.',
+          animeWatched: cached?.animeWatched || 0,
+          episodesWatched: cached?.episodesWatched || 0,
+          streak: cached?.streak || 0,
+          equippedFrame: cached?.frame || 'galaxy',
+          equippedNameGlow: cached?.glow || null,
+          equippedChatBadge: cached?.chatBadge || null,
+          avatarDataUrl: cached?.avatar || null,
+          bannerDataUrl: cached?.bannerDataUrl || null,
+          favorites: Array.isArray(cached?.favorites) ? cached.favorites : [],
+          staffRole: cached?.staffRole || '',
+          isOwner: !!cached?.isOwner
+        };
+      }
+
+      renderUserProfilePreviewFields(targetUser, isSelf);
+
+      const modal = $('user-profile-preview-modal');
       if (modal) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+      }
+
+      if (!isSelf) {
+        fetchPublicProfileByUsername(targetUsername).then(remote => {
+          if (!remote) return;
+          const db = getUsersDB();
+          db[targetKey] = { ...(db[targetKey] || {}), ...remote };
+          saveUsersDB(db);
+          if (AppState.previewTargetUser?.toLowerCase().trim() === targetKey && modal && !modal.classList.contains('hidden')) {
+            renderUserProfilePreviewFields(db[targetKey], false);
+          }
+        }).catch(() => {});
       }
     }
 
@@ -9335,7 +10251,7 @@
           let iconClass = 'fa-solid fa-bell text-accent';
           if (n.type === 'friend_request') iconClass = 'fa-solid fa-user-plus text-purple-400';
           if (n.type === 'friend_accept') iconClass = 'fa-solid fa-heart text-pink-400';
-          if (n.type === 'shop') iconClass = 'fa-solid fa-sparkles text-amber-400';
+          if (n.type === 'shop') iconClass = 'fa-solid fa-bag-shopping text-amber-400';
           if (n.type === 'level_up') iconClass = 'fa-solid fa-trophy text-solarGold';
           if (n.type === 'dm') iconClass = 'fa-solid fa-message text-electricCyan';
 
@@ -10316,6 +11232,38 @@
       showToast(`Granted item "${itemId}" to ${targetUser.username} for free!`, 'success');
     }
 
+    function setAdminBroadcastColor(hex) {
+      const safeHex = typeof hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(hex.trim())
+        ? hex.trim().toLowerCase()
+        : '#ef4444';
+      AppState.adminBroadcastColor = safeHex;
+
+      const picker = $('admin-broadcast-color-picker');
+      const hexLabel = $('admin-broadcast-color-hex');
+      const previewCard = $('admin-broadcast-preview-card');
+      const previewDot = $('admin-broadcast-preview-dot');
+      const previewBadge = $('admin-broadcast-preview-badge');
+      const previewBody = $('admin-broadcast-preview-body');
+
+      if (picker && picker.value.toLowerCase() !== safeHex) picker.value = safeHex;
+      if (hexLabel) hexLabel.textContent = safeHex.toUpperCase();
+
+      const r = parseInt(safeHex.slice(1, 3), 16);
+      const g = parseInt(safeHex.slice(3, 5), 16);
+      const b = parseInt(safeHex.slice(5, 7), 16);
+
+      if (previewCard) {
+        previewCard.style.borderColor = `rgba(${r},${g},${b},0.65)`;
+        previewCard.style.background = `rgba(${r},${g},${b},0.16)`;
+      }
+      if (previewDot) previewDot.style.background = safeHex;
+      if (previewBadge) {
+        previewBadge.style.background = `rgba(${r},${g},${b},0.28)`;
+        previewBadge.style.borderColor = `rgba(${r},${g},${b},0.75)`;
+      }
+      if (previewBody) previewBody.style.borderLeftColor = safeHex;
+    }
+
     function initAdminBroadcastsUI() {
       const cfg = getAdminConfig();
       const pill = $('admin-banner-active-pill');
@@ -10333,6 +11281,8 @@
       if (cfg.announcementBanner && select) {
         select.value = cfg.announcementBanner.type || 'alert';
       }
+
+      setAdminBroadcastColor(AppState.adminBroadcastColor || '#ef4444');
     }
 
     function adminPublishAnnouncement() {
@@ -10384,6 +11334,9 @@
       }
 
       const isPlatformOwner = isOwner(AppState.user);
+      const chosenColor = /^#[0-9a-fA-F]{6}$/.test(AppState.adminBroadcastColor || '')
+        ? AppState.adminBroadcastColor.toLowerCase()
+        : '#ef4444';
       const newBroadcast = {
         id: `broadcast_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
         sender: 'SYSTEM BROADCAST',
@@ -10391,8 +11344,9 @@
         senderStaffRole: AppState.user.staffRole || 'admin',
         senderLevel: AppState.user.level || 1,
         senderAvatar: AppState.user.avatarDataUrl || null,
-        senderFrame: AppState.user.equippedFrame || 'galaxy',
-        senderGlow: AppState.user.equippedNameGlow || null,
+        senderFrame: normalizeSoranixFrameName(AppState.user.equippedFrame),
+        senderGlow: normalizeSoranixGlowName(AppState.user.equippedNameGlow) || null,
+        broadcastColor: chosenColor,
         isSystemAdmin: true,
         isAdmin: true,
         isOwner: isPlatformOwner,
@@ -12397,11 +13351,12 @@
       const panelAnimeName = $('player-panel-anime-name');
       const subdubLabel = $('player-subdub-label');
 
+      AppState.playerTrack = normalizePlayerTrack(AppState.playerTrack || getSavedPlayerTrack());
       if (panelSeasonEp) panelSeasonEp.textContent = `S1 • E${episode}`;
       if (panelServerBadge) panelServerBadge.textContent = getServerLabel(server);
       if (panelEpTitle) panelEpTitle.textContent = `Episode ${episode} • ${epMeta.title}`;
       if (panelAnimeName) panelAnimeName.textContent = displayTitle;
-      if (subdubLabel) subdubLabel.textContent = AppState.playerTrack === 'DUB' ? 'Dub' : 'Sub';
+      syncPlayerTrackUI(AppState.playerTrack);
 
       // Mark Watched Button State
       const isWatched = isEpisodeWatched(anime, episode);
@@ -12543,9 +13498,9 @@
       if (reactPlayerRoot && window.SoranixHlsBridge) {
         reactPlayerRoot.classList.remove('hidden');
         setPlayerWatchState(true);
-        saveContinueWatching(anime, episode, resumeTime || 0, 0);
+        saveContinueWatching(anime, episode, resumeTime || 0, 0, AppState.playerTrack);
         mountActiveVideoPlayer(reactPlayerRoot, anime, displayTitle, episode, resumeTime || 0, serverOverride);
-        showToast(`Streaming ${displayTitle} - Episode ${episode}`, 'info');
+        showToast(`Streaming ${displayTitle} - Episode ${episode} (${AppState.playerTrack})`, 'info');
       } else {
         setPlayerWatchState(false);
         if (fallbackTitle) fallbackTitle.textContent = 'Episode unavailable';
@@ -12658,6 +13613,7 @@
 
       AppState.activePlayerAnime = anime;
       AppState.activePlayerEpisode = Number(episode) || 1;
+      AppState.playerTrack = normalizePlayerTrack(AppState.playerTrack || getSavedPlayerTrack());
       const title = anime.title?.english || anime.title?.romaji || 'Anime';
       AppState.activePlayerAnimeTitle = title;
 
@@ -12847,13 +13803,9 @@
     }
 
     function toggleSubDubTrack() {
-      const current = AppState.playerTrack || 'SUB';
+      const current = normalizePlayerTrack(AppState.playerTrack || getSavedPlayerTrack());
       const next = current === 'SUB' ? 'DUB' : 'SUB';
       setPlayerTrack(next);
-      const label = $('player-subdub-label');
-      if (label) {
-        label.textContent = next === 'DUB' ? 'Dub' : 'Sub';
-      }
     }
 
     function takeVideoSnapshot() {
@@ -13207,26 +14159,25 @@
     }
     window.handlePlayerSubtitleChange = handlePlayerSubtitleChange;
 
-    function setPlayerTrack(track) {
-      AppState.playerTrack = track;
-      const sub = $('track-btn-sub');
-      const dub = $('track-btn-dub');
-      const label = $('player-subdub-label');
-      if (label) {
-        label.textContent = track === 'DUB' ? 'Dub' : 'Sub';
-      }
-      if (track === 'SUB') {
-        if (sub) sub.className = 'px-2 py-1 rounded-lg bg-purple-600 text-white cursor-pointer';
-        if (dub) dub.className = 'px-2 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer';
+    function setPlayerTrack(track, reloadIfOpen = true) {
+      const normalized = savePreferredPlayerTrack(track);
+      if (normalized === 'SUB') {
         showToast('Audio set to Japanese with English Subtitles', 'info');
       } else {
-        if (dub) dub.className = 'px-2 py-1 rounded-lg bg-purple-600 text-white cursor-pointer';
-        if (sub) sub.className = 'px-2 py-1 rounded-lg text-slate-400 hover:text-white cursor-pointer';
         showToast('Audio set to English Dub', 'info');
       }
       const modal = $('anime-video-player-modal');
-      if (modal && !modal.classList.contains('hidden') && AppState.activePlayerAnime) {
-        playAnimeEpisode(AppState.activePlayerAnimeTitle || AppState.activePlayerAnime?.title?.english || 'Anime', AppState.activePlayerEpisode || 1);
+      if (reloadIfOpen && modal && !modal.classList.contains('hidden') && AppState.activePlayerAnime) {
+        const video = getActivePlayerVideoElement();
+        const curTime = video && Number.isFinite(video.currentTime) ? Math.floor(video.currentTime) : 0;
+        const dur = video && Number.isFinite(video.duration) ? Math.floor(video.duration) : 0;
+        saveContinueWatching(AppState.activePlayerAnime, AppState.activePlayerEpisode || 1, curTime, dur, normalized);
+        playAnimeEpisode(
+          AppState.activePlayerAnimeTitle || AppState.activePlayerAnime?.title?.english || 'Anime',
+          AppState.activePlayerEpisode || 1,
+          null,
+          curTime
+        );
       }
     }
 
@@ -13549,6 +14500,22 @@
     function saveFavoritesList(list) {
       const safeList = Array.isArray(list) ? list : [];
       localStorage.setItem(getFavoritesStorageKey(), JSON.stringify(safeList));
+      if (!AppState.isGuest && AppState.user) {
+        AppState.user.favouritesCount = safeList.length;
+        AppState.user.favorites = safeList.slice(0, 24).map(item => ({
+          id: Number(item?.id),
+          title: {
+            english: String(item?.title?.english || item?.title?.romaji || 'Anime').slice(0, 120),
+            romaji: String(item?.title?.romaji || item?.title?.english || 'Anime').slice(0, 120)
+          },
+          coverImage: {
+            extraLarge: String(item?.coverImage?.extraLarge || item?.coverImage?.large || '').slice(0, 400),
+            large: String(item?.coverImage?.large || item?.coverImage?.extraLarge || '').slice(0, 400)
+          },
+          episodes: Number(item?.episodes) || 0
+        }));
+        saveUserToLocalStorage();
+      }
       updateStatsCounters();
       const badge = $('sidebar-fav-badge');
       if (badge) badge.textContent = String(safeList.length);
@@ -14322,6 +15289,7 @@
     window.handleEditUsernameInput = handleEditUsernameInput;
     window.triggerFirebaseGoogleLogin = triggerFirebaseGoogleLogin;
     window.claimDay1Reward = claimDay1Reward;
+    window.claimDailyReward = claimDailyReward;
     window.renderDailyRewardsUI = renderDailyRewardsUI;
     window.openBugReportModal = openBugReportModal;
     window.closeBugReportModal = closeBugReportModal;
@@ -14394,6 +15362,7 @@
     window.adminAddXP = adminAddXP;
     window.adminGrantSelectedItem = adminGrantSelectedItem;
     window.initAdminBroadcastsUI = initAdminBroadcastsUI;
+    window.setAdminBroadcastColor = setAdminBroadcastColor;
     window.adminPublishAnnouncement = adminPublishAnnouncement;
     window.adminClearAnnouncement = adminClearAnnouncement;
     window.adminSendChatBroadcast = adminSendChatBroadcast;

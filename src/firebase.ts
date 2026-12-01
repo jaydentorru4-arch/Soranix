@@ -235,25 +235,63 @@ export interface UserProfileData {
   mutedUntil?: number;
   ipSessionLog?: string;
   lastClaimedDate?: string;
+  animeWatched?: number;
+  episodesWatched?: number;
+  favorites?: any[];
   createdAt?: string;
   updatedAt?: string;
+}
+
+function sanitizePublicImage(url: any, maxLen: number): string | null {
+  if (typeof url !== 'string' || !url.trim()) return null;
+  const trimmed = url.trim();
+  return trimmed.length <= maxLen ? trimmed : null;
+}
+
+function sanitizePublicFavorites(favorites: any): any[] {
+  if (!Array.isArray(favorites)) return [];
+  const cleaned: any[] = [];
+  for (const item of favorites) {
+    if (cleaned.length >= 24) break;
+    const id = Number(item?.id);
+    if (!Number.isFinite(id) || id <= 0) continue;
+    const english = String(item?.title?.english || item?.title?.romaji || 'Anime').slice(0, 120);
+    const romaji = String(item?.title?.romaji || english).slice(0, 120);
+    const poster = String(item?.coverImage?.extraLarge || item?.coverImage?.large || '').slice(0, 400);
+    cleaned.push({
+      id,
+      title: { english, romaji },
+      coverImage: { extraLarge: poster, large: poster },
+      episodes: Number(item?.episodes) || 0
+    });
+  }
+  return cleaned;
 }
 
 function buildPublicProfile(uid: string, profile: any): Record<string, any> {
   const rawUsername = String(profile.username || profile.displayName || 'Voyager')
     .trim().replace(/\s+/g, '').slice(0, 24);
   const username = rawUsername.length >= 3 ? rawUsername : 'Voyager';
+  const streakVal = typeof profile.streakDays === 'number'
+    ? profile.streakDays
+    : (Number(profile.streak) || 0);
   return {
     id: uid,
     authUid: uid,
     username,
     displayName: String(profile.displayName || profile.username || 'Voyager').slice(0, 80),
-    avatarDataUrl: profile.avatarDataUrl || null,
-    equippedFrame: profile.equippedFrame || 'galaxy',
-    equippedNameGlow: profile.equippedNameGlow || null,
-    equippedChatBadge: profile.equippedChatBadge || null,
-    level: Number(profile.level) || 1,
+    avatarDataUrl: sanitizePublicImage(profile.avatarDataUrl, 340000),
+    bannerDataUrl: sanitizePublicImage(profile.bannerDataUrl, 440000),
+    equippedFrame: String(profile.equippedFrame || 'galaxy').slice(0, 64),
+    equippedNameGlow: profile.equippedNameGlow ? String(profile.equippedNameGlow).slice(0, 64) : null,
+    equippedChatBadge: profile.equippedChatBadge ? String(profile.equippedChatBadge).slice(0, 64) : null,
+    bio: String(profile.bio || 'Exploring the anime multiverse.').slice(0, 500),
+    level: Math.max(1, Math.min(9999, Number(profile.level) || 1)),
     title: String(profile.title || 'Novice Voyager').slice(0, 80),
+    animeWatched: Math.max(0, Number(profile.animeWatched) || 0),
+    episodesWatched: Math.max(0, Number(profile.episodesWatched) || 0),
+    streak: Math.max(0, streakVal),
+    favorites: sanitizePublicFavorites(profile.favorites),
     updatedAt: new Date().toISOString()
   };
 }
@@ -308,15 +346,19 @@ export async function syncUserProfile(user: User): Promise<UserProfileData> {
       email: user.email || '',
       avatarDataUrl: user.photoURL || legacyProfile.avatarDataUrl || null,
       stardust: isOwner ? Math.max(Number(legacyProfile.stardust) || 0, 999999) : (Number(legacyProfile.stardust) || 100),
-      streak: isOwner ? Math.max(Number(legacyProfile.streak) || 0, 99) : (Number(legacyProfile.streak) || 1),
+      streak: isOwner ? Math.max(Number(legacyProfile.streak) || 0, 99) : (Number(legacyProfile.streak) || 0),
       level: isOwner ? Math.max(Number(legacyProfile.level) || 0, 999) : (Number(legacyProfile.level) || 1),
       xp: isOwner ? Math.max(Number(legacyProfile.xp) || 0, 99900) : (Number(legacyProfile.xp) || 0),
       title: isOwner ? 'System Administrator / Owner' : (legacyProfile.title || 'Novice Voyager'),
       equippedBorder: legacyProfile.equippedBorder || (isOwner ? 'void' : 'Standard Voyager Frame'),
       equippedFrame: legacyProfile.equippedFrame || (isOwner ? 'void' : 'galaxy'),
-      equippedNameGlow: legacyProfile.equippedNameGlow || null,
-      equippedChatBadge: legacyProfile.equippedChatBadge || null,
+      equippedNameGlow: legacyProfile.equippedNameGlow || (isOwner ? 'name-glow-rainbow' : null),
+      equippedChatBadge: legacyProfile.equippedChatBadge || (isOwner ? 'Soranix Admin' : null),
       bio: legacyProfile.bio || 'Stargazing through infinite space, collecting rare celestial soundtracks, and indexing anime classics.',
+      animeWatched: Number(legacyProfile.animeWatched) || 0,
+      episodesWatched: Number(legacyProfile.episodesWatched) || 0,
+      favorites: sanitizePublicFavorites(legacyProfile.favorites),
+      lastClaimedDate: legacyProfile.lastClaimedDate || '',
       inventory: Array.isArray(legacyProfile.inventory) ? legacyProfile.inventory : ['frame_galaxy', 'theme_violet', 'audio_coin'],
       friends: Array.isArray(legacyProfile.friends) ? legacyProfile.friends : [],
       incomingRequests: [],
@@ -416,8 +458,8 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
       displayName: String(userData.displayName || username).slice(0, 80),
       username,
       email: isSelf ? (currentUser.email || '') : String(userData.email || ''),
-      avatarDataUrl: userData.avatarDataUrl || userData.photoURL || null,
-      bannerDataUrl: userData.bannerDataUrl || null,
+      avatarDataUrl: sanitizePublicImage(userData.avatarDataUrl || userData.photoURL, 340000),
+      bannerDataUrl: sanitizePublicImage(userData.bannerDataUrl, 440000),
       stardust: typeof userData.stardust === 'number' ? userData.stardust : 0,
       streak: typeof userData.streakDays === 'number' ? userData.streakDays : (userData.streak || 0),
       level: userData.level || 1,
@@ -429,6 +471,9 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
       equippedChatBadge: userData.equippedChatBadge || null,
       inventory: Array.isArray(userData.inventory) ? userData.inventory : ['frame_galaxy', 'theme_violet', 'audio_coin'],
       bio: String(userData.bio || '').slice(0, 500),
+      animeWatched: Math.max(0, Number(userData.animeWatched) || 0),
+      episodesWatched: Math.max(0, Number(userData.episodesWatched) || 0),
+      favorites: sanitizePublicFavorites(userData.favorites),
       friends: Array.isArray(userData.friends) ? userData.friends : [],
       lastClaimedDate: userData.lastClaimedDate || '',
       createdAt: userData.createdAt || new Date().toISOString(),
@@ -484,6 +529,23 @@ export async function fetchAllUsers(): Promise<UserProfileData[]> {
   } catch (error) {
     console.warn('fetchAllUsers notice:', error);
     return [];
+  }
+}
+
+export async function fetchPublicProfileByUsername(username: string): Promise<UserProfileData | null> {
+  try {
+    const currentUser = auth.currentUser;
+    const cleanName = String(username || '').trim();
+    if (!currentUser || currentUser.isAnonymous || !cleanName) return null;
+    const snap = await getDocs(query(collection(db, 'publicProfiles'), where('username', '==', cleanName), limit(1)));
+    if (!snap.empty) {
+      const item = snap.docs[0];
+      return { ...(item.data() as UserProfileData), id: item.id };
+    }
+    return null;
+  } catch (error) {
+    console.warn('fetchPublicProfileByUsername notice:', error);
+    return null;
   }
 }
 
