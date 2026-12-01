@@ -48,6 +48,8 @@ export interface VideoPlayerProps {
   onVideoElement?: (videoEl: HTMLVideoElement | null) => void;
   onAvailableQualities?: (qualities: string[]) => void;
   onAvailableSubtitles?: (subtitles: StreamSubtitle[]) => void;
+  onIntroData?: (intro?: { start: number; end: number }) => void;
+  onBufferProgress?: (bufferedEnd: number, duration: number) => void;
 }
 
 const DEFAULT_PROVIDERS = ['hianime', 'animepahe', 'animekai', 'kickassanime'];
@@ -82,6 +84,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   onVideoElement,
   onAvailableQualities,
   onAvailableSubtitles,
+  onIntroData,
+  onBufferProgress,
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const hlsRef = useRef<Hls | null>(null);
@@ -499,6 +503,12 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     }
   }, [streamData?.subtitles, onAvailableSubtitles]);
 
+  useEffect(() => {
+    if (streamData) {
+      onIntroData?.(streamData.intro);
+    }
+  }, [streamData, onIntroData]);
+
   const proxiedSubtitles = useMemo(() => {
     if (!streamData?.subtitles?.length) return [];
     const referer = streamData.headers?.Referer || '';
@@ -553,8 +563,42 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             setBuffering(false);
             applyInitialTime();
           }}
+          onProgress={(e) => {
+            const el = e.currentTarget;
+            let bufferedEnd = 0;
+            try {
+              const cur = el.currentTime || 0;
+              for (let i = 0; i < el.buffered.length; i++) {
+                const start = el.buffered.start(i);
+                const end = el.buffered.end(i);
+                if (cur >= start - 0.5 && cur <= end + 0.5) {
+                  bufferedEnd = Math.max(bufferedEnd, end);
+                }
+              }
+              if (bufferedEnd === 0 && el.buffered.length > 0) {
+                bufferedEnd = el.buffered.end(el.buffered.length - 1);
+              }
+            } catch {
+              bufferedEnd = 0;
+            }
+            onBufferProgress?.(bufferedEnd, el.duration || 0);
+          }}
           onTimeUpdate={(e) => {
             const el = e.currentTarget;
+            let bufferedEnd = 0;
+            try {
+              const cur = el.currentTime || 0;
+              for (let i = 0; i < el.buffered.length; i++) {
+                const start = el.buffered.start(i);
+                const end = el.buffered.end(i);
+                if (cur >= start - 0.5 && cur <= end + 0.5) {
+                  bufferedEnd = Math.max(bufferedEnd, end);
+                }
+              }
+            } catch {
+              bufferedEnd = 0;
+            }
+            onBufferProgress?.(bufferedEnd, el.duration || 0);
             onTimeUpdate?.(el.currentTime || 0, el.duration || 0);
           }}
           onEnded={() => {

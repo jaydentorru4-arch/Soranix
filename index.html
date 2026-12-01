@@ -182,54 +182,47 @@
       align-items: center;
       justify-content: center;
       border-radius: 9999px;
-    }
-    .pfp-frame-container::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 9999px;
-      pointer-events: none;
-      z-index: 10;
+      overflow: visible !important;
     }
 
     .frame-default {
-      border: 2px solid rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.25) !important;
       border-radius: 9999px;
       box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
     }
 
     .frame-standard {
-      border: 2px solid rgba(255, 255, 255, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.35) !important;
       border-radius: 9999px;
-      box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.15);
     }
 
     .frame-cyberpunk {
-      border: 3px solid #06B6D4;
+      border: 3px solid #06B6D4 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #06B6D4, inset 0 0 15px #EC4899;
+      box-shadow: 0 0 22px #06B6D4, inset 0 0 14px #EC4899 !important;
       position: relative;
     }
     .frame-cyberpunk::before {
       content: '';
       position: absolute;
       inset: -6px;
-      border: 1px dashed #EC4899;
+      border: 2px dashed #EC4899;
       border-radius: 9999px;
-      animation: spin 16s linear infinite;
+      animation: spin 14s linear infinite;
       pointer-events: none;
     }
 
     .frame-galaxy {
-      border: 3px solid #A855F7;
+      border: 3px solid #A855F7 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #A855F7, 0 0 60px rgba(168, 85, 247, 0.5);
+      box-shadow: 0 0 26px #A855F7, 0 0 48px rgba(168, 85, 247, 0.45) !important;
       position: relative;
     }
     .frame-galaxy::after {
       content: '';
       position: absolute;
-      inset: -8px;
+      inset: -7px;
       border: 2px solid transparent;
       border-top-color: #22D3EE;
       border-bottom-color: #EC4899;
@@ -239,156 +232,158 @@
     }
 
     .frame-flame {
-      border: 3px solid #F59E0B;
+      border: 3px solid #F59E0B !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #F59E0B, 0 0 50px #EF4444;
+      box-shadow: 0 0 26px #F59E0B, 0 0 46px #EF4444 !important;
       position: relative;
       animation: flamePulse 2.5s ease-in-out infinite alternate;
     }
     @keyframes flamePulse {
-      0% { box-shadow: 0 0 20px #F59E0B, 0 0 35px #EF4444; }
-      100% { box-shadow: 0 0 35px #F59E0B, 0 0 60px #EF4444; }
+      0% { box-shadow: 0 0 18px #F59E0B, 0 0 32px #EF4444; }
+      100% { box-shadow: 0 0 32px #F59E0B, 0 0 54px #EF4444; }
     }
 
     .frame-crown {
-      border: 3px solid #FBBF24;
+      border: 3px solid #FBBF24 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 35px rgba(251, 191, 36, 0.7);
+      box-shadow: 0 0 28px rgba(251, 191, 36, 0.75) !important;
       position: relative;
     }
     .frame-crown::before {
       content: '\f521';
-      font-family: 'Font Awesome 6 Free';
+      font-family: "Font Awesome 6 Free";
       font-weight: 900;
       position: absolute;
-      top: -18px;
+      top: -15px;
       left: 50%;
       transform: translateX(-50%);
       color: #FBBF24;
-      font-size: 1.35rem;
-      text-shadow: 0 0 15px #FBBF24;
+      font-size: 1rem;
+      line-height: 1;
+      text-shadow: 0 0 14px #FBBF24;
       z-index: 20;
+      pointer-events: none;
     }
 
     .frame-void {
-      border: 3px solid #8B5CF6;
+      border: 3px solid #8B5CF6 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #8B5CF6, inset 0 0 20px #4C1D95;
+      box-shadow: 0 0 30px #8B5CF6, inset 0 0 20px #4C1D95 !important;
       animation: pulseGlow 3s ease-in-out infinite;
     }
 
     /* Extended Anime & Cosmic Shop Frames - All Circular (rounded-full) */
     .frame-supersaiyan {
-      border: 3px solid #FACC15;
+      border: 3px solid #FACC15 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #FACC15, 0 0 45px rgba(234, 179, 8, 0.8), inset 0 0 15px #FEF08A;
+      box-shadow: 0 0 25px #FACC15, 0 0 45px rgba(234, 179, 8, 0.8), inset 0 0 15px #FEF08A !important;
       animation: flamePulse 1.8s ease-in-out infinite alternate;
     }
     .frame-sharingan {
-      border: 3px solid #EF4444;
+      border: 3px solid #EF4444 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #EF4444, inset 0 0 15px #7F1D1D;
+      box-shadow: 0 0 25px #EF4444, inset 0 0 15px #7F1D1D !important;
     }
     .frame-waterdragon {
-      border: 3px solid #06B6D4;
+      border: 3px solid #06B6D4 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #06B6D4, 0 0 40px #0284C7, inset 0 0 10px #38BDF8;
+      box-shadow: 0 0 25px #06B6D4, 0 0 40px #0284C7, inset 0 0 10px #38BDF8 !important;
     }
     .frame-cursedenergy {
-      border: 3px solid #6366F1;
+      border: 3px solid #6366F1 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #4338CA, 0 0 50px #1E1B4B, inset 0 0 15px #818CF8;
+      box-shadow: 0 0 30px #4338CA, 0 0 50px #1E1B4B, inset 0 0 15px #818CF8 !important;
       animation: pulseGlow 2.2s ease-in-out infinite alternate;
     }
     .frame-sandevistan {
-      border: 3px dashed #EAB308;
+      border: 3px dashed #EAB308 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #84CC16, 0 0 40px #EAB308;
+      box-shadow: 0 0 25px #84CC16, 0 0 40px #EAB308 !important;
     }
     .frame-sakura {
-      border: 3px solid #F472B6;
+      border: 3px solid #F472B6 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #F472B6, 0 0 40px rgba(244, 114, 182, 0.5);
+      box-shadow: 0 0 25px #F472B6, 0 0 40px rgba(244, 114, 182, 0.5) !important;
     }
     .frame-lightning {
-      border: 3px solid #FDE047;
+      border: 3px solid #FDE047 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #38BDF8, 0 0 50px #FDE047;
+      box-shadow: 0 0 30px #38BDF8, 0 0 50px #FDE047 !important;
     }
     .frame-blooddemon {
-      border: 3px solid #BE123C;
+      border: 3px solid #BE123C !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #E11D48, 0 0 50px #881337;
+      box-shadow: 0 0 30px #E11D48, 0 0 50px #881337 !important;
     }
     .frame-iceempress {
-      border: 3px solid #A5F3FC;
+      border: 3px solid #A5F3FC !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #67E8F9, 0 0 45px #38BDF8, inset 0 0 15px #CFFAFE;
+      box-shadow: 0 0 25px #67E8F9, 0 0 45px #38BDF8, inset 0 0 15px #CFFAFE !important;
     }
     .frame-solarflare {
-      border: 3px solid #FB923C;
+      border: 3px solid #FB923C !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #F97316, 0 0 50px #DC2626;
+      box-shadow: 0 0 30px #F97316, 0 0 50px #DC2626 !important;
     }
     .frame-neondemon {
-      border: 3px solid #C084FC;
+      border: 3px solid #C084FC !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #D946EF, 0 0 50px #9333EA;
+      box-shadow: 0 0 30px #D946EF, 0 0 50px #9333EA !important;
     }
     .frame-phoenix {
-      border: 3px solid #F97316;
+      border: 3px solid #F97316 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 35px #EF4444, 0 0 60px #FBBF24;
+      box-shadow: 0 0 35px #EF4444, 0 0 60px #FBBF24 !important;
     }
     .frame-prism {
-      border: 3px solid #E2E8F0;
+      border: 3px solid #E2E8F0 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #38BDF8, 0 0 40px #EC4899;
+      box-shadow: 0 0 25px #38BDF8, 0 0 40px #EC4899 !important;
     }
     .frame-cybergrid {
-      border: 3px solid #22C55E;
+      border: 3px solid #22C55E !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #15803D, inset 0 0 15px #4ADE80;
+      box-shadow: 0 0 25px #15803D, inset 0 0 15px #4ADE80 !important;
     }
     .frame-moonlight {
-      border: 3px solid #E0E7FF;
+      border: 3px solid #E0E7FF !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #818CF8, 0 0 45px #C7D2FE;
+      box-shadow: 0 0 25px #818CF8, 0 0 45px #C7D2FE !important;
     }
     .frame-toxic {
-      border: 3px solid #A3E635;
+      border: 3px solid #A3E635 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #65A30D, 0 0 50px #84CC16;
+      box-shadow: 0 0 30px #65A30D, 0 0 50px #84CC16 !important;
     }
     .frame-angel {
-      border: 3px solid #FEF08A;
+      border: 3px solid #FEF08A !important;
       border-radius: 9999px;
-      box-shadow: 0 0 35px #FFFFFF, 0 0 60px #FDE047;
+      box-shadow: 0 0 35px #FFFFFF, 0 0 60px #FDE047 !important;
     }
     .frame-dragonslayer {
-      border: 3px solid #DC2626;
+      border: 3px solid #DC2626 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #B91C1C, 0 0 50px #7F1D1D;
+      box-shadow: 0 0 30px #B91C1C, 0 0 50px #7F1D1D !important;
     }
     .frame-titanarmor {
-      border: 3px solid #D97706;
+      border: 3px solid #D97706 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #B45309, inset 0 0 15px #78350F;
+      box-shadow: 0 0 25px #B45309, inset 0 0 15px #78350F !important;
     }
     .frame-ninetails {
-      border: 3px solid #EA580C;
+      border: 3px solid #EA580C !important;
       border-radius: 9999px;
-      box-shadow: 0 0 35px #F97316, 0 0 60px #C2410C;
+      box-shadow: 0 0 35px #F97316, 0 0 60px #C2410C !important;
     }
     .frame-shadowgarden {
-      border: 3px solid #4C1D95;
+      border: 3px solid #4C1D95 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 30px #581C87, inset 0 0 20px #2E1065;
+      box-shadow: 0 0 30px #581C87, inset 0 0 20px #2E1065 !important;
     }
     .frame-mechacore {
-      border: 3px dashed #0284C7;
+      border: 3px dashed #0284C7 !important;
       border-radius: 9999px;
-      box-shadow: 0 0 25px #0EA5E9, inset 0 0 15px #0369A1;
+      box-shadow: 0 0 25px #0EA5E9, inset 0 0 15px #0369A1 !important;
     }
 
     /* Name Glow Effects */
@@ -475,12 +470,15 @@
       position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important;
       max-width: none !important; object-fit: contain !important; z-index: 1;
     }
-    #player-viewport-container #player-fallback-backdrop, #player-viewport-container #player-loading-spinner,
-    #player-viewport-container #player-server-status-banner, #player-viewport-container #player-center-play-overlay { z-index: 5 !important; }
+    #player-viewport-container #player-loading-spinner,
+    #player-viewport-container #player-server-status-banner { z-index: 12 !important; }
+    #player-viewport-container #player-gesture-layer { z-index: 18 !important; }
+    #player-viewport-container #player-center-play-overlay { z-index: 24 !important; }
+    #player-viewport-container #player-fallback-backdrop { z-index: 26 !important; }
+    #player-viewport-container #player-skip-intro-btn { z-index: 32 !important; }
+    #player-viewport-container #player-controls-overlay { z-index: 35 !important; }
+    #player-viewport-container #player-up-next-overlay { z-index: 45 !important; }
     #hero-carousel-dots, #anime-hero-banner > button[title*="Anime (3s Auto-Preview)"] { display: none !important; }
-    @media (hover: hover) and (pointer: fine) {
-      button:not(:disabled):hover, a:hover, [role="button"]:hover { filter: brightness(1.12); }
-    }
     @media (max-width: 767px) {
       #anime-video-player-modal { border-radius: 0 !important; }
       #anime-video-player-modal header { gap: .5rem !important; padding: .65rem .75rem !important; }
@@ -488,8 +486,8 @@
       #player-left-column { min-width: 0 !important; }
       #player-viewport-container { border-radius: .65rem !important; }
       #tab-view-home, #tab-view-profile, #tab-view-favorites, #tab-view-friends, #tab-view-rewards, #tab-view-shop, #tab-view-admin { padding-left: .75rem !important; padding-right: .75rem !important; }
-      #anime-cards-grid, #home-favourites-grid, #profile-favourites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .65rem !important; }
-      #continue-watching-grid { display: flex !important; overflow-x: auto !important; }
+      #anime-cards-grid, #home-favourites-grid, #home-watchlist-grid, #profile-favourites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .65rem !important; }
+      #continue-watching-grid { display: flex !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
       #anime-hero-banner { min-height: 250px !important; }
       input, select, textarea { max-width: 100%; }
     }
@@ -746,11 +744,17 @@
         <!-- LEFT COLUMN: VIDEO PLAYER AREA -->
         <div id="player-left-column" class="lg:col-span-8 flex flex-col gap-3.5 transition-all duration-300">
           
-          <!-- Cinema-mode 16:9 Video Container -->
-          <div id="player-viewport-container" class="aspect-video w-full bg-black relative rounded-2xl overflow-hidden shadow-2xl border border-white/10 group select-none cursor-pointer" ondblclick="handleViewportDoubleClick(event)" title="Double click right to skip +10s, left to rewind -10s">
-            
+          <!-- Cinema-mode 16:9 Primary Video Stage (Fullscreen Container) -->
+          <div
+            id="player-viewport-container"
+            class="aspect-video w-full bg-black relative rounded-2xl overflow-hidden shadow-[0_0_50px_rgba(133,0,255,0.18)] border border-purple-500/25 group select-none controls-visible"
+            onmousemove="handlePlayerViewportActivity()"
+            onmouseleave="handlePlayerViewportMouseLeave()"
+            ontouchstart="handlePlayerViewportTouch()"
+          >
+
             <!-- In-Player Video Fallback Backdrop -->
-            <div id="player-fallback-backdrop" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/90 p-6 text-center select-none backdrop-blur-md">
+            <div id="player-fallback-backdrop" class="hidden absolute inset-0 z-[26] flex flex-col items-center justify-center bg-black/90 p-6 text-center select-none backdrop-blur-md">
               <img id="player-fallback-poster" class="absolute inset-0 w-full h-full object-cover filter blur-md opacity-30 pointer-events-none" src="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1600&q=80" alt="Poster Backdrop" />
               <div class="relative z-10 flex flex-col items-center max-w-md space-y-3 p-6 rounded-2xl glass-card border border-purple-500/30">
                 <div class="w-14 h-14 rounded-full bg-purple-600/30 border border-purple-500/50 flex items-center justify-center text-purple-300 text-2xl mb-1 animate-pulse">
@@ -758,272 +762,409 @@
                 </div>
                 <h3 id="player-fallback-title" class="text-base font-display font-extrabold text-white">Episode unavailable</h3>
                 <p id="player-fallback-message" class="text-xs text-slate-300">This episode is not currently available in the in-site player.</p>
+                <button
+                  type="button"
+                  onclick="selectPlayerEpisode(AppState.activePlayerEpisode || 1)"
+                  class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-2 shadow-accent-glow"
+                >
+                  <i class="fa-solid fa-rotate-right"></i>
+                  <span>Retry Episode</span>
+                </button>
               </div>
             </div>
 
             <!-- Multi-Server Status Banner -->
-            <div 
-              id="player-server-status-banner" 
-              class="hidden absolute top-4 inset-x-4 max-w-lg mx-auto z-40 px-4 py-2.5 rounded-2xl bg-[#0d081a]/95 border border-purple-500/40 text-slate-200 text-xs flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xl backdrop-blur-xl"
+            <div
+              id="player-server-status-banner"
+              class="hidden absolute top-4 inset-x-4 max-w-lg mx-auto z-[12] px-4 py-2.5 rounded-2xl bg-[#0d081a]/95 border border-purple-500/40 text-slate-200 text-xs flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xl backdrop-blur-xl"
             >
               <div class="flex items-center gap-2.5">
                 <i class="fa-solid fa-circle-exclamation text-purple-400 shrink-0"></i>
                 <span id="player-server-status-text">The embedded video could not be loaded.</span>
               </div>
-              <button onclick="$('player-server-status-banner')?.classList.add('hidden')" class="text-slate-400 hover:text-white text-xs cursor-pointer ml-1">
+              <button type="button" onclick="$('player-server-status-banner')?.classList.add('hidden')" class="text-slate-400 hover:text-white text-xs cursor-pointer ml-1">
                 <i class="fa-solid fa-xmark"></i>
               </button>
             </div>
 
-            <!-- Loading Spinner -->
-            <div 
-              id="player-loading-spinner" 
-              class="hidden absolute inset-0 flex flex-col items-center justify-center bg-black/80 z-25 pointer-events-none transition-opacity duration-300"
+            <!-- Fallback Loading Spinner -->
+            <div
+              id="player-loading-spinner"
+              class="hidden absolute inset-0 flex flex-col items-center justify-center bg-black/80 z-[12] pointer-events-none transition-opacity duration-300"
             >
               <div class="w-12 h-12 rounded-full border-3 border-purple-500/20 border-t-purple-500 animate-spin mb-3"></div>
               <span class="text-xs font-mono font-semibold text-purple-300 tracking-wider">Establishing stream transmission...</span>
             </div>
 
-            <!-- 1. Native HTML5 Video Element -->
-            <video 
-              id="soranix-html5-video" 
-              class="w-full h-full absolute inset-0 object-cover cursor-pointer"
+            <!-- 1. Native HTML5 Video Element (Used only for non-React fallback streams) -->
+            <video
+              id="soranix-html5-video"
+              class="w-full h-full absolute inset-0 object-contain hidden"
               playsinline
               preload="metadata"
               poster="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1600&q=80"
-              onclick="toggleVideoPlayback()"
             >
               <source id="video-source-mp4" type="video/mp4" />
               Your browser does not support high-definition video playback.
             </video>
 
             <!-- 2. IFrame Embed Player -->
-            <iframe 
-              id="soranix-embed-player" 
-              class="w-full h-full absolute inset-0 border-0 hidden bg-black object-cover" 
+            <iframe
+              id="soranix-embed-player"
+              class="w-full h-full absolute inset-0 border-0 hidden bg-black object-contain"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
               referrerpolicy="origin"
               title="Anime Stream Player"
             ></iframe>
 
             <!-- 3. Multi-Source HLS React VideoPlayer Mount -->
-            <div id="soranix-react-player-root" class="absolute inset-0 z-10 hidden bg-black"></div>
+            <div id="soranix-react-player-root" class="absolute inset-0 z-[1] hidden bg-black"></div>
 
-            <!-- Center Big Play Button Overlay -->
-            <div 
-              id="player-center-play-overlay" 
-              onclick="toggleVideoPlayback()" 
-              class="absolute inset-0 flex items-center justify-center bg-black/40 cursor-pointer transition-opacity duration-300 pointer-events-none opacity-0"
+            <!-- Interactive Click & Double-Tap Gesture Surface -->
+            <div
+              id="player-gesture-layer"
+              class="absolute inset-0 z-[18] cursor-pointer"
+              onclick="handlePlayerCanvasClick(event)"
+              ondblclick="handleViewportDoubleClick(event)"
+            ></div>
+
+            <!-- Seek Toast Feedback (-10s / +10s) -->
+            <div
+              id="player-seek-toast"
+              class="hidden absolute top-1/2 -translate-y-1/2 z-[28] pointer-events-none px-4 py-2.5 rounded-2xl bg-black/85 border border-purple-500/50 text-white font-mono font-bold text-sm shadow-2xl backdrop-blur-md items-center gap-2"
             >
-              <div class="w-20 h-20 rounded-full bg-purple-600/90 hover:bg-purple-500 text-white flex items-center justify-center text-3xl shadow-accent-strong hover:scale-110 active:scale-95 transition-all pointer-events-auto">
+              <i id="player-seek-toast-icon" class="fa-solid fa-forward text-purple-400"></i>
+              <span id="player-seek-toast-text">+10s</span>
+            </div>
+
+            <!-- Center Play Button Overlay (Shown when paused) -->
+            <div
+              id="player-center-play-overlay"
+              class="absolute inset-0 z-[24] flex items-center justify-center bg-black/35 transition-opacity duration-300 pointer-events-none opacity-0"
+            >
+              <button
+                type="button"
+                onclick="event.stopPropagation(); toggleVideoPlayback();"
+                class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-purple-600/90 hover:bg-purple-500 text-white flex items-center justify-center text-2xl sm:text-3xl shadow-[0_0_30px_rgba(133,0,255,0.65)] hover:scale-110 active:scale-95 transition-all pointer-events-auto cursor-pointer border border-purple-300/40"
+                title="Play / Pause (Space)"
+              >
                 <i class="fa-solid fa-play ml-1"></i>
-              </div>
+              </button>
             </div>
 
-
-
-            <!-- Next Episode Auto-Progression Toast Countdown -->
-            <div 
-              id="player-next-ep-toast" 
-              class="hidden absolute top-4 right-4 z-30 px-4 py-3 rounded-2xl bg-[#0d081a]/95 border border-purple-500/50 text-xs text-white shadow-2xl backdrop-blur-xl flex items-center gap-3"
+            <!-- Dynamic "Skip Intro" Button (Visible when currentTime is between introStart and introEnd) -->
+            <button
+              id="player-skip-intro-btn"
+              type="button"
+              onclick="event.stopPropagation(); skipCurrentEpisodeIntro();"
+              class="hidden absolute bottom-20 sm:bottom-24 right-4 z-[32] px-4 py-2.5 rounded-xl bg-[#0d081a]/90 hover:bg-purple-600 border border-purple-400/60 text-white text-xs font-extrabold tracking-wide shadow-[0_0_25px_rgba(133,0,255,0.45)] backdrop-blur-xl transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer items-center gap-2"
+              title="Skip Episode Intro"
             >
-              <i class="fa-solid fa-forward text-purple-400 text-sm"></i>
-              <div>
-                <span class="font-bold">Next Episode Ready</span>
-                <p id="player-next-ep-toast-text" class="text-[10px] text-purple-200">Playing Episode 2 in 5s...</p>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="playNextEpisode()" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 font-bold text-[10px] cursor-pointer">Play Now</button>
-                <button onclick="cancelNextEpisodeCountdown()" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 text-[10px] cursor-pointer">Cancel</button>
-              </div>
-            </div>
-
-            <!-- Floating Fullscreen Exit Button (Visible only in player-only fullscreen mode) -->
-            <button 
-              id="player-fs-exit-overlay-btn" 
-              onclick="togglePlayerBrowserFullscreen()" 
-              class="hidden absolute top-4 right-4 z-50 px-3 py-1.5 rounded-xl bg-black/80 hover:bg-purple-600 text-white text-xs font-bold transition-all shadow-2xl border border-white/20 backdrop-blur-md cursor-pointer items-center gap-1.5"
-              title="Exit Fullscreen (Esc)"
-            >
-              <i class="fa-solid fa-compress"></i>
-              <span>Exit Fullscreen</span>
+              <span>Skip Intro</span>
+              <i class="fa-solid fa-forward-step text-purple-300"></i>
             </button>
+
+            <!-- Unified Custom Fullscreen & Normal Controls Overlay (Lives INSIDE Fullscreen Container) -->
+            <div
+              id="player-controls-overlay"
+              onclick="event.stopPropagation()"
+              class="absolute inset-0 z-[35] pointer-events-none flex flex-col justify-between transition-opacity duration-300"
+            >
+              <!-- Top Gradient Bar (Episode Info & Stream Badge) -->
+              <div class="w-full px-3 sm:px-4 pt-3 pb-8 bg-gradient-to-b from-black/80 via-black/35 to-transparent flex items-center justify-between gap-2 pointer-events-auto">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span id="player-overlay-season-badge" class="px-2 py-0.5 rounded-md bg-purple-600/80 text-white font-mono font-bold text-[10px] shrink-0">S1 &bull; E1</span>
+                  <span id="player-overlay-ep-label" class="text-xs sm:text-sm font-bold text-white truncate drop-shadow">Episode 1</span>
+                </div>
+                <span id="player-active-source-badge" class="px-2.5 py-0.5 rounded-md text-[10px] font-mono bg-black/70 text-purple-200 border border-purple-500/40 backdrop-blur-md shrink-0">Auto HD</span>
+              </div>
+
+              <!-- Bottom Gradient Controls Dock -->
+              <div class="w-full px-3 sm:px-4 pb-3 pt-10 bg-gradient-to-t from-black/95 via-black/75 to-transparent space-y-2.5 pointer-events-auto">
+                <!-- Interactive Progress Scrubber with Buffered Range -->
+                <div id="player-scrubber-container" class="relative w-full h-5 flex items-center group/scrub cursor-pointer">
+                  <div
+                    id="player-scrubber-tooltip"
+                    class="hidden absolute -top-7 -translate-x-1/2 px-2 py-0.5 rounded bg-black/90 border border-purple-500/40 text-[10px] font-mono font-bold text-white pointer-events-none whitespace-nowrap shadow-lg"
+                  >
+                    00:00
+                  </div>
+                  <div class="relative w-full h-1.5 group-hover/scrub:h-2 bg-white/20 rounded-full overflow-hidden transition-all">
+                    <!-- Buffered Bar -->
+                    <div id="player-scrubber-buffered" class="absolute inset-y-0 left-0 bg-white/35 rounded-full transition-all duration-200" style="width: 0%;"></div>
+                    <!-- Played Bar -->
+                    <div id="player-scrubber-played" class="absolute inset-y-0 left-0 bg-gradient-to-r from-purple-600 to-fuchsia-400 rounded-full" style="width: 0%;"></div>
+                  </div>
+                  <!-- Scrubber Thumb -->
+                  <div
+                    id="player-scrubber-thumb"
+                    class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white border-2 border-purple-500 shadow-[0_0_10px_#8500FF] pointer-events-none opacity-0 group-hover/scrub:opacity-100 transition-opacity"
+                    style="left: 0%;"
+                  ></div>
+                  <input
+                    id="player-timeline-slider"
+                    type="range"
+                    min="0"
+                    max="100"
+                    value="0"
+                    step="0.1"
+                    class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                    oninput="handleVideoSeek(this.value)"
+                    onmousemove="handlePlayerScrubberHover(event, this)"
+                    onmouseleave="hidePlayerScrubberTooltip()"
+                    aria-label="Video Progress"
+                  />
+                </div>
+
+                <!-- Control Buttons Row -->
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <!-- Left Controls: Play/Pause, -10s, +10s, Volume, Timestamps -->
+                  <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button
+                      id="player-btn-play"
+                      type="button"
+                      onclick="toggleVideoPlayback()"
+                      class="w-9 h-9 rounded-xl bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center transition-all cursor-pointer text-xs shadow-accent-glow shrink-0"
+                      title="Play / Pause (Space)"
+                    >
+                      <i id="player-btn-play-icon" class="fa-solid fa-play"></i>
+                    </button>
+
+                    <button
+                      type="button"
+                      onclick="seekVideoRelative(-10)"
+                      class="px-2.5 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-mono font-bold cursor-pointer transition-all shrink-0"
+                      title="Rewind 10s (Left Arrow)"
+                    >
+                      -10s
+                    </button>
+
+                    <button
+                      type="button"
+                      onclick="seekVideoRelative(10)"
+                      class="px-2.5 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-mono font-bold cursor-pointer transition-all shrink-0"
+                      title="Forward 10s (Right Arrow)"
+                    >
+                      +10s
+                    </button>
+
+                    <!-- Volume Controls -->
+                    <div class="flex items-center gap-1.5 bg-white/10 border border-white/15 px-2.5 h-9 rounded-xl shrink-0">
+                      <button
+                        id="player-btn-mute"
+                        type="button"
+                        onclick="toggleVideoMute()"
+                        class="text-white hover:text-purple-300 text-xs cursor-pointer"
+                        title="Mute / Unmute (M)"
+                      >
+                        <i id="player-vol-icon" class="fa-solid fa-volume-high"></i>
+                      </button>
+                      <input
+                        id="player-vol-slider"
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.05"
+                        value="1"
+                        class="hidden sm:block w-16 md:w-20 h-1 bg-white/25 rounded-lg appearance-none cursor-pointer accent-purple-500"
+                        oninput="setVideoVolume(this.value)"
+                        aria-label="Volume"
+                      />
+                    </div>
+
+                    <!-- Timestamps -->
+                    <div class="text-[11px] sm:text-xs font-mono text-slate-200 font-semibold px-2 py-1 rounded-lg bg-black/50 border border-white/10 shrink-0">
+                      <span id="player-time-current">00:00</span> <span class="text-slate-500">/</span> <span id="player-time-total">00:00</span>
+                    </div>
+                  </div>
+
+                  <!-- Right Controls: Speed, Quality, CC, Single Fullscreen -->
+                  <div class="flex items-center gap-1.5 sm:gap-2">
+                    <!-- Playback Speed Selector -->
+                    <div class="relative">
+                      <button
+                        id="player-speed-btn"
+                        type="button"
+                        onclick="togglePlayerOverlayMenu('player-speed-menu', event)"
+                        class="px-2.5 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-mono font-bold cursor-pointer transition-all flex items-center gap-1"
+                        title="Playback Speed"
+                      >
+                        <i class="fa-solid fa-gauge-high text-[10px] text-purple-300"></i>
+                        <span id="player-speed-label">1x</span>
+                      </button>
+                      <div
+                        id="player-speed-menu"
+                        class="hidden player-overlay-popover absolute bottom-11 right-0 w-28 rounded-xl bg-[#0b0615]/95 border border-purple-500/40 p-1.5 shadow-2xl backdrop-blur-xl z-50 space-y-1 text-xs font-mono"
+                      >
+                        <button type="button" onclick="setPlayerPlaybackSpeed('0.75')" data-speed="0.75" class="player-speed-option w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-200 cursor-pointer">0.75x</button>
+                        <button type="button" onclick="setPlayerPlaybackSpeed('1')" data-speed="1" class="player-speed-option w-full text-left px-2.5 py-1.5 rounded-lg bg-purple-600 text-white font-bold cursor-pointer">1x (Normal)</button>
+                        <button type="button" onclick="setPlayerPlaybackSpeed('1.25')" data-speed="1.25" class="player-speed-option w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-200 cursor-pointer">1.25x</button>
+                        <button type="button" onclick="setPlayerPlaybackSpeed('1.5')" data-speed="1.5" class="player-speed-option w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-200 cursor-pointer">1.5x</button>
+                        <button type="button" onclick="setPlayerPlaybackSpeed('2')" data-speed="2" class="player-speed-option w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-200 cursor-pointer">2x</button>
+                      </div>
+                    </div>
+
+                    <!-- Quality Selector -->
+                    <div class="relative">
+                      <button
+                        id="player-quality-btn"
+                        type="button"
+                        onclick="togglePlayerOverlayMenu('player-quality-menu', event)"
+                        class="px-2.5 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-mono font-bold cursor-pointer transition-all flex items-center gap-1"
+                        title="Stream Quality"
+                      >
+                        <i class="fa-solid fa-sliders text-[10px] text-purple-300"></i>
+                        <span id="player-quality-btn-label">Auto</span>
+                      </button>
+                      <div
+                        id="player-quality-menu"
+                        class="hidden player-overlay-popover absolute bottom-11 right-0 w-28 rounded-xl bg-[#0b0615]/95 border border-purple-500/40 p-1.5 shadow-2xl backdrop-blur-xl z-50 space-y-1 text-xs font-mono"
+                      >
+                        <button type="button" id="quality-btn-auto" onclick="setPlayerQuality('auto')" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-purple-600 text-white font-bold cursor-pointer">Auto</button>
+                        <button type="button" id="quality-btn-1080" onclick="setPlayerQuality('1080p')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-200 cursor-pointer">1080p</button>
+                        <button type="button" id="quality-btn-720" onclick="setPlayerQuality('720p')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-200 cursor-pointer">720p</button>
+                        <button type="button" id="quality-btn-480" onclick="setPlayerQuality('480p')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-200 cursor-pointer">480p</button>
+                        <button type="button" id="quality-btn-360" onclick="setPlayerQuality('360p')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-200 cursor-pointer">360p</button>
+                      </div>
+                    </div>
+
+                    <!-- CC Subtitles Selector -->
+                    <div class="relative">
+                      <button
+                        id="player-cc-btn"
+                        type="button"
+                        onclick="togglePlayerOverlayMenu('player-cc-menu', event)"
+                        class="px-2.5 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-mono font-bold cursor-pointer transition-all flex items-center gap-1"
+                        title="Subtitles (CC)"
+                      >
+                        <i class="fa-solid fa-closed-captioning text-xs text-purple-300"></i>
+                        <span id="player-cc-btn-label" class="hidden sm:inline">EN</span>
+                      </button>
+                      <div
+                        id="player-cc-menu"
+                        class="hidden player-overlay-popover absolute bottom-11 right-0 w-36 rounded-xl bg-[#0b0615]/95 border border-purple-500/40 p-1.5 shadow-2xl backdrop-blur-xl z-50 space-y-1 text-xs"
+                      >
+                        <button type="button" onclick="handlePlayerSubtitleChange('en')" id="cc-opt-en" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-purple-600 text-white font-bold cursor-pointer">English</button>
+                        <button type="button" onclick="handlePlayerSubtitleChange('off')" id="cc-opt-off" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-200 cursor-pointer">Off</button>
+                      </div>
+                    </div>
+
+                    <!-- Single Fullscreen Toggle Button -->
+                    <button
+                      id="player-btn-fullscreen"
+                      type="button"
+                      onclick="togglePlayerBrowserFullscreen()"
+                      class="w-9 h-9 rounded-xl bg-white/10 hover:bg-purple-600 border border-white/15 text-white flex items-center justify-center transition-all cursor-pointer text-xs shrink-0"
+                      title="Toggle Fullscreen (F)"
+                    >
+                      <i id="player-btn-fullscreen-icon" class="fa-solid fa-expand text-xs"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Auto-Play Next Episode ("Up Next" Countdown Card Overlay) -->
+            <div
+              id="player-up-next-overlay"
+              onclick="event.stopPropagation()"
+              class="hidden absolute inset-0 z-[45] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 transition-opacity duration-300"
+            >
+              <div class="w-full max-w-md rounded-2xl bg-[#0b0615]/95 border border-purple-500/40 p-4 sm:p-5 shadow-[0_0_40px_rgba(133,0,255,0.35)] space-y-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-purple-300 flex items-center gap-2">
+                    <i class="fa-solid fa-forward text-purple-400"></i>
+                    <span id="player-up-next-badge">Up Next &bull; S1 E2</span>
+                  </span>
+                  <span id="player-up-next-countdown" class="px-2.5 py-0.5 rounded-lg bg-purple-600/30 border border-purple-400/40 text-xs font-mono font-bold text-white">5s</span>
+                </div>
+                <div class="flex items-center gap-3.5">
+                  <div class="w-24 sm:w-28 aspect-video rounded-xl overflow-hidden bg-black/60 border border-white/10 shrink-0">
+                    <img id="player-up-next-thumb" src="" alt="Next Episode" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80';" />
+                  </div>
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <h4 id="player-up-next-title" class="text-sm sm:text-base font-display font-extrabold text-white line-clamp-2">Episode 2</h4>
+                    <p id="player-up-next-desc" class="text-[11px] text-slate-400 line-clamp-2">Starting automatically...</p>
+                  </div>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div id="player-up-next-progress" class="h-full bg-gradient-to-r from-purple-600 to-fuchsia-400 rounded-full transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+                </div>
+                <div class="flex items-center justify-end gap-2.5 pt-1">
+                  <button type="button" onclick="cancelNextEpisodeCountdown()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-slate-200 hover:text-white transition-all cursor-pointer">
+                    Cancel
+                  </button>
+                  <button type="button" onclick="playNextEpisode()" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-extrabold text-white shadow-accent-glow transition-all cursor-pointer flex items-center gap-2">
+                    <i class="fa-solid fa-play text-[10px]"></i>
+                    <span>Play Now</span>
+                  </button>
+                </div>
+              </div>
+            </div>
 
           </div>
 
-          <!-- STREAMLINED CONTROL BAR BELOW VIDEO -->
-          <div 
-            id="player-control-bar" 
-            class="glass-card rounded-2xl px-4 py-3 border border-white/10 bg-[#0a0714]/90 backdrop-blur-2xl shadow-xl flex flex-col space-y-3 relative z-30"
+          <!-- BELOW-PLAYER ACTION & METADATA BAR -->
+          <div
+            id="player-meta-action-bar"
+            class="glass-card rounded-2xl px-4 py-3.5 border border-white/10 bg-[#0a0714]/90 backdrop-blur-2xl shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 relative z-20"
           >
-            <!-- Top Control Bar (CC Dropdown & Quality Selector - Cleanly above timeline, completely unobstructed by video) -->
-            <div id="player-top-control-bar" class="w-full flex items-center justify-between gap-2.5 pb-2.5 border-b border-white/10 text-xs flex-wrap">
-              <div class="flex items-center gap-2">
-                <span class="text-[10px] font-mono text-purple-400 font-bold uppercase tracking-wider">Stream Quality</span>
-                <span class="text-slate-600 font-mono text-[10px]">&bull;</span>
-                <span id="player-active-source-badge" class="px-2 py-0.5 rounded-md text-[10px] font-mono bg-purple-950/80 text-purple-300 border border-purple-500/30">Auto HD</span>
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="player-below-season-ep" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-purple-950/80 text-purple-200 border border-purple-500/40 shrink-0">
+                  S1 &bull; E1
+                </span>
+                <h2 id="player-below-ep-title" class="text-sm sm:text-base font-display font-extrabold text-white truncate">
+                  Episode 1
+                </h2>
               </div>
-
-              <div class="flex items-center gap-3 flex-wrap">
-                <!-- CC Subtitles Selector -->
-                <div class="flex items-center gap-1.5">
-                  <span class="text-slate-400 font-mono uppercase text-[10px] font-bold">CC:</span>
-                  <select 
-                    id="player-cc-select" 
-                    onchange="handlePlayerSubtitleChange(this.value)" 
-                    class="bg-[#120d22] border border-white/15 hover:border-purple-400/60 rounded-lg px-2.5 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-purple-400 cursor-pointer transition-all"
-                  >
-                    <option value="off" class="bg-[#0a0714]">Off</option>
-                    <option value="en" selected class="bg-[#0a0714]">English (Forced)</option>
-                  </select>
-                </div>
-
-                <!-- Quality Buttons: Auto, 1080p, 720p, 480p, 360p -->
-                <div class="flex items-center gap-1">
-                  <span class="text-slate-400 font-mono uppercase text-[10px] font-bold">Quality:</span>
-                  <div id="player-quality-buttons-bar" class="flex items-center gap-1 flex-wrap">
-                    <button type="button" id="quality-btn-auto" onclick="setPlayerQuality('auto')" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-purple-600 text-white shadow-accent-glow cursor-pointer transition-all">Auto</button>
-                    <button type="button" id="quality-btn-1080" onclick="setPlayerQuality('1080p')" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white cursor-pointer transition-all">1080p</button>
-                    <button type="button" id="quality-btn-720" onclick="setPlayerQuality('720p')" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white cursor-pointer transition-all">720p</button>
-                    <button type="button" id="quality-btn-480" onclick="setPlayerQuality('480p')" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white cursor-pointer transition-all">480p</button>
-                    <button type="button" id="quality-btn-360" onclick="setPlayerQuality('360p')" class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white cursor-pointer transition-all">360p</button>
-                  </div>
-                </div>
-              </div>
+              <p id="player-below-synopsis" class="text-xs text-slate-400 line-clamp-2 leading-relaxed">
+                Select an episode below or enjoy continuous playback with auto-up-next support.
+              </p>
             </div>
 
-            <!-- Timeline Seek Bar Row -->
-            <div class="w-full flex items-center gap-3">
-              <input 
-                id="player-timeline-slider" 
-                type="range" 
-                min="0" 
-                max="100" 
-                value="0" 
-                step="0.1" 
-                class="w-full h-1.5 bg-white/15 rounded-lg appearance-none cursor-pointer accent-purple-500 hover:h-2 transition-all" 
-                oninput="handleVideoSeek(this.value)" 
-              />
-            </div>
+            <div class="flex items-center gap-2 flex-wrap shrink-0">
+              <button
+                id="player-below-prev-btn"
+                type="button"
+                onclick="playPreviousEpisode()"
+                class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-200 hover:text-white transition-all cursor-pointer flex items-center gap-1.5"
+                title="Previous Episode"
+              >
+                <i class="fa-solid fa-backward-step text-[11px] text-purple-300"></i>
+                <span>Prev</span>
+              </button>
 
-            <!-- Single-Row Controls -->
-            <div class="flex items-center justify-between gap-3 flex-wrap">
-              <!-- Left Group: Play/Pause, Prev, Next, -10s, +10s, Volume -->
-              <div class="flex items-center gap-2 flex-wrap">
-                <button 
-                  id="player-btn-play" 
-                  onclick="toggleVideoPlayback()" 
-                  class="w-9 h-9 rounded-xl bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center transition-all cursor-pointer text-xs shadow-accent-glow" 
-                  title="Play/Pause (Space)"
-                >
-                  <i id="player-btn-play-icon" class="fa-solid fa-play"></i>
-                </button>
+              <button
+                id="player-below-next-btn"
+                type="button"
+                onclick="playNextEpisode()"
+                class="px-3 py-2 rounded-xl bg-purple-600/80 hover:bg-purple-500 border border-purple-400/40 text-xs font-bold text-white transition-all cursor-pointer flex items-center gap-1.5"
+                title="Next Episode"
+              >
+                <span>Next</span>
+                <i class="fa-solid fa-forward-step text-[11px]"></i>
+              </button>
 
-                <button 
-                  onclick="playPreviousEpisode()" 
-                  class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer text-xs" 
-                  title="Previous Episode"
-                >
-                  <i class="fa-solid fa-backward-step"></i>
-                </button>
+              <button
+                id="player-btn-theater"
+                type="button"
+                onclick="togglePlayerTheaterMode()"
+                class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-200 hover:text-white transition-all cursor-pointer flex items-center gap-1.5"
+                title="Toggle Theater / Cinema Mode"
+              >
+                <i id="player-btn-theater-icon" class="fa-solid fa-tv text-[11px] text-purple-300"></i>
+                <span id="player-btn-theater-label">Theater</span>
+              </button>
 
-                <button 
-                  onclick="playNextEpisode()" 
-                  class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer text-xs" 
-                  title="Next Episode"
-                >
-                  <i class="fa-solid fa-forward-step"></i>
-                </button>
-
-                <button 
-                  onclick="seekVideoRelative(-10)" 
-                  class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white text-[11px] font-mono cursor-pointer transition-all" 
-                  title="Rewind 10s"
-                >
-                  -10s
-                </button>
-
-                <button 
-                  onclick="seekVideoRelative(10)" 
-                  class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white text-[11px] font-mono cursor-pointer transition-all" 
-                  title="Forward 10s"
-                >
-                  +10s
-                </button>
-
-                <div class="flex items-center gap-1.5 bg-white/5 border border-white/10 px-2.5 py-1.5 rounded-xl">
-                  <button 
-                    id="player-btn-mute" 
-                    onclick="toggleVideoMute()" 
-                    class="text-slate-300 hover:text-white text-xs cursor-pointer" 
-                    title="Mute / Unmute"
-                  >
-                    <i id="player-vol-icon" class="fa-solid fa-volume-high"></i>
-                  </button>
-                  <input 
-                    id="player-vol-slider" 
-                    type="range" 
-                    min="0" 
-                    max="1" 
-                    step="0.05" 
-                    value="1" 
-                    class="w-16 sm:w-20 h-1 bg-white/20 rounded-lg appearance-none cursor-pointer accent-purple-500" 
-                    oninput="setVideoVolume(this.value)" 
-                  />
-                </div>
-              </div>
-
-              <!-- Center Group: Timestamp Counter -->
-              <div class="text-xs font-mono text-purple-200 font-semibold bg-white/5 border border-white/10 px-3 py-1.5 rounded-xl shrink-0">
-                <span id="player-time-current">00:00</span> / <span id="player-time-total">00:00</span>
-              </div>
-
-              <!-- Right Group: Snapshot, Speed Settings, Single Fullscreen Button -->
-              <div class="flex items-center gap-2 flex-wrap">
-                <button 
-                  onclick="takeVideoSnapshot()" 
-                  class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer text-xs" 
-                  title="Capture Screen Snapshot"
-                >
-                  <i class="fa-solid fa-camera"></i>
-                </button>
-
-                <div class="relative">
-                  <button 
-                    id="player-settings-gear-btn" 
-                    onclick="togglePlayerSettingsMenu(event)" 
-                    class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer text-xs" 
-                    title="Playback Speed"
-                  >
-                    <i class="fa-solid fa-gear"></i>
-                  </button>
-
-                  <div 
-                    id="player-settings-tray" 
-                    class="hidden absolute bottom-10 right-0 w-52 glass-card rounded-2xl p-3 shadow-2xl border border-white/15 z-50 space-y-2 bg-[#0a0714]/95 text-xs text-slate-200"
-                  >
-                    <div>
-                      <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block mb-1.5">Playback Speed</span>
-                      <div class="grid grid-cols-4 gap-1 text-[10px] font-mono">
-                        <button onclick="setPlayerPlaybackSpeed('0.5')" class="py-1 rounded bg-white/5 hover:bg-white/15 text-center cursor-pointer">0.5x</button>
-                        <button onclick="setPlayerPlaybackSpeed('1.0')" class="py-1 rounded bg-purple-600 text-white font-bold text-center cursor-pointer">1x</button>
-                        <button onclick="setPlayerPlaybackSpeed('1.25')" class="py-1 rounded bg-white/5 hover:bg-white/15 text-center cursor-pointer">1.25x</button>
-                        <button onclick="setPlayerPlaybackSpeed('1.5')" class="py-1 rounded bg-white/5 hover:bg-white/15 text-center cursor-pointer">1.5x</button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Single Player Fullscreen Button -->
-                <button 
-                  id="player-btn-fullscreen"
-                  onclick="togglePlayerBrowserFullscreen()" 
-                  class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 hover:text-white flex items-center justify-center transition-all cursor-pointer text-xs" 
-                  title="Toggle Fullscreen (F)"
-                >
-                  <i id="player-btn-fullscreen-icon" class="fa-solid fa-expand text-[11px]"></i>
-                </button>
-              </div>
+              <button
+                type="button"
+                onclick="takeVideoSnapshot()"
+                class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer text-xs"
+                title="Capture Screen Snapshot"
+              >
+                <i class="fa-solid fa-camera"></i>
+              </button>
             </div>
           </div>
 
@@ -2376,65 +2517,64 @@
 
           </div>
 
-          <!-- Section Heading & Results Counter -->
-          <div class="flex items-center justify-between pt-2">
-            <div>
-              <h4 id="anime-catalog-heading" class="text-lg font-display font-bold text-white flex items-center gap-2">
-                <span>Recommended Anime</span>
-              </h4>
-              <p id="anime-catalog-subheading" class="text-xs text-slate-400">Discover anime selected from the latest AniList catalogue</p>
+          <!-- Search / Filter Results Section (Shown only when searching or filtering) -->
+          <div id="anime-catalog-results-wrapper" class="hidden space-y-4 pt-2">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h4 id="anime-catalog-heading" class="text-lg font-display font-bold text-white flex items-center gap-2">
+                  <span>Search Results</span>
+                </h4>
+                <p id="anime-catalog-subheading" class="text-xs text-slate-400">Showing matching anime titles</p>
+              </div>
+              <div class="flex items-center gap-2.5">
+                <div id="anime-catalog-loading-indicator" class="hidden items-center gap-2 text-xs text-purple-300 font-mono">
+                  <i class="fa-solid fa-circle-notch animate-spin text-purple-400"></i>
+                  <span>Scanning Galaxy...</span>
+                </div>
+                <button
+                  type="button"
+                  onclick="clearAnimeCatalogSearch()"
+                  class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-200 hover:text-white transition-all cursor-pointer flex items-center gap-1.5"
+                >
+                  <i class="fa-solid fa-xmark text-[10px]"></i>
+                  <span>Back to Shelves</span>
+                </button>
+              </div>
             </div>
-            <div id="anime-catalog-loading-indicator" class="hidden items-center gap-2 text-xs text-purple-300 font-mono">
-              <i class="fa-solid fa-circle-notch animate-spin text-purple-400"></i>
-              <span>Scanning Galaxy...</span>
+
+            <!-- Dynamic Anime Grid -->
+            <div id="anime-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4 transition-all duration-300">
+              <!-- Anime cards injected dynamically by renderAnimeGrid() -->
+            </div>
+
+            <!-- Empty Search State -->
+            <div id="anime-empty-search-state" class="glass-panel rounded-3xl p-12 text-center border border-dashed border-white/10 hidden space-y-3">
+              <div class="w-14 h-14 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-center text-slate-400 text-2xl mx-auto">
+                <i class="fa-solid fa-compass text-purple-400"></i>
+              </div>
+              <h3 class="text-base font-bold text-white">No Anime Found in this Sector</h3>
+              <p class="text-xs text-slate-400 max-w-sm mx-auto">
+                We couldn't locate any series matching your search query. Try checking spelling or search for classics like "Naruto", "Bleach", "One Piece", or "Frieren".
+              </p>
+              <button onclick="clearAnimeCatalogSearch()" class="mt-2 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white shadow-sm cursor-pointer">
+                Reset Search Filter
+              </button>
             </div>
           </div>
 
-          <!-- Dynamic Anime Grid -->
-          <div id="anime-cards-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4 transition-all duration-300">
-            <!-- Anime cards injected dynamically by renderAnimeGrid() -->
-          </div>
-
-          <!-- Empty Search State -->
-          <div id="anime-empty-search-state" class="glass-panel rounded-3xl p-12 text-center border border-dashed border-white/10 hidden space-y-3">
-            <div class="w-14 h-14 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-center text-slate-400 text-2xl mx-auto">
-              <i class="fa-solid fa-compass text-purple-400"></i>
-            </div>
-            <h3 class="text-base font-bold text-white">No Anime Found in this Sector</h3>
-            <p class="text-xs text-slate-400 max-w-sm mx-auto">
-              We couldn't locate any series matching your search query. Try checking spelling or search for classics like "Naruto", "Bleach", "One Piece", or "Frieren".
-            </p>
-            <button onclick="clearAnimeCatalogSearch()" class="mt-2 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white shadow-sm cursor-pointer">
-              Reset Search Filter
-            </button>
-          </div>
-
-
-
-
-          <!-- Personal anime shelves: these replace the duplicate catalogue at the bottom of the dashboard. -->
+          <!-- Personal anime shelves: Continue Watching, Watchlist & Favourited Anime -->
           <div id="personal-anime-shelves" class="space-y-7 pt-2">
-            <section id="continue-watching-section" class="hidden space-y-3">
+            <section id="continue-watching-section" class="space-y-3">
               <div class="flex items-center justify-between gap-3">
                 <div>
                   <h3 class="text-lg font-display font-bold text-white flex items-center gap-2"><i class="fa-solid fa-play-circle text-purple-400"></i> Continue Watching</h3>
-                  <p class="text-xs text-slate-400">Pick up where you left off.</p>
+                  <p class="text-xs text-slate-400">Pick up right where you left off.</p>
                 </div>
               </div>
               <div id="continue-watching-grid" class="flex gap-3 overflow-x-auto pb-2"></div>
             </section>
 
-            <section id="home-favourites-section" class="hidden space-y-3">
-              <div class="flex items-center justify-between gap-3">
-                <div>
-                  <h3 class="text-lg font-display font-bold text-white flex items-center gap-2"><i class="fa-solid fa-heart text-pink-400"></i> Favourited Anime</h3>
-                  <p class="text-xs text-slate-400">The anime you have saved as favourites.</p>
-                </div>
-              </div>
-              <div id="home-favourites-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4"></div>
-            </section>
-
-            <section id="home-watchlist-section" class="hidden space-y-3">
+            <section id="home-watchlist-section" class="space-y-3">
               <div class="flex items-center justify-between gap-3">
                 <div>
                   <h3 class="text-lg font-display font-bold text-white flex items-center gap-2"><i class="fa-solid fa-bookmark text-purple-300"></i> Anime Watchlist</h3>
@@ -2442,6 +2582,16 @@
                 </div>
               </div>
               <div id="home-watchlist-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4"></div>
+            </section>
+
+            <section id="home-favourites-section" class="space-y-3">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-lg font-display font-bold text-white flex items-center gap-2"><i class="fa-solid fa-heart text-pink-400"></i> Favourited Anime</h3>
+                  <p class="text-xs text-slate-400">The anime you have saved as favourites.</p>
+                </div>
+              </div>
+              <div id="home-favourites-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4"></div>
             </section>
           </div>
 
@@ -4060,6 +4210,15 @@
         </div>
       </div>
 
+      <!-- Favourited Anime Preview Strip (when viewing profile) -->
+      <div id="preview-modal-favourites-section" class="hidden space-y-1.5">
+        <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+          <i class="fa-solid fa-heart text-pink-400"></i>
+          <span>Favourited Anime</span>
+        </span>
+        <div id="preview-modal-favourites-list" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
+      </div>
+
       <!-- Actions -->
       <div class="flex items-center gap-2 pt-1">
         <button 
@@ -4983,7 +5142,9 @@
     window.updateGlobalChatOnlineCount = updateGlobalChatOnlineCount;
 
     function getContinueWatchingList() {
-      const storageKey = AppState.user?.username ? `soranix_continue_${AppState.user.username.toLowerCase()}` : 'soranix_continue_guest';
+      const storageKey = (!AppState.isGuest && AppState.user?.username)
+        ? `soranix_continue_${AppState.user.username.toLowerCase()}`
+        : 'soranix_continue_guest';
       try {
         const raw = localStorage.getItem(storageKey);
         return raw ? JSON.parse(raw) : [];
@@ -4994,7 +5155,9 @@
 
     function removeContinueWatchingItem(event, animeId) {
       event.stopPropagation();
-      const storageKey = AppState.user?.username ? `soranix_continue_${AppState.user.username.toLowerCase()}` : 'soranix_continue_guest';
+      const storageKey = (!AppState.isGuest && AppState.user?.username)
+        ? `soranix_continue_${AppState.user.username.toLowerCase()}`
+        : 'soranix_continue_guest';
       try {
         const list = getContinueWatchingList().filter(item => item.animeId !== animeId);
         localStorage.setItem(storageKey, JSON.stringify(list));
@@ -5006,7 +5169,9 @@
 
     function saveContinueWatching(anime, episodeNumber, currentTime = 0, duration = 0) {
       if (!anime) return;
-      const storageKey = AppState.user?.username ? `soranix_continue_${AppState.user.username.toLowerCase()}` : 'soranix_continue_guest';
+      const storageKey = (!AppState.isGuest && AppState.user?.username)
+        ? `soranix_continue_${AppState.user.username.toLowerCase()}`
+        : 'soranix_continue_guest';
       try {
         const list = getContinueWatchingList();
         const existingIdx = list.findIndex(item => item.animeId === anime.id);
@@ -5040,27 +5205,27 @@
       const grid = $('continue-watching-grid');
       if (!section || !grid) return;
 
+      section.classList.remove('hidden');
       const list = getContinueWatchingList();
       if (!list || list.length === 0) {
-        section.classList.add('hidden');
+        grid.innerHTML = '<p class="text-xs text-slate-400 py-3">Stream any episode to automatically track and resume playback here.</p>';
         return;
       }
 
-      section.classList.remove('hidden');
       grid.innerHTML = list.map(item => `
-        <div onclick="launchAnimePlayer(${item.animeId}, ${item.episodeNumber}, ${item.currentTime || 0})" class="glass-card rounded-2xl p-3 border border-white/10 hover:border-purple-500/40 transition-all cursor-pointer flex items-center gap-3.5 group relative shrink-0 w-[270px] sm:w-auto">
+        <div onclick="launchAnimePlayer(${item.animeId}, ${item.episodeNumber}, ${item.currentTime || 0})" class="glass-card rounded-2xl p-3 border border-white/10 hover:border-purple-500/40 transition-all cursor-pointer flex items-center gap-3.5 group relative shrink-0 w-[270px] sm:w-[290px]">
           <button type="button" onclick="removeContinueWatchingItem(event, ${item.animeId})" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/80 hover:bg-red-600 text-slate-300 hover:text-white flex items-center justify-center text-xs transition-all opacity-80 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer z-10" title="Remove">
             <i class="fa-solid fa-xmark"></i>
           </button>
           <div class="w-16 h-20 rounded-xl bg-black/60 overflow-hidden relative shrink-0">
-            <img src="${item.coverImage}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" alt="${item.title}" onerror="this.src='https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80';" />
+            <img src="${escapeSoranixText(item.coverImage)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" alt="${escapeSoranixText(item.title)}" onerror="this.src='https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80';" />
             <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
               <i class="fa-solid fa-play text-white text-sm"></i>
             </div>
           </div>
           <div class="min-w-0 flex-1 space-y-1">
             <span class="text-[10px] font-mono text-purple-400 font-bold uppercase block">Resume Episode ${item.episodeNumber}</span>
-            <h4 class="text-xs font-bold text-white truncate group-hover:text-purple-300 transition-colors">${item.title}</h4>
+            <h4 class="text-xs font-bold text-white truncate group-hover:text-purple-300 transition-colors">${escapeSoranixText(item.title)}</h4>
             <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-1 relative">
               <div class="h-full bg-purple-600 rounded-full" style="width: ${item.percent || 10}%"></div>
             </div>
@@ -5072,16 +5237,12 @@
     window.renderContinueWatchingUI = renderContinueWatchingUI;
 
     function handleViewportDoubleClick(e) {
-      const video = getActivePlayerVideoElement();
-      if (!video) return;
       const rect = e.currentTarget.getBoundingClientRect();
       const x = e.clientX - rect.left;
       if (x > rect.width / 2) {
-        video.currentTime = Math.min(video.duration || 9999, video.currentTime + 10);
-        showToast('+10s Forward', 'info');
+        seekVideoRelative(10);
       } else {
-        video.currentTime = Math.max(0, video.currentTime - 10);
-        showToast('-10s Rewind', 'info');
+        seekVideoRelative(-10);
       }
     }
     window.handleViewportDoubleClick = handleViewportDoubleClick;
@@ -7638,9 +7799,20 @@
             <div class="space-y-3">
               <!-- Item Header & Preview (Circular) -->
               <div class="flex items-start justify-between gap-2">
-                <div class="w-12 h-12 rounded-full bg-white/[0.04] border border-white/10 flex items-center justify-center shrink-0 ${item.category === 'frame' ? 'pfp-frame-container frame-' + item.frameClass : ''}">
-                  <i class="${item.icon} text-lg text-accent"></i>
-                </div>
+                ${item.category === 'frame' ? `
+                  <div class="pfp-frame-container frame-${item.frameClass} p-1 rounded-full shrink-0 my-1">
+                    <div class="w-11 h-11 rounded-full bg-[#130b24] flex items-center justify-center overflow-hidden">
+                      ${AppState.user.avatarDataUrl
+                        ? `<img src="${AppState.user.avatarDataUrl}" alt="${escapeSoranixText(item.name)}" class="w-full h-full object-cover rounded-full" />`
+                        : `<i class="${item.icon} text-base text-white"></i>`
+                      }
+                    </div>
+                  </div>
+                ` : `
+                  <div class="w-12 h-12 rounded-full bg-white/[0.04] border border-white/10 flex items-center justify-center shrink-0">
+                    <i class="${item.icon} text-lg text-accent"></i>
+                  </div>
+                `}
                 <div class="flex flex-col items-end gap-1">
                   <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.05] text-slate-300">
                     ${badgeLabel}
@@ -8311,6 +8483,34 @@
           btnFriend.disabled = false;
           btnFriendText.textContent = 'Add Friend';
           btnFriend.className = 'flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-purple-600 hover:bg-purple-500 shadow-accent-glow transition-all cursor-pointer flex items-center justify-center gap-2';
+        }
+      }
+
+      const previewFavSection = $('preview-modal-favourites-section');
+      const previewFavList = $('preview-modal-favourites-list');
+      if (previewFavSection && previewFavList) {
+        const targetFavs = isSelf
+          ? getFavoritesList()
+          : (Array.isArray(targetUser.favorites) ? targetUser.favorites : []);
+        if (targetFavs.length > 0) {
+          previewFavList.innerHTML = targetFavs.slice(0, 8).map(fav => {
+            const favTitle = escapeSoranixText(fav.title?.english || fav.title?.romaji || 'Anime');
+            const favPoster = escapeSoranixText(fav.coverImage?.extraLarge || fav.coverImage?.large || '');
+            return `
+              <button
+                type="button"
+                onclick="closeUserProfilePreviewModal(); openAnimeDetailModal(${Number(fav.id)});"
+                class="w-12 shrink-0 rounded-lg overflow-hidden border border-white/10 hover:border-purple-400/60 transition-all cursor-pointer text-left bg-black/50"
+                title="${favTitle}"
+              >
+                <img src="${favPoster}" alt="${favTitle}" class="w-12 h-16 object-cover" />
+              </button>
+            `;
+          }).join('');
+          previewFavSection.classList.remove('hidden');
+        } else {
+          previewFavList.innerHTML = '';
+          previewFavSection.classList.add('hidden');
         }
       }
 
@@ -10301,6 +10501,9 @@
     // Keyboard Shortcuts Listener (Media controls & Escape)
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (document.fullscreenElement) {
+          return;
+        }
         closeAnimeDetailModal();
         closeAnimePlayerModal();
         closeDashboardThemeMenu();
@@ -10326,18 +10529,23 @@
         if (e.key === ' ' || e.code === 'Space') {
           e.preventDefault();
           toggleVideoPlayback();
+          handlePlayerViewportActivity();
         } else if (e.key === 'f' || e.key === 'F') {
           e.preventDefault();
           togglePlayerBrowserFullscreen();
+          handlePlayerViewportActivity();
         } else if (e.key === 'm' || e.key === 'M') {
           e.preventDefault();
           toggleVideoMute();
+          handlePlayerViewportActivity();
         } else if (e.key === 'ArrowLeft') {
           e.preventDefault();
           seekVideoRelative(-10);
+          handlePlayerViewportActivity();
         } else if (e.key === 'ArrowRight') {
           e.preventDefault();
           seekVideoRelative(10);
+          handlePlayerViewportActivity();
         }
       }
     });
@@ -10514,12 +10722,19 @@
 
     AppState.animeCatalog = [...BASELINE_ANIME_CATALOG];
     AppState.catalogInitialised = false;
+    AppState.catalogBrowseActive = false;
     AppState.currentAnimeSearch = '';
     AppState.currentAnimeCategory = 'trending';
     AppState.currentAnimeGenre = '';
     AppState.activeAnimeDetail = null;
     AppState.activePlayerAnime = null;
     AppState.activePlayerEpisode = 1;
+
+    function updateCatalogResultsVisibility() {
+      const wrapper = $('anime-catalog-results-wrapper');
+      if (!wrapper) return;
+      wrapper.classList.toggle('hidden', !AppState.catalogBrowseActive);
+    }
 
     let catalogSearchDebounceTimer = null;
     let catalogRequestController = null;
@@ -10668,6 +10883,7 @@
           if (loader) loader.classList.add('hidden');
           AppState.catalogInitialised = true;
           renderAnimeGrid(AppState.animeCatalog);
+          updateCatalogResultsVisibility();
           if (catalogRequestController === controller) catalogRequestController = null;
         }
       }
@@ -10847,6 +11063,8 @@
       if (clearBtn) clearBtn.classList.remove('hidden');
 
       hideAnimeSearchHistoryDropdown();
+      AppState.catalogBrowseActive = true;
+      updateCatalogResultsVisibility();
       fetchAniListCatalog({ search: term });
       addAnimeSearchTermToHistory(term);
     }
@@ -10858,6 +11076,8 @@
         if (val) {
           addAnimeSearchTermToHistory(val);
           clearTimeout(catalogSearchDebounceTimer);
+          AppState.catalogBrowseActive = true;
+          updateCatalogResultsVisibility();
           fetchAniListCatalog({ search: val });
           hideAnimeSearchHistoryDropdown();
         }
@@ -10876,23 +11096,29 @@
 
     function handleAnimeCatalogSearchInput(val) {
       const clearBtn = $('anime-search-clear-btn');
+      const hasQuery = Boolean(val && val.trim().length > 0);
       if (clearBtn) {
-        if (val && val.trim().length > 0) clearBtn.classList.remove('hidden');
+        if (hasQuery) clearBtn.classList.remove('hidden');
         else clearBtn.classList.add('hidden');
       }
 
-      if (val && val.trim().length > 0) {
+      if (hasQuery) {
         hideAnimeSearchHistoryDropdown();
+        AppState.catalogBrowseActive = true;
       } else {
         showAnimeSearchHistoryDropdown();
+        AppState.catalogBrowseActive = Boolean(AppState.currentAnimeGenre);
       }
+      updateCatalogResultsVisibility();
 
       clearTimeout(catalogSearchDebounceTimer);
       catalogSearchDebounceTimer = setTimeout(() => {
         if (val && val.trim().length >= 2) {
           addAnimeSearchTermToHistory(val);
         }
-        fetchAniListCatalog({ search: val });
+        if (hasQuery || AppState.catalogBrowseActive) {
+          fetchAniListCatalog({ search: val });
+        }
       }, 350);
     }
 
@@ -10901,8 +11127,17 @@
       if (input) input.value = '';
       const clearBtn = $('anime-search-clear-btn');
       if (clearBtn) clearBtn.classList.add('hidden');
-      fetchAniListCatalog({ search: '' });
-      showAnimeSearchHistoryDropdown();
+      AppState.currentAnimeSearch = '';
+      AppState.currentAnimeGenre = '';
+      AppState.catalogBrowseActive = false;
+      ['Action', 'Sci-Fi', 'Fantasy', 'Romance', 'Comedy'].forEach(g => {
+        const btn = $(`filter-chip-${g.toLowerCase()}`);
+        if (btn) {
+          btn.className = 'catalog-filter-btn px-4 py-2 rounded-xl font-semibold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer transition-all shrink-0 flex items-center gap-1.5';
+        }
+      });
+      updateCatalogResultsVisibility();
+      hideAnimeSearchHistoryDropdown();
     }
 
     function setAnimeCatalogCategory(category) {
@@ -10932,6 +11167,8 @@
         heading.innerHTML = `<span>${map[category] || 'Catalog'}</span>`;
       }
 
+      AppState.catalogBrowseActive = true;
+      updateCatalogResultsVisibility();
       fetchAniListCatalog({ category });
     }
 
@@ -10952,6 +11189,8 @@
         }
       });
 
+      AppState.catalogBrowseActive = Boolean(AppState.currentAnimeGenre || (AppState.currentAnimeSearch && AppState.currentAnimeSearch.trim()));
+      updateCatalogResultsVisibility();
       fetchAniListCatalog({ genre: AppState.currentAnimeGenre });
     }
 
@@ -11168,10 +11407,197 @@
       }
     }
 
+    let playerControlsHideTimer = null;
+    let playerSeekToastTimer = null;
+    AppState.currentIntroStart = 0;
+    AppState.currentIntroEnd = 85;
+    AppState.introSkippedForEpisode = false;
+    AppState.playerSpeed = 1;
+
+    function hasOpenPlayerOverlayMenu() {
+      return ['player-speed-menu', 'player-quality-menu', 'player-cc-menu'].some(id => {
+        const el = $(id);
+        return el && !el.classList.contains('hidden');
+      });
+    }
+
+    function closePlayerOverlayMenus(exceptId = null) {
+      ['player-speed-menu', 'player-quality-menu', 'player-cc-menu'].forEach(id => {
+        if (id === exceptId) return;
+        const el = $(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function togglePlayerOverlayMenu(menuId, event) {
+      if (event) event.stopPropagation();
+      const menu = $(menuId);
+      if (!menu) return;
+      const willOpen = menu.classList.contains('hidden');
+      closePlayerOverlayMenus(willOpen ? menuId : null);
+      if (willOpen) menu.classList.remove('hidden');
+      else menu.classList.add('hidden');
+      handlePlayerViewportActivity();
+    }
+
+    document.addEventListener('click', (e) => {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      if (!target.closest('.player-overlay-popover') && !target.closest('#player-speed-btn') && !target.closest('#player-quality-btn') && !target.closest('#player-cc-btn')) {
+        closePlayerOverlayMenus();
+      }
+    });
+
+    function showPlayerControlsOverlay() {
+      const container = $('player-viewport-container');
+      if (!container) return;
+      container.classList.remove('controls-idle');
+      container.classList.add('controls-visible');
+    }
+
+    function hidePlayerControlsOverlay() {
+      const container = $('player-viewport-container');
+      const video = getActivePlayerVideoElement();
+      const upNext = $('player-up-next-overlay');
+      if (!container) return;
+      if (!video || video.paused || hasOpenPlayerOverlayMenu() || (upNext && !upNext.classList.contains('hidden'))) {
+        showPlayerControlsOverlay();
+        return;
+      }
+      container.classList.remove('controls-visible');
+      container.classList.add('controls-idle');
+    }
+
+    function resetPlayerControlsAutoHide() {
+      clearTimeout(playerControlsHideTimer);
+      showPlayerControlsOverlay();
+      const video = getActivePlayerVideoElement();
+      if (video && !video.paused && !hasOpenPlayerOverlayMenu()) {
+        playerControlsHideTimer = setTimeout(hidePlayerControlsOverlay, 2500);
+      }
+    }
+
+    function handlePlayerViewportActivity() {
+      resetPlayerControlsAutoHide();
+    }
+
+    function handlePlayerViewportMouseLeave() {
+      clearTimeout(playerControlsHideTimer);
+      const video = getActivePlayerVideoElement();
+      if (video && !video.paused && !hasOpenPlayerOverlayMenu()) {
+        playerControlsHideTimer = setTimeout(hidePlayerControlsOverlay, 350);
+      }
+    }
+
+    function handlePlayerViewportTouch() {
+      resetPlayerControlsAutoHide();
+    }
+
+    function handlePlayerCanvasClick(event) {
+      if (event) event.stopPropagation();
+      if (hasOpenPlayerOverlayMenu()) {
+        closePlayerOverlayMenus();
+        handlePlayerViewportActivity();
+        return;
+      }
+      toggleVideoPlayback();
+      handlePlayerViewportActivity();
+    }
+
+    function showPlayerSeekToast(seconds) {
+      const toast = $('player-seek-toast');
+      const icon = $('player-seek-toast-icon');
+      const text = $('player-seek-toast-text');
+      if (!toast) return;
+      clearTimeout(playerSeekToastTimer);
+      const isForward = seconds >= 0;
+      toast.classList.remove('hidden', 'left-6', 'sm:left-10', 'right-6', 'sm:right-10');
+      toast.classList.add('flex', ...(isForward ? ['right-6', 'sm:right-10'] : ['left-6', 'sm:left-10']));
+      if (icon) icon.className = `fa-solid ${isForward ? 'fa-forward' : 'fa-backward'} text-purple-400`;
+      if (text) text.textContent = `${isForward ? '+' : ''}${seconds}s`;
+      playerSeekToastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 850);
+    }
+
+    function updatePlayerScrubberUI(curTime = 0, duration = 0) {
+      const cur = $('player-time-current');
+      const tot = $('player-time-total');
+      const slider = $('player-timeline-slider');
+      const playedBar = $('player-scrubber-played');
+      const thumb = $('player-scrubber-thumb');
+      const pct = duration > 0 ? Math.min(100, Math.max(0, (curTime / duration) * 100)) : 0;
+      if (cur) cur.textContent = formatVideoTime(curTime);
+      if (tot && duration > 0) tot.textContent = formatVideoTime(duration);
+      else if (tot && duration === 0) tot.textContent = '00:00';
+      if (slider) slider.value = pct;
+      if (playedBar) playedBar.style.width = `${pct}%`;
+      if (thumb) thumb.style.left = `${pct}%`;
+    }
+
+    function updatePlayerBufferUI(bufferedEnd = 0, duration = 0) {
+      const bufferedBar = $('player-scrubber-buffered');
+      if (!bufferedBar) return;
+      const pct = duration > 0 ? Math.min(100, Math.max(0, (bufferedEnd / duration) * 100)) : 0;
+      bufferedBar.style.width = `${pct}%`;
+    }
+
+    function handlePlayerScrubberHover(event, inputEl) {
+      const tooltip = $('player-scrubber-tooltip');
+      const video = getActivePlayerVideoElement();
+      if (!tooltip || !inputEl) return;
+      const rect = inputEl.getBoundingClientRect();
+      if (!rect.width) return;
+      const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+      const pct = ratio * 100;
+      const previewSec = (video && Number.isFinite(video.duration) && video.duration > 0) ? ratio * video.duration : 0;
+      tooltip.textContent = formatVideoTime(previewSec);
+      tooltip.style.left = `${pct}%`;
+      tooltip.classList.remove('hidden');
+    }
+
+    function hidePlayerScrubberTooltip() {
+      const tooltip = $('player-scrubber-tooltip');
+      if (tooltip) tooltip.classList.add('hidden');
+    }
+
+    function updateSkipIntroVisibility(currentTime = 0) {
+      const btn = $('player-skip-intro-btn');
+      if (!btn) return;
+      const start = Number.isFinite(AppState.currentIntroStart) ? AppState.currentIntroStart : 0;
+      const end = Number.isFinite(AppState.currentIntroEnd) ? AppState.currentIntroEnd : 85;
+      const inIntroWindow = !AppState.introSkippedForEpisode && end > start && currentTime >= start && currentTime < end;
+      if (inIntroWindow) {
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+      } else {
+        btn.classList.add('hidden');
+        btn.classList.remove('flex');
+      }
+    }
+
+    function skipCurrentEpisodeIntro() {
+      const video = getActivePlayerVideoElement();
+      const targetEnd = Number.isFinite(AppState.currentIntroEnd) ? AppState.currentIntroEnd : 85;
+      AppState.introSkippedForEpisode = true;
+      updateSkipIntroVisibility(targetEnd);
+      if (video) {
+        const clampedEnd = (video.duration && Number.isFinite(video.duration))
+          ? Math.min(video.duration - 0.5, targetEnd)
+          : targetEnd;
+        video.currentTime = Math.max(0, clampedEnd);
+        updatePlayerScrubberUI(video.currentTime, video.duration || 0);
+      }
+      handlePlayerViewportActivity();
+      showToast('Skipped Intro', 'info');
+    }
+
     function togglePlayerTheaterMode() {
       const leftCol = $('player-left-column');
       const rightCol = $('player-right-column');
       const icon = $('player-btn-theater-icon');
+      const label = $('player-btn-theater-label');
       const btn = $('player-btn-theater');
       if (!leftCol) return;
 
@@ -11180,9 +11606,10 @@
         leftCol.classList.remove('lg:col-span-12');
         leftCol.classList.add('lg:col-span-8');
         if (rightCol) rightCol.classList.remove('hidden');
-        if (icon) icon.className = 'fa-solid fa-expand text-[11px] text-purple-300';
+        if (icon) icon.className = 'fa-solid fa-tv text-[11px] text-purple-300';
+        if (label) label.textContent = 'Theater';
         if (btn) {
-          btn.className = 'px-2.5 h-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 hover:text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer text-xs';
+          btn.className = 'px-3 py-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs font-semibold text-slate-200 hover:text-white transition-all cursor-pointer flex items-center gap-1.5';
         }
         showToast('Split-screen streaming mode restored.', 'info');
       } else {
@@ -11190,8 +11617,9 @@
         leftCol.classList.add('lg:col-span-12');
         if (rightCol) rightCol.classList.add('hidden');
         if (icon) icon.className = 'fa-solid fa-compress text-[11px] text-white';
+        if (label) label.textContent = 'Default';
         if (btn) {
-          btn.className = 'px-2.5 h-8 rounded-xl bg-purple-600 hover:bg-purple-500 border border-purple-400/60 text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer text-xs shadow-accent-glow';
+          btn.className = 'px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 border border-purple-400/60 text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer text-xs shadow-accent-glow';
         }
         showToast('Theater mode activated.', 'success');
       }
@@ -11366,49 +11794,57 @@
     // ====================================================
     // CANONICAL EPISODE METADATA & PERSISTENCE ENGINE
     // ----------------------------------------------------
+    // EPISODE CONFIGURATION GUIDE:
+    // - Configure per-episode `title`, `desc`, `duration`, `introStart`, and `introEnd`
+    //   (in seconds) inside `CANONICAL_EPISODES` below, keyed by `slugifyAnimeTitle(title)`.
+    // - When `introStart` / `introEnd` are omitted, `getEpisodeMeta()` defaults to `0` and `85`
+    //   seconds (and `/api/stream` dynamically overrides these when provider intro cues exist).
+    // - Episode stream URLs are resolved in `server/streamService.ts` (`/api/stream` + `/api/proxy`)
+    //   and optional fallback playlists in `OFFICIAL_EPISODE_PLAYLISTS`.
+    // ----------------------------------------------------
     const CANONICAL_EPISODES = {
       'solo-leveling': [
-        { title: "I'm Used to It", desc: "Sung Jinwoo, known as Humanity's Weakest Hunter, enters a low-rank D-Rank dungeon with his party, only to stumble upon a hidden double dungeon that conceals a terrifying ancient trial." },
-        { title: "If I Had One More Chance", desc: "Trapped in the temple of the God statue, Jinwoo deciphers the commandments while his comrades fall one by one. With his final breath, an ominous quest window appears before him." },
-        { title: "It's Like a Game", desc: "Jinwoo wakes up intact in a hospital bed with a floating holographic interface only he can see. A daily quest log requires relentless physical conditioning or face severe penalty." },
-        { title: "I've Gotta Get Stronger", desc: "Jinwoo enters an instant dungeon in the subway station. Testing his newfound strength against ferocious steel-fanged beasts, he discovers how his stats can grow exponentially." },
-        { title: "A Pretty Good Deal", desc: "Joining a strike squad with Hwang Dongsuk, Jinwoo descends into a C-rank dungeon, observing that the party's sinister motives are far deadlier than the boss within." },
-        { title: "The Real Hunt Begins", desc: "Betrayed and locked inside the spider boss's cavern, Jinwoo unleashes his unlocked combat fury, realizing he must eliminate his treacherous betrayers to survive." },
-        { title: "Let's See What I Can Do", desc: "Jinwoo enters an S-rank dungeon instance to collect ingredients for the Elixir of Life, confronting Cerberus, the three-headed guardian of the demon gates." },
-        { title: "Just 4 Hours", desc: "Jinho and Jinwoo team up to clear multiple C-Rank dungeons at lightning speed, drawing the suspicion of the Hunter Association and major guilds." },
-        { title: "You've Been Hiding Your Skills", desc: "An association dungeon inspection turns catastrophic when high-level inmates run amok. Jinwoo is forced to reveal a fraction of his devastating powers." },
-        { title: "What Is This, a Picnic?", desc: "Entering the job quest dungeon, Jinwoo encounters relentless waves of phantom armored knights, pushing his stamina and mana to their absolute limits." },
-        { title: "A Knight Who Defends an Empty Throne", desc: "Blood-Red Commander Igris stands before Jinwoo. A magnificent duel of blade, lightning, and sheer willpower ensues inside the grand throne room." },
-        { title: "Arise", desc: "Jinwoo unlocks the Necromancer class, evolving into the Shadow Monarch. Uttering the command 'Arise', he commands an undying army from fallen foes." }
+        { title: "I'm Used to It", duration: "24:10", introStart: 0, introEnd: 85, desc: "Sung Jinwoo, known as Humanity's Weakest Hunter, enters a low-rank D-Rank dungeon with his party, only to stumble upon a hidden double dungeon that conceals a terrifying ancient trial." },
+        { title: "If I Had One More Chance", duration: "24:05", introStart: 0, introEnd: 85, desc: "Trapped in the temple of the God statue, Jinwoo deciphers the commandments while his comrades fall one by one. With his final breath, an ominous quest window appears before him." },
+        { title: "It's Like a Game", duration: "23:55", introStart: 0, introEnd: 85, desc: "Jinwoo wakes up intact in a hospital bed with a floating holographic interface only he can see. A daily quest log requires relentless physical conditioning or face severe penalty." },
+        { title: "I've Gotta Get Stronger", duration: "24:00", introStart: 0, introEnd: 85, desc: "Jinwoo enters an instant dungeon in the subway station. Testing his newfound strength against ferocious steel-fanged beasts, he discovers how his stats can grow exponentially." },
+        { title: "A Pretty Good Deal", duration: "24:00", introStart: 0, introEnd: 85, desc: "Joining a strike squad with Hwang Dongsuk, Jinwoo descends into a C-rank dungeon, observing that the party's sinister motives are far deadlier than the boss within." },
+        { title: "The Real Hunt Begins", duration: "24:00", introStart: 0, introEnd: 85, desc: "Betrayed and locked inside the spider boss's cavern, Jinwoo unleashes his unlocked combat fury, realizing he must eliminate his treacherous betrayers to survive." },
+        { title: "Let's See What I Can Do", duration: "24:00", introStart: 0, introEnd: 85, desc: "Jinwoo enters an S-rank dungeon instance to collect ingredients for the Elixir of Life, confronting Cerberus, the three-headed guardian of the demon gates." },
+        { title: "Just 4 Hours", duration: "24:00", introStart: 0, introEnd: 85, desc: "Jinho and Jinwoo team up to clear multiple C-Rank dungeons at lightning speed, drawing the suspicion of the Hunter Association and major guilds." },
+        { title: "You've Been Hiding Your Skills", duration: "24:00", introStart: 0, introEnd: 85, desc: "An association dungeon inspection turns catastrophic when high-level inmates run amok. Jinwoo is forced to reveal a fraction of his devastating powers." },
+        { title: "What Is This, a Picnic?", duration: "24:00", introStart: 0, introEnd: 85, desc: "Entering the job quest dungeon, Jinwoo encounters relentless waves of phantom armored knights, pushing his stamina and mana to their absolute limits." },
+        { title: "A Knight Who Defends an Empty Throne", duration: "24:00", introStart: 0, introEnd: 85, desc: "Blood-Red Commander Igris stands before Jinwoo. A magnificent duel of blade, lightning, and sheer willpower ensues inside the grand throne room." },
+        { title: "Arise", duration: "24:15", introStart: 0, introEnd: 85, desc: "Jinwoo unlocks the Necromancer class, evolving into the Shadow Monarch. Uttering the command 'Arise', he commands an undying army from fallen foes." }
       ],
       'frieren-beyond-journeys-end': [
-        { title: "The Journey's End", desc: "Following a decade-long crusade against the Demon King, the hero party disbands. Decades pass in the blink of an eye for the long-lived elf mage Frieren as mortality catches up to her allies." },
-        { title: "It Didn't Have to Be Magic...", desc: "Frieren accepts Fern as her apprentice and delves into collecting eccentric folk magic while honoring the passing of corrupt priest Heiter." },
-        { title: "Killing Magic", desc: "Frieren and Fern arrive at a village haunted by Qual, the Elder of Corruption who invented modern offensive piercing magic, showcasing centuries of magical evolution." },
-        { title: "The Land Where Souls Rest", desc: "The duo embarks on a solemn trek north toward Aureole, the legendary haven where souls of the dead reside, hoping to speak once more with Himmel." },
-        { title: "Phantoms of the Dead", desc: "A phantom demon casts illusions of lost loved ones across a mountain pass, confronting Frieren with her deepest sentimental memories." },
-        { title: "The Hero of the Village", desc: "Frieren and Fern recruit Stark, the cowardly yet shockingly agile vanguard disciple of Eisen the warrior, to defeat a solar dragon." },
-        { title: "Like a Fairy Tale", desc: "In the trade city of Walis, demonic envoys request peace talks. Frieren recognizes the true deceitful nature of demons and readies her staff." },
-        { title: "Frieren the Slayer", desc: "Aura the Guillotine initiates her Scales of Obedience against Frieren, unaware that the elf has concealed her immense mana pool for over a millennium." },
-        { title: "Aura the Guillotine", desc: "The culmination of the battle against Aura. With insurmountable suppressed mana unveiled, Frieren delivers an unequivocal command of demise." },
-        { title: "A Much More Powerful Mage", desc: "Memories of Flamme the Great Mage resurface as Frieren recalls the ancient teachings of demon warfare and magical concealment." },
-        { title: "Winter in the Northern Lands", desc: "Stuck in an elven mountain cottage during a blizzard, the party meets Kraft, an immortal elven monk from forgotten myth." },
-        { title: "A Real Hero", desc: "The party reaches a town celebrating the legendary hero's sword, shedding light on why Himmel chose a replica blade to save the world." }
+        { title: "The Journey's End", duration: "24:20", introStart: 0, introEnd: 85, desc: "Following a decade-long crusade against the Demon King, the hero party disbands. Decades pass in the blink of an eye for the long-lived elf mage Frieren as mortality catches up to her allies." },
+        { title: "It Didn't Have to Be Magic...", duration: "24:00", introStart: 0, introEnd: 85, desc: "Frieren accepts Fern as her apprentice and delves into collecting eccentric folk magic while honoring the passing of corrupt priest Heiter." },
+        { title: "Killing Magic", duration: "24:00", introStart: 0, introEnd: 85, desc: "Frieren and Fern arrive at a village haunted by Qual, the Elder of Corruption who invented modern offensive piercing magic, showcasing centuries of magical evolution." },
+        { title: "The Land Where Souls Rest", duration: "24:00", introStart: 0, introEnd: 85, desc: "The duo embarks on a solemn trek north toward Aureole, the legendary haven where souls of the dead reside, hoping to speak once more with Himmel." },
+        { title: "Phantoms of the Dead", duration: "24:00", introStart: 0, introEnd: 85, desc: "A phantom demon casts illusions of lost loved ones across a mountain pass, confronting Frieren with her deepest sentimental memories." },
+        { title: "The Hero of the Village", duration: "24:00", introStart: 0, introEnd: 85, desc: "Frieren and Fern recruit Stark, the cowardly yet shockingly agile vanguard disciple of Eisen the warrior, to defeat a solar dragon." },
+        { title: "Like a Fairy Tale", duration: "24:00", introStart: 0, introEnd: 85, desc: "In the trade city of Walis, demonic envoys request peace talks. Frieren recognizes the true deceitful nature of demons and readies her staff." },
+        { title: "Frieren the Slayer", duration: "24:00", introStart: 0, introEnd: 85, desc: "Aura the Guillotine initiates her Scales of Obedience against Frieren, unaware that the elf has concealed her immense mana pool for over a millennium." },
+        { title: "Aura the Guillotine", duration: "24:00", introStart: 0, introEnd: 85, desc: "The culmination of the battle against Aura. With insurmountable suppressed mana unveiled, Frieren delivers an unequivocal command of demise." },
+        { title: "A Much More Powerful Mage", duration: "24:00", introStart: 0, introEnd: 85, desc: "Memories of Flamme the Great Mage resurface as Frieren recalls the ancient teachings of demon warfare and magical concealment." },
+        { title: "Winter in the Northern Lands", duration: "24:00", introStart: 0, introEnd: 85, desc: "Stuck in an elven mountain cottage during a blizzard, the party meets Kraft, an immortal elven monk from forgotten myth." },
+        { title: "A Real Hero", duration: "24:00", introStart: 0, introEnd: 85, desc: "The party reaches a town celebrating the legendary hero's sword, shedding light on why Himmel chose a replica blade to save the world." }
       ],
       'jujutsu-kaisen': [
-        { title: "Ryomen Sukuna", desc: "Yuji Itadori swallows a cursed finger to save his occult club classmates from ravenous curses, awakening the King of Curses within his soul." },
-        { title: "For Myself", desc: "Brought before Satoru Gojo and Jujutsu High elders, Yuji faces execution but chooses to become a vessel to eliminate Sukuna's fingers for good." },
-        { title: "Girl of Steel", desc: "Yuji and Megumi meet Nobara Kugisaki in Roppongi, embarking on an exorcism mission inside an abandoned apartment building." },
-        { title: "Curse Womb Must Die", desc: "A Special Grade cursed womb manifests at Eishu Juvenile Detention Center. Megumi and Nobara are pushed to the brink while Yuji unleashes Sukuna." },
-        { title: "Fearsome Womb, Part 2", desc: "Sukuna rips out Yuji's heart to hold him hostage, engaging Megumi Fushiguro in a fierce battle that forces Megumi to tap into his ultimate shadows." },
-        { title: "After the Rain", desc: "Gojo reflects on the corrupt elders of the jujutsu world while a resurrected Yuji secretly trains in cursed energy control using cinema films." }
+        { title: "Ryomen Sukuna", duration: "23:55", introStart: 0, introEnd: 85, desc: "Yuji Itadori swallows a cursed finger to save his occult club classmates from ravenous curses, awakening the King of Curses within his soul." },
+        { title: "For Myself", duration: "23:55", introStart: 0, introEnd: 85, desc: "Brought before Satoru Gojo and Jujutsu High elders, Yuji faces execution but chooses to become a vessel to eliminate Sukuna's fingers for good." },
+        { title: "Girl of Steel", duration: "23:55", introStart: 0, introEnd: 85, desc: "Yuji and Megumi meet Nobara Kugisaki in Roppongi, embarking on an exorcism mission inside an abandoned apartment building." },
+        { title: "Curse Womb Must Die", duration: "23:55", introStart: 0, introEnd: 85, desc: "A Special Grade cursed womb manifests at Eishu Juvenile Detention Center. Megumi and Nobara are pushed to the brink while Yuji unleashes Sukuna." },
+        { title: "Fearsome Womb, Part 2", duration: "23:55", introStart: 0, introEnd: 85, desc: "Sukuna rips out Yuji's heart to hold him hostage, engaging Megumi Fushiguro in a fierce battle that forces Megumi to tap into his ultimate shadows." },
+        { title: "After the Rain", duration: "23:55", introStart: 0, introEnd: 85, desc: "Gojo reflects on the corrupt elders of the jujutsu world while a resurrected Yuji secretly trains in cursed energy control using cinema films." }
       ],
       'demon-slayer-kimetsu-no-yaiba': [
-        { title: "Cruelty", desc: "Tanjiro Kamado's peaceful life is shattered when demons slaughter his family and transform his sister Nezuko into a demon." },
-        { title: "Trainer Sakonji Urokodaki", desc: "Guided by Water Hashira Giyu Tomioka, Tanjiro and Nezuko journey to Mount Sagiri to seek training under former Hashira Urokodaki." },
-        { title: "Sabito and Makomo", desc: "Struggling to slice an enormous boulder, Tanjiro is challenged by phantom swordsmen Sabito and Makomo in ruthless spiritual combat." },
-        { title: "Final Selection", desc: "Tanjiro enters the demon-infested Mount Fujikasane to endure seven days and nights of lethal survival for the Demon Slayer Corps." },
-        { title: "My Own Steel", desc: "Tanjiro selects his Tamahagane ore and crafts his Nichirin sword, receiving his first mission along with his Kasugai Crow." }
+        { title: "Cruelty", duration: "23:40", introStart: 0, introEnd: 85, desc: "Tanjiro Kamado's peaceful life is shattered when demons slaughter his family and transform his sister Nezuko into a demon." },
+        { title: "Trainer Sakonji Urokodaki", duration: "23:40", introStart: 0, introEnd: 85, desc: "Guided by Water Hashira Giyu Tomioka, Tanjiro and Nezuko journey to Mount Sagiri to seek training under former Hashira Urokodaki." },
+        { title: "Sabito and Makomo", duration: "23:40", introStart: 0, introEnd: 85, desc: "Struggling to slice an enormous boulder, Tanjiro is challenged by phantom swordsmen Sabito and Makomo in ruthless spiritual combat." },
+        { title: "Final Selection", duration: "23:40", introStart: 0, introEnd: 85, desc: "Tanjiro enters the demon-infested Mount Fujikasane to endure seven days and nights of lethal survival for the Demon Slayer Corps." },
+        { title: "My Own Steel", duration: "23:40", introStart: 0, introEnd: 85, desc: "Tanjiro selects his Tamahagane ore and crafts his Nichirin sword, receiving his first mission along with his Kasugai Crow." }
       ]
     };
 
@@ -11536,15 +11972,39 @@
     function getEpisodeMeta(anime, episodeNumber) {
       const episodeNumberValue = Math.max(1, parseInt(episodeNumber, 10) || 1);
       const fetchedMeta = JIKAN_EPISODES_CACHE[anime?.id]?.[episodeNumberValue];
+      const titleSlug = slugifyAnimeTitle(anime?.title?.english || anime?.title?.romaji || '');
+      const canonicalMeta = CANONICAL_EPISODES[titleSlug]?.[episodeNumberValue - 1];
+
+      const introStart = Number.isFinite(canonicalMeta?.introStart) ? canonicalMeta.introStart : 0;
+      const introEnd = Number.isFinite(canonicalMeta?.introEnd) ? canonicalMeta.introEnd : 85;
+      const duration = canonicalMeta?.duration || '24:00';
 
       if (fetchedMeta?.title && fetchedMeta.title !== `Episode ${episodeNumberValue}`) {
-        return fetchedMeta;
+        return {
+          ...fetchedMeta,
+          desc: fetchedMeta.desc || canonicalMeta?.desc || 'Stream this episode directly inside the Soranix Cinema Player.',
+          duration,
+          introStart,
+          introEnd
+        };
       }
 
-      // Do not guess an episode title when the metadata provider has no verified title.
+      if (canonicalMeta) {
+        return {
+          title: canonicalMeta.title,
+          desc: canonicalMeta.desc,
+          duration,
+          introStart,
+          introEnd
+        };
+      }
+
       return {
         title: `Episode ${episodeNumberValue}`,
-        desc: 'The official episode title is not available from the metadata source yet.'
+        desc: 'Stream this episode directly inside the Soranix Cinema Player.',
+        duration,
+        introStart: 0,
+        introEnd: 85
       };
     }
 
@@ -11762,7 +12222,7 @@
 
               <!-- Duration badge -->
               <span class="absolute bottom-1 right-1 px-1 rounded text-[8px] font-mono text-slate-300 bg-black/70">
-                24:00
+                ${escapeEpisodeTitle(meta.duration || '24:00')}
               </span>
 
               <!-- Play indicator overlay on current -->
@@ -11841,6 +12301,39 @@
       }
 
       if (epSelect) epSelect.value = episode;
+      // 1b. OVERLAY & BELOW-PLAYER METADATA BAR UPDATES
+      const overlaySeasonBadge = $('player-overlay-season-badge');
+      const overlayEpLabel = $('player-overlay-ep-label');
+      const sourceBadge = $('player-active-source-badge');
+      const belowSeasonEp = $('player-below-season-ep');
+      const belowEpTitle = $('player-below-ep-title');
+      const belowSynopsis = $('player-below-synopsis');
+      const belowPrevBtn = $('player-below-prev-btn');
+      const belowNextBtn = $('player-below-next-btn');
+
+      if (overlaySeasonBadge) overlaySeasonBadge.textContent = `S1 • E${episode}`;
+      if (overlayEpLabel) overlayEpLabel.textContent = epMeta.title || `Episode ${episode}`;
+      if (sourceBadge) {
+        const curQ = AppState.playerQuality || 'auto';
+        sourceBadge.textContent = curQ === 'auto' ? 'Auto HD' : `${curQ} HD`;
+      }
+      if (belowSeasonEp) belowSeasonEp.textContent = `S1 • E${episode}`;
+      if (belowEpTitle) belowEpTitle.textContent = epMeta.title || `Episode ${episode}`;
+      if (belowSynopsis) {
+        belowSynopsis.textContent = epMeta.desc || anime.description || 'Stream this episode directly inside the Soranix Cinema Player.';
+      }
+      if (belowPrevBtn) belowPrevBtn.disabled = episode <= 1;
+      if (belowNextBtn) belowNextBtn.disabled = episode >= totalEpisodes;
+
+      // Reset Skip Intro state from episode metadata (overridden dynamically if /api/stream supplies intro)
+      AppState.currentIntroStart = Number.isFinite(epMeta.introStart) ? epMeta.introStart : 0;
+      AppState.currentIntroEnd = Number.isFinite(epMeta.introEnd) ? epMeta.introEnd : 85;
+      AppState.introSkippedForEpisode = false;
+      updateSkipIntroVisibility(resumeTime || 0);
+      updatePlayerScrubberUI(resumeTime || 0, 0);
+      updatePlayerBufferUI(0, 0);
+      closePlayerOverlayMenus();
+
       // 2. RIGHT COLUMN: EPISODE CONTROL & INFO PANEL UPDATES
       const panelSeasonEp = $('player-panel-season-ep');
       const panelServerBadge = $('player-panel-server-badge');
@@ -11945,8 +12438,11 @@
 
       clearTimeout(nextEpCountdownTimer);
       clearInterval(nextEpIntervalTimer);
-      const nextToast = $('player-next-ep-toast');
-      if (nextToast) nextToast.classList.add('hidden');
+      const upNextOverlay = $('player-up-next-overlay');
+      if (upNextOverlay) {
+        upNextOverlay.classList.add('hidden');
+        upNextOverlay.classList.remove('flex');
+      }
 
       // Open Modal
       if (modal) {
@@ -11954,6 +12450,7 @@
         modal.classList.add('flex');
         document.body.style.overflow = 'hidden';
       }
+      showPlayerControlsOverlay();
 
       // Destroy any prior HLS instance
       if (currentHlsInstance) {
@@ -11990,46 +12487,7 @@
       if (reactPlayerRoot && window.SoranixHlsBridge) {
         reactPlayerRoot.classList.remove('hidden');
         setPlayerWatchState(true);
-
-        const posterUrl = anime.bannerImage || anime.coverImage?.extraLarge || '';
-        const trackMode = String(AppState.playerTrack || 'SUB').toLowerCase() === 'dub' ? 'dub' : 'sub';
-
-        let lastContinueSave = 0;
-        window.SoranixHlsBridge.mountVideoPlayer(reactPlayerRoot, {
-          animeTitle: displayTitle,
-          anilistId: anilistId || undefined,
-          episodeNumber: episode,
-          initialProvider: serverOverride || undefined,
-          subOrDub: trackMode,
-          poster: posterUrl,
-          preferredQuality: AppState.playerQuality || 'auto',
-          initialTime: resumeTime || 0,
-          onProviderChange: () => {
-            const badge = $('player-panel-server-badge');
-            if (badge) badge.textContent = 'HD Stream';
-          },
-          onPlayStateChange: (isPlaying) => {
-            const playIcon = $('player-btn-play-icon');
-            if (playIcon) playIcon.className = isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
-            setPlayerWatchState(isPlaying);
-          },
-          onTimeUpdate: (curTime, duration) => {
-            const cur = $('player-time-current');
-            const tot = $('player-time-total');
-            const slider = $('player-timeline-slider');
-            if (cur) cur.textContent = formatVideoTime(curTime);
-            if (tot && duration) tot.textContent = formatVideoTime(duration);
-            if (slider && duration) slider.value = (curTime / duration) * 100;
-            const now = Date.now();
-            if (now - lastContinueSave > 4000) {
-              lastContinueSave = now;
-              saveContinueWatching(anime, episode, curTime, duration);
-            }
-          },
-          onEnded: () => {
-            triggerAutoNextEpisodeCountdown();
-          }
-        });
+        mountActiveVideoPlayer(reactPlayerRoot, anime, displayTitle, episode, resumeTime || 0, serverOverride);
         showToast(`Streaming ${displayTitle} - Episode ${episode}`, 'info');
       } else {
         setPlayerWatchState(false);
@@ -12040,7 +12498,77 @@
         }
         if (fallback) fallback.classList.remove('hidden');
       }
+    }
 
+    function mountActiveVideoPlayer(reactPlayerRoot, anime, displayTitle, episode, resumeTime = 0, serverOverride = null) {
+      if (!reactPlayerRoot || !window.SoranixHlsBridge || !anime) return;
+      const posterUrl = anime.bannerImage || anime.coverImage?.extraLarge || '';
+      const trackMode = String(AppState.playerTrack || 'SUB').toLowerCase() === 'dub' ? 'dub' : 'sub';
+      let lastContinueSave = 0;
+
+      window.SoranixHlsBridge.mountVideoPlayer(reactPlayerRoot, {
+        animeTitle: displayTitle,
+        anilistId: anime.id || undefined,
+        episodeNumber: episode,
+        initialProvider: serverOverride || (AppState.playerServer && AppState.playerServer !== 'integrated' ? AppState.playerServer : undefined),
+        subOrDub: trackMode,
+        poster: posterUrl,
+        preferredQuality: AppState.playerQuality || 'auto',
+        subtitleMode: AppState.playerSubtitle || 'en',
+        initialTime: resumeTime || 0,
+        onProviderChange: () => {
+          const badge = $('player-panel-server-badge');
+          if (badge) badge.textContent = 'HD Stream';
+        },
+        onIntroData: (intro) => {
+          if (intro && Number.isFinite(intro.end) && intro.end > (intro.start ?? 0)) {
+            AppState.currentIntroStart = Math.max(0, intro.start ?? 0);
+            AppState.currentIntroEnd = intro.end;
+            const v = getActivePlayerVideoElement();
+            updateSkipIntroVisibility(v ? v.currentTime : 0);
+          }
+        },
+        onBufferProgress: (bufferedEnd, duration) => {
+          updatePlayerBufferUI(bufferedEnd, duration);
+        },
+        onPlayStateChange: (isPlaying) => {
+          const playIcon = $('player-btn-play-icon');
+          const overlay = $('player-center-play-overlay');
+          if (playIcon) playIcon.className = isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
+          if (overlay) {
+            if (isPlaying) overlay.classList.add('opacity-0', 'pointer-events-none');
+            else overlay.classList.remove('opacity-0', 'pointer-events-none');
+          }
+          const v = getActivePlayerVideoElement();
+          if (v && AppState.playerSpeed && v.playbackRate !== AppState.playerSpeed) {
+            v.playbackRate = AppState.playerSpeed;
+          }
+          setPlayerWatchState(isPlaying);
+          resetPlayerControlsAutoHide();
+        },
+        onTimeUpdate: (curTime, duration) => {
+          updatePlayerScrubberUI(curTime, duration);
+          updateSkipIntroVisibility(curTime);
+          const now = Date.now();
+          if (now - lastContinueSave > 4000) {
+            lastContinueSave = now;
+            saveContinueWatching(anime, episode, curTime, duration);
+          }
+        },
+        onStreamError: (msg) => {
+          const fallback = $('player-fallback-backdrop');
+          const fallbackTitle = $('player-fallback-title');
+          const fallbackMessage = $('player-fallback-message');
+          if (fallbackTitle) fallbackTitle.textContent = 'Episode Temporarily Unavailable';
+          if (fallbackMessage) fallbackMessage.textContent = msg || 'Please retry in a moment or select another episode.';
+          if (fallback) fallback.classList.remove('hidden');
+          setPlayerWatchState(false);
+          showPlayerControlsOverlay();
+        },
+        onEnded: () => {
+          triggerAutoNextEpisodeCountdown();
+        }
+      });
     }
 
     function handlePlayerServerChange(newServer) {
@@ -12093,6 +12621,10 @@
       const embed = $('soranix-embed-player');
       const reactPlayerRoot = $('soranix-react-player-root');
 
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+
       if (reactPlayerRoot && window.SoranixHlsBridge) {
         window.SoranixHlsBridge.unmountVideoPlayer(reactPlayerRoot);
         reactPlayerRoot.classList.add('hidden');
@@ -12111,9 +12643,15 @@
       clearTimeout(nextEpCountdownTimer);
       clearInterval(nextEpIntervalTimer);
       clearTimeout(currentStreamTimeout);
+      clearTimeout(playerControlsHideTimer);
+      clearTimeout(playerSeekToastTimer);
 
-      const nextToast = $('player-next-ep-toast');
-      if (nextToast) nextToast.classList.add('hidden');
+      const upNextOverlay = $('player-up-next-overlay');
+      if (upNextOverlay) {
+        upNextOverlay.classList.add('hidden');
+        upNextOverlay.classList.remove('flex');
+      }
+      closePlayerOverlayMenus();
 
       setPlayerWatchState(false);
 
@@ -12332,22 +12870,29 @@
     }
 
     function togglePlayerSettingsMenu(event) {
-      if (event) event.stopPropagation();
-      const tray = $('player-settings-tray');
-      if (tray) {
-        tray.classList.toggle('hidden');
-      }
+      togglePlayerOverlayMenu('player-speed-menu', event);
     }
 
     function setPlayerPlaybackSpeed(speed) {
       const video = getActivePlayerVideoElement();
       const val = parseFloat(speed) || 1.0;
+      AppState.playerSpeed = val;
       if (video) {
         video.playbackRate = val;
       }
+      const speedLabel = $('player-speed-label');
+      if (speedLabel) speedLabel.textContent = `${val}x`;
+      document.querySelectorAll('.player-speed-option').forEach(btn => {
+        const btnSpeed = parseFloat(btn.getAttribute('data-speed') || '1');
+        if (btnSpeed === val) {
+          btn.className = 'player-speed-option w-full text-left px-2.5 py-1.5 rounded-lg bg-purple-600 text-white font-bold cursor-pointer';
+        } else {
+          btn.className = 'player-speed-option w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-200 cursor-pointer';
+        }
+      });
+      closePlayerOverlayMenus();
+      handlePlayerViewportActivity();
       showToast(`Playback speed set to ${val}x`, 'info');
-      const tray = $('player-settings-tray');
-      if (tray) tray.classList.add('hidden');
     }
 
     function filterEpisodeDrawer(query) {
@@ -12382,21 +12927,29 @@
         if (overlay) overlay.classList.remove('opacity-0', 'pointer-events-none');
         setPlayerWatchState(false);
       }
+      resetPlayerControlsAutoHide();
     }
 
     function handleVideoSeek(percent) {
       const video = getActivePlayerVideoElement();
       if (!video || !video.duration) return;
-      video.currentTime = (percent / 100) * video.duration;
+      const targetTime = (parseFloat(percent) / 100) * video.duration;
+      video.currentTime = targetTime;
+      updatePlayerScrubberUI(targetTime, video.duration);
+      updateSkipIntroVisibility(targetTime);
+      handlePlayerViewportActivity();
     }
 
     function seekVideoRelative(seconds) {
       const video = getActivePlayerVideoElement();
       if (!video) return;
-      video.currentTime = Math.max(0, Math.min(video.duration || 9999, video.currentTime + seconds));
+      const targetTime = Math.max(0, Math.min(video.duration || 9999, video.currentTime + seconds));
+      video.currentTime = targetTime;
+      updatePlayerScrubberUI(targetTime, video.duration || 0);
+      updateSkipIntroVisibility(targetTime);
+      showPlayerSeekToast(seconds);
+      handlePlayerViewportActivity();
     }
-
-
 
     function playPreviousEpisode() {
       if (AppState.activePlayerEpisode > 1) {
@@ -12418,8 +12971,11 @@
     function selectPlayerEpisode(epNum) {
       clearTimeout(nextEpCountdownTimer);
       clearInterval(nextEpIntervalTimer);
-      const nextToast = $('player-next-ep-toast');
-      if (nextToast) nextToast.classList.add('hidden');
+      const upNextOverlay = $('player-up-next-overlay');
+      if (upNextOverlay) {
+        upNextOverlay.classList.add('hidden');
+        upNextOverlay.classList.remove('flex');
+      }
 
       const title = AppState.activePlayerAnimeTitle || AppState.activePlayerAnime?.title?.english || 'Anime';
       playAnimeEpisode(title, epNum);
@@ -12428,29 +12984,57 @@
     function cancelNextEpisodeCountdown() {
       clearTimeout(nextEpCountdownTimer);
       clearInterval(nextEpIntervalTimer);
-      const nextToast = $('player-next-ep-toast');
-      if (nextToast) nextToast.classList.add('hidden');
+      const upNextOverlay = $('player-up-next-overlay');
+      const progressEl = $('player-up-next-progress');
+      if (upNextOverlay) {
+        upNextOverlay.classList.add('hidden');
+        upNextOverlay.classList.remove('flex');
+      }
+      if (progressEl) progressEl.style.width = '100%';
+      handlePlayerViewportActivity();
       showToast('Next episode auto-advance cancelled', 'info');
     }
 
     function triggerAutoNextEpisodeCountdown() {
-      const nextToast = $('player-next-ep-toast');
-      const toastText = $('player-next-ep-toast-text');
-      const max = AppState.activePlayerAnime?.episodes || 24;
+      const upNextOverlay = $('player-up-next-overlay');
+      const badgeEl = $('player-up-next-badge');
+      const thumbEl = $('player-up-next-thumb');
+      const titleEl = $('player-up-next-title');
+      const descEl = $('player-up-next-desc');
+      const countdownEl = $('player-up-next-countdown');
+      const progressEl = $('player-up-next-progress');
+      const anime = AppState.activePlayerAnime;
+      const max = anime?.episodes || 24;
 
       if (AppState.activePlayerEpisode < max) {
         const nextEp = AppState.activePlayerEpisode + 1;
+        const nextMeta = getEpisodeMeta(anime, nextEp);
         nextEpCountdownSeconds = 5;
-        if (toastText) toastText.textContent = `Playing Episode ${nextEp} in ${nextEpCountdownSeconds}s...`;
-        if (nextToast) nextToast.classList.remove('hidden');
+
+        if (badgeEl) badgeEl.textContent = `Up Next • S1 E${nextEp}`;
+        if (thumbEl) thumbEl.src = anime?.bannerImage || anime?.coverImage?.extraLarge || 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80';
+        if (titleEl) titleEl.textContent = `Ep ${nextEp} • ${nextMeta.title}`;
+        if (descEl) descEl.textContent = nextMeta.desc || 'Next episode starting automatically...';
+        if (countdownEl) countdownEl.textContent = `${nextEpCountdownSeconds}s`;
+        if (progressEl) progressEl.style.width = '100%';
+        if (upNextOverlay) {
+          upNextOverlay.classList.remove('hidden');
+          upNextOverlay.classList.add('flex');
+        }
+        showPlayerControlsOverlay();
 
         clearInterval(nextEpIntervalTimer);
         nextEpIntervalTimer = setInterval(() => {
           nextEpCountdownSeconds--;
-          if (toastText) toastText.textContent = `Playing Episode ${nextEp} in ${nextEpCountdownSeconds}s...`;
+          const remaining = Math.max(0, nextEpCountdownSeconds);
+          if (countdownEl) countdownEl.textContent = `${remaining}s`;
+          if (progressEl) progressEl.style.width = `${(remaining / 5) * 100}%`;
           if (nextEpCountdownSeconds <= 0) {
             clearInterval(nextEpIntervalTimer);
-            if (nextToast) nextToast.classList.add('hidden');
+            if (upNextOverlay) {
+              upNextOverlay.classList.add('hidden');
+              upNextOverlay.classList.remove('flex');
+            }
             selectPlayerEpisode(nextEp);
           }
         }, 1000);
@@ -12471,6 +13055,7 @@
         if (icon) icon.className = 'fa-solid fa-volume-high';
         if (slider) slider.value = video.volume || 1;
       }
+      handlePlayerViewportActivity();
     }
 
     function setVideoVolume(val) {
@@ -12487,6 +13072,7 @@
         else if (num < 0.5) icon.className = 'fa-solid fa-volume-low';
         else icon.className = 'fa-solid fa-volume-high';
       }
+      handlePlayerViewportActivity();
     }
 
     function setPlayerQuality(q) {
@@ -12496,68 +13082,66 @@
         const btn = $(`quality-btn-${res}`);
         if (!btn) return;
         if (res === cleanQ || `${res}p` === q || (res === 'auto' && q === 'auto')) {
-          btn.className = 'px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-purple-600 text-white shadow-accent-glow cursor-pointer transition-all';
+          btn.className = 'w-full text-left px-2.5 py-1.5 rounded-lg bg-purple-600 text-white font-bold cursor-pointer';
         } else {
-          btn.className = 'px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white cursor-pointer transition-all';
+          btn.className = 'w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-200 cursor-pointer';
         }
       });
+      const qualityBtnLabel = $('player-quality-btn-label');
+      if (qualityBtnLabel) {
+        qualityBtnLabel.textContent = q === 'auto' ? 'Auto' : q;
+      }
       const badge = $('player-active-source-badge');
       if (badge) {
         badge.textContent = q === 'auto' ? 'Auto HD' : `${q} HD`;
       }
+      closePlayerOverlayMenus();
+      handlePlayerViewportActivity();
+
       const modal = $('anime-video-player-modal');
       const reactPlayerRoot = $('soranix-react-player-root');
       if (modal && !modal.classList.contains('hidden') && reactPlayerRoot && window.SoranixHlsBridge && AppState.activePlayerAnime) {
         const anime = AppState.activePlayerAnime;
         const displayTitle = AppState.activePlayerAnimeTitle || anime.title?.english || anime.title?.romaji || 'Anime';
-        const trackMode = String(AppState.playerTrack || 'SUB').toLowerCase() === 'dub' ? 'dub' : 'sub';
-        window.SoranixHlsBridge.mountVideoPlayer(reactPlayerRoot, {
-          animeTitle: displayTitle,
-          anilistId: anime.id || undefined,
-          episodeNumber: AppState.activePlayerEpisode || 1,
-          initialProvider: AppState.playerServer && AppState.playerServer !== 'integrated' ? AppState.playerServer : undefined,
-          subOrDub: trackMode,
-          poster: anime.bannerImage || anime.coverImage?.extraLarge || '',
-          preferredQuality: q,
-          subtitleMode: AppState.playerSubtitle || 'en',
-          onProviderChange: () => {
-            const b = $('player-panel-server-badge');
-            if (b) b.textContent = 'HD Stream';
-          },
-          onPlayStateChange: (isPlaying) => {
-            const playIcon = $('player-btn-play-icon');
-            if (playIcon) playIcon.className = isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play';
-            setPlayerWatchState(isPlaying);
-          },
-          onTimeUpdate: (curTime, duration) => {
-            const cur = $('player-time-current');
-            const tot = $('player-time-total');
-            const slider = $('player-timeline-slider');
-            if (cur) cur.textContent = formatVideoTime(curTime);
-            if (tot && duration) tot.textContent = formatVideoTime(duration);
-            if (slider && duration) slider.value = (curTime / duration) * 100;
-          },
-          onEnded: () => {
-            triggerAutoNextEpisodeCountdown();
-          }
-        });
+        const curTime = getActivePlayerVideoElement()?.currentTime || 0;
+        mountActiveVideoPlayer(reactPlayerRoot, anime, displayTitle, AppState.activePlayerEpisode || 1, curTime);
       }
       showToast(`Playback Quality set to ${q.toUpperCase()}`, 'info');
     }
 
     function handlePlayerSubtitleChange(val) {
       AppState.playerSubtitle = val;
+      const ccLabel = $('player-cc-btn-label');
+      const optEn = $('cc-opt-en');
+      const optOff = $('cc-opt-off');
+      if (ccLabel) ccLabel.textContent = val === 'off' ? 'OFF' : 'EN';
+      if (optEn) {
+        optEn.className = val !== 'off'
+          ? 'w-full text-left px-2.5 py-1.5 rounded-lg bg-purple-600 text-white font-bold cursor-pointer'
+          : 'w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-200 cursor-pointer';
+      }
+      if (optOff) {
+        optOff.className = val === 'off'
+          ? 'w-full text-left px-2.5 py-1.5 rounded-lg bg-purple-600 text-white font-bold cursor-pointer'
+          : 'w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-slate-200 cursor-pointer';
+      }
       const video = getActivePlayerVideoElement();
       if (video && video.textTracks) {
         for (let i = 0; i < video.textTracks.length; i++) {
           const track = video.textTracks[i];
-          if (val === 'off') {
-            track.mode = 'disabled';
-          } else {
-            track.mode = 'showing';
-          }
+          track.mode = val === 'off' ? 'disabled' : 'showing';
         }
       }
+      const modal = $('anime-video-player-modal');
+      const reactPlayerRoot = $('soranix-react-player-root');
+      if (modal && !modal.classList.contains('hidden') && reactPlayerRoot && window.SoranixHlsBridge && AppState.activePlayerAnime) {
+        const anime = AppState.activePlayerAnime;
+        const displayTitle = AppState.activePlayerAnimeTitle || anime.title?.english || anime.title?.romaji || 'Anime';
+        const curTime = video?.currentTime || 0;
+        mountActiveVideoPlayer(reactPlayerRoot, anime, displayTitle, AppState.activePlayerEpisode || 1, curTime);
+      }
+      closePlayerOverlayMenus();
+      handlePlayerViewportActivity();
       showToast(val === 'off' ? 'Subtitles turned off' : 'Subtitles set to English', 'info');
     }
     window.handlePlayerSubtitleChange = handlePlayerSubtitleChange;
@@ -12588,16 +13172,12 @@
     function togglePlayerBrowserFullscreen() {
       const container = $('player-viewport-container');
       const btnIcon = $('player-btn-fullscreen-icon');
-      const exitOverlayBtn = $('player-fs-exit-overlay-btn');
 
       if (!document.fullscreenElement) {
         if (container?.requestFullscreen) {
           container.requestFullscreen().then(() => {
-            if (btnIcon) btnIcon.className = 'fa-solid fa-compress text-[11px]';
-            if (exitOverlayBtn) {
-              exitOverlayBtn.classList.remove('hidden');
-              exitOverlayBtn.classList.add('flex');
-            }
+            if (btnIcon) btnIcon.className = 'fa-solid fa-compress text-xs';
+            handlePlayerViewportActivity();
           }).catch(() => {});
         } else if (container?.webkitRequestFullscreen) {
           container.webkitRequestFullscreen();
@@ -12605,11 +13185,8 @@
       } else {
         if (document.exitFullscreen) {
           document.exitFullscreen().then(() => {
-            if (btnIcon) btnIcon.className = 'fa-solid fa-expand text-[11px]';
-            if (exitOverlayBtn) {
-              exitOverlayBtn.classList.remove('flex');
-              exitOverlayBtn.classList.add('hidden');
-            }
+            if (btnIcon) btnIcon.className = 'fa-solid fa-expand text-xs';
+            handlePlayerViewportActivity();
           }).catch(() => {});
         } else if (document.webkitExitFullscreen) {
           document.webkitExitFullscreen();
@@ -12620,19 +13197,10 @@
     document.addEventListener('fullscreenchange', () => {
       const isFs = !!document.fullscreenElement;
       const btnIcon = $('player-btn-fullscreen-icon');
-      const exitOverlayBtn = $('player-fs-exit-overlay-btn');
       if (btnIcon) {
-        btnIcon.className = isFs ? 'fa-solid fa-compress text-[11px]' : 'fa-solid fa-expand text-[11px]';
+        btnIcon.className = isFs ? 'fa-solid fa-compress text-xs' : 'fa-solid fa-expand text-xs';
       }
-      if (exitOverlayBtn) {
-        if (isFs) {
-          exitOverlayBtn.classList.remove('hidden');
-          exitOverlayBtn.classList.add('flex');
-        } else {
-          exitOverlayBtn.classList.remove('flex');
-          exitOverlayBtn.classList.add('hidden');
-        }
-      }
+      handlePlayerViewportActivity();
     });
 
     function formatVideoTime(seconds) {
@@ -12642,21 +13210,19 @@
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
-    // Video Event Listeners
+    // Fallback Native HTML5 Video Event Listeners
     (() => {
       const video = $('soranix-html5-video');
       if (!video) return;
 
       video.addEventListener('timeupdate', () => {
-        const cur = $('player-time-current');
-        const tot = $('player-time-total');
-        const slider = $('player-timeline-slider');
-
-        if (cur) cur.textContent = formatVideoTime(video.currentTime);
-        if (tot && video.duration) tot.textContent = formatVideoTime(video.duration);
-        if (slider && video.duration) {
-          slider.value = (video.currentTime / video.duration) * 100;
-        }
+        updatePlayerScrubberUI(video.currentTime, video.duration || 0);
+        updateSkipIntroVisibility(video.currentTime);
+        try {
+          if (video.buffered && video.buffered.length > 0 && video.duration) {
+            updatePlayerBufferUI(video.buffered.end(video.buffered.length - 1), video.duration);
+          }
+        } catch (e) {}
 
         if (AppState.activePlayerAnime && video.currentTime > 2 && video.duration > 0) {
           saveContinueWatching(AppState.activePlayerAnime, AppState.activePlayerEpisode || 1, video.currentTime, video.duration);
@@ -12669,6 +13235,7 @@
         if (playIcon) playIcon.className = 'fa-solid fa-pause';
         if (overlay) overlay.classList.add('opacity-0', 'pointer-events-none');
         setPlayerWatchState(true);
+        resetPlayerControlsAutoHide();
       });
 
       video.addEventListener('pause', () => {
@@ -12677,6 +13244,7 @@
         if (playIcon) playIcon.className = 'fa-solid fa-play';
         if (overlay) overlay.classList.remove('opacity-0', 'pointer-events-none');
         setPlayerWatchState(false);
+        resetPlayerControlsAutoHide();
       });
 
       video.addEventListener('ended', () => {
@@ -12953,10 +13521,18 @@
           <button type="button" onclick="event.stopPropagation(); ${action}" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/75 hover:bg-purple-600 text-white flex items-center justify-center text-xs cursor-pointer" title="Remove from ${type === 'watchlist' ? 'watchlist' : 'favourites'}"><i class="fa-solid ${icon} ${colour}"></i></button>
         </div>`;
       }).join('');
-      if (homeFavSection) homeFavSection.classList.toggle('hidden', AppState.isGuest);
-      if (homeFavGrid) homeFavGrid.innerHTML = renderCards(favourites.slice(0, 6), 'favourites') || '<p class="col-span-full text-xs text-slate-400 py-3">No favourites yet. Open an anime and select Add to Favourites.</p>';
-      if (homeWatchSection) homeWatchSection.classList.toggle('hidden', AppState.isGuest);
-      if (homeWatchGrid) homeWatchGrid.innerHTML = renderCards(watchlist.slice(0, 6), 'watchlist') || '<p class="col-span-full text-xs text-slate-400 py-3">Your watchlist is empty. Open an anime and select Add to Watchlist.</p>';
+      if (homeFavSection) homeFavSection.classList.remove('hidden');
+      if (homeFavGrid) {
+        homeFavGrid.innerHTML = AppState.isGuest
+          ? '<p class="col-span-full text-xs text-slate-400 py-3">Sign in to save your favourite anime series here.</p>'
+          : (renderCards(favourites.slice(0, 6), 'favourites') || '<p class="col-span-full text-xs text-slate-400 py-3">No favourites yet. Open an anime and select Add to Favourites.</p>');
+      }
+      if (homeWatchSection) homeWatchSection.classList.remove('hidden');
+      if (homeWatchGrid) {
+        homeWatchGrid.innerHTML = AppState.isGuest
+          ? '<p class="col-span-full text-xs text-slate-400 py-3">Sign in to build your personal Anime Watchlist.</p>'
+          : (renderCards(watchlist.slice(0, 6), 'watchlist') || '<p class="col-span-full text-xs text-slate-400 py-3">Your watchlist is empty. Open an anime and select Add to Watchlist.</p>');
+      }
       if (profileGrid) profileGrid.innerHTML = renderCards(favourites.slice(0, 8), 'favourites') || '<p class="col-span-full text-xs text-slate-400 py-3">Your favourites will appear here when you save an anime.</p>';
       if (profileWatchGrid) profileWatchGrid.innerHTML = renderCards(watchlist, 'watchlist') || '<p class="col-span-full text-xs text-slate-400 py-3">Your watchlist is empty. Add anime using the Add to Watchlist button.</p>';
       if (profileTabGrid) profileTabGrid.innerHTML = renderCards(favourites, 'favourites') || '<div class="glass-panel rounded-xl p-5 text-center text-xs text-slate-400 col-span-full">No favourited anime yet. Use the heart button on an anime to add it to your favourites.</div>';
@@ -12992,7 +13568,7 @@
     }
     function toggleAnimeWatchlist(anime) {
       if (!anime) return;
-      if (AppState.isGuest || !auth.currentUser || auth.currentUser.isAnonymous) {
+      if (AppState.isGuest) {
         showToast('Sign in to save anime to your watchlist.', 'info');
         openAuthModal('login');
         return;
@@ -13046,30 +13622,27 @@
         return;
       }
       if (!anime) return;
-      if (AppState.isGuest || !auth.currentUser || auth.currentUser.isAnonymous) {
-        showToast('Sign in to save anime to your Favourites. You can still browse and watch without an account.', 'info');
-        openAuthModal('login');
-        return;
-      }
+      const resolvedAnime = (anime.coverImage && anime.title) ? anime : (findAnimeById(anime.id) || anime);
       let list = getFavoritesList();
-      const numId = parseInt(anime.id, 10);
+      const numId = parseInt(resolvedAnime.id, 10);
       const exists = list.some(item => item.id === numId);
+      const displayName = resolvedAnime.title?.english || resolvedAnime.title?.romaji || 'Anime';
 
       if (exists) {
         list = list.filter(item => item.id !== numId);
         saveFavoritesList(list);
-        showToast(`Removed "${anime.title.english || anime.title.romaji}" from Favourites.`, 'info');
+        showToast(`Removed "${displayName}" from Favourites.`, 'info');
       } else {
         list.push({
           id: numId,
-          title: anime.title,
-          coverImage: anime.coverImage,
-          averageScore: anime.averageScore,
-          episodes: anime.episodes,
-          genres: anime.genres
+          title: resolvedAnime.title || { english: displayName },
+          coverImage: resolvedAnime.coverImage || {},
+          averageScore: resolvedAnime.averageScore || 0,
+          episodes: resolvedAnime.episodes || 12,
+          genres: resolvedAnime.genres || []
         });
         saveFavoritesList(list);
-        showToast(`Added "${anime.title.english || anime.title.romaji}" to Favourites!`, 'success');
+        showToast(`Added "${displayName}" to Favourites!`, 'success');
       }
 
       renderPersonalFavouriteShelves();
@@ -13867,6 +14440,14 @@
     window.setPlayerPlaybackSpeed = setPlayerPlaybackSpeed;
     window.filterEpisodeDrawer = filterEpisodeDrawer;
     window.setEpisodeRangeFilter = setEpisodeRangeFilter;
+    window.handlePlayerViewportActivity = handlePlayerViewportActivity;
+    window.handlePlayerViewportMouseLeave = handlePlayerViewportMouseLeave;
+    window.handlePlayerViewportTouch = handlePlayerViewportTouch;
+    window.handlePlayerCanvasClick = handlePlayerCanvasClick;
+    window.handlePlayerScrubberHover = handlePlayerScrubberHover;
+    window.hidePlayerScrubberTooltip = hidePlayerScrubberTooltip;
+    window.togglePlayerOverlayMenu = togglePlayerOverlayMenu;
+    window.skipCurrentEpisodeIntro = skipCurrentEpisodeIntro;
   </script>
 </body>
 </html>

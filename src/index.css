@@ -79,3 +79,19 @@ html, body {
   max-height: 100vh !important;
   object-fit: contain !important;
 }
+
+#player-viewport-container.controls-idle {
+  cursor: none !important;
+}
+
+#player-viewport-container.controls-idle #player-controls-overlay,
+#player-viewport-container.controls-idle #player-controls-overlay * {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#player-viewport-container.controls-visible #player-controls-overlay {
+  opacity: 1 !important;
+}
+
+
