@@ -156,23 +156,23 @@
     }
 
     .glass-panel {
-      background: rgba(13, 10, 26, 0.78);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: rgba(13, 10, 26, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--glass-border);
     }
 
     .glass-card {
-      background: rgba(19, 14, 38, 0.65);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      background: rgba(16, 12, 32, 0.88);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       border: 1px solid var(--glass-border);
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
 
     .glass-card:hover {
       border-color: rgba(var(--accent-rgb), 0.45);
-      box-shadow: 0 0 25px var(--accent-glow);
+      box-shadow: 0 0 20px var(--accent-glow);
     }
 
     /* Avatar Decoration Frames - Circular PFP Geometry */
@@ -455,9 +455,13 @@
     }
   
     /* Soranix interaction, player stacking and responsive repair */
+    html, body, button, [role="button"], [onclick], a, label[for], input, select, textarea { touch-action: manipulation; }
     button, [role="button"], a, label[for] { -webkit-tap-highlight-color: transparent; }
     button:not(:disabled), [role="button"], a, label[for] { cursor: pointer; }
     button:disabled { cursor: not-allowed !important; opacity: .55; }
+    @media (hover: none) {
+      .touch-hover-overlay { display: none !important; }
+    }
     #anime-video-player-modal {
       position: fixed !important; inset: 0 !important; z-index: 1000000 !important;
       isolation: isolate !important; width: 100vw !important; height: 100dvh !important;
@@ -2445,74 +2449,6 @@
                   <i id="btn-refresh-catalog-icon" class="fa-solid fa-arrows-rotate"></i>
                 </button>
               </div>
-            </div>
-
-            <!-- Category & Genre Filter Chips -->
-            <div class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none text-xs">
-              <button 
-                id="filter-chip-trending"
-                onclick="setAnimeCatalogCategory('trending')" 
-                class="catalog-filter-btn px-4 py-2 rounded-xl font-bold bg-purple-600 text-white shadow-accent-glow cursor-pointer transition-all shrink-0 flex items-center gap-1.5"
-              >
-                <i class="fa-solid fa-fire text-purple-200"></i>
-                <span>Trending Now</span>
-              </button>
-              <button 
-                id="filter-chip-top"
-                onclick="setAnimeCatalogCategory('top')" 
-                class="catalog-filter-btn px-4 py-2 rounded-xl font-semibold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer transition-all shrink-0 flex items-center gap-1.5"
-              >
-                <i class="fa-solid fa-star text-purple-400"></i>
-                <span>Top Rated</span>
-              </button>
-              <button 
-                id="filter-chip-popular"
-                onclick="setAnimeCatalogCategory('popular')" 
-                class="catalog-filter-btn px-4 py-2 rounded-xl font-semibold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer transition-all shrink-0 flex items-center gap-1.5"
-              >
-                <i class="fa-solid fa-rocket text-purple-400"></i>
-                <span>Popular</span>
-              </button>
-              <button 
-                id="filter-chip-action"
-                onclick="setAnimeCatalogGenre('Action')" 
-                class="catalog-filter-btn px-4 py-2 rounded-xl font-semibold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer transition-all shrink-0 flex items-center gap-1.5"
-              >
-                <i class="fa-solid fa-bolt text-purple-400"></i>
-                <span>Action</span>
-              </button>
-              <button 
-                id="filter-chip-scifi"
-                onclick="setAnimeCatalogGenre('Sci-Fi')" 
-                class="catalog-filter-btn px-4 py-2 rounded-xl font-semibold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer transition-all shrink-0 flex items-center gap-1.5"
-              >
-                <i class="fa-solid fa-atom text-purple-400"></i>
-                <span>Sci-Fi</span>
-              </button>
-              <button 
-                id="filter-chip-fantasy"
-                onclick="setAnimeCatalogGenre('Fantasy')" 
-                class="catalog-filter-btn px-4 py-2 rounded-xl font-semibold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer transition-all shrink-0 flex items-center gap-1.5"
-              >
-                <i class="fa-solid fa-wand-sparkles text-purple-400"></i>
-                <span>Fantasy</span>
-              </button>
-              <button 
-                id="filter-chip-romance"
-                onclick="setAnimeCatalogGenre('Romance')" 
-                class="catalog-filter-btn px-4 py-2 rounded-xl font-semibold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer transition-all shrink-0 flex items-center gap-1.5"
-              >
-                <i class="fa-solid fa-heart text-purple-400"></i>
-                <span>Romance</span>
-              </button>
-              <button 
-                id="filter-chip-comedy"
-                onclick="setAnimeCatalogGenre('Comedy')" 
-                class="catalog-filter-btn px-4 py-2 rounded-xl font-semibold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer transition-all shrink-0 flex items-center gap-1.5"
-              >
-                <i class="fa-solid fa-face-laugh-squint text-purple-400"></i>
-                <span>Comedy</span>
-              </button>
             </div>
 
           </div>
@@ -5141,25 +5077,32 @@
     }
     window.updateGlobalChatOnlineCount = updateGlobalChatOnlineCount;
 
+    function getContinueWatchingStorageKey() {
+      const uid = auth?.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser.uid : '';
+      const uname = (!AppState.isGuest && AppState.user?.username) ? AppState.user.username.toLowerCase().trim() : '';
+      const account = uname || uid;
+      return account ? `soranix_continue_${account}` : 'soranix_continue_guest';
+    }
+
     function getContinueWatchingList() {
-      const storageKey = (!AppState.isGuest && AppState.user?.username)
-        ? `soranix_continue_${AppState.user.username.toLowerCase()}`
-        : 'soranix_continue_guest';
+      const primaryKey = getContinueWatchingStorageKey();
+      const uid = auth?.currentUser && !auth.currentUser.isAnonymous ? auth.currentUser.uid : '';
+      const uidKey = uid ? `soranix_continue_${uid}` : '';
       try {
-        const raw = localStorage.getItem(storageKey);
-        return raw ? JSON.parse(raw) : [];
+        const raw = localStorage.getItem(primaryKey) || (uidKey && uidKey !== primaryKey ? localStorage.getItem(uidKey) : '');
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
       } catch (e) {
         return [];
       }
     }
 
     function removeContinueWatchingItem(event, animeId) {
-      event.stopPropagation();
-      const storageKey = (!AppState.isGuest && AppState.user?.username)
-        ? `soranix_continue_${AppState.user.username.toLowerCase()}`
-        : 'soranix_continue_guest';
+      if (event) event.stopPropagation();
+      const storageKey = getContinueWatchingStorageKey();
+      const numId = Number(animeId);
       try {
-        const list = getContinueWatchingList().filter(item => item.animeId !== animeId);
+        const list = getContinueWatchingList().filter(item => Number(item.animeId) !== numId);
         localStorage.setItem(storageKey, JSON.stringify(list));
         renderContinueWatchingUI();
         showToast('Removed from continue watching', 'info');
@@ -5167,38 +5110,147 @@
     }
     window.removeContinueWatchingItem = removeContinueWatchingItem;
 
+    function buildAnimeObjectFromContinueItem(item) {
+      if (!item) return null;
+      if (item.snapshot && item.snapshot.id) {
+        return item.snapshot;
+      }
+      const id = Number(item.animeId) || 0;
+      const titleText = item.title || 'Anime Series';
+      return {
+        id,
+        title: { english: titleText, romaji: titleText, native: '' },
+        coverImage: {
+          extraLarge: item.coverImage || 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80',
+          large: item.coverImage || 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=400&q=80'
+        },
+        bannerImage: item.bannerImage || item.coverImage || 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1600&q=80',
+        episodes: Number(item.totalEpisodes) || 12,
+        averageScore: Number(item.averageScore) || 85,
+        status: 'AIRING',
+        genres: Array.isArray(item.genres) && item.genres.length ? item.genres : ['Anime'],
+        studios: { nodes: [{ name: 'Soranix' }] },
+        description: item.description || `Resume ${titleText} from Episode ${item.episodeNumber || 1}.`
+      };
+    }
+
     function saveContinueWatching(anime, episodeNumber, currentTime = 0, duration = 0) {
       if (!anime) return;
-      const storageKey = (!AppState.isGuest && AppState.user?.username)
-        ? `soranix_continue_${AppState.user.username.toLowerCase()}`
-        : 'soranix_continue_guest';
+      const numericId = Number(anime.id);
+      if (!Number.isFinite(numericId) || numericId <= 0) return;
+      const storageKey = getContinueWatchingStorageKey();
       try {
         const list = getContinueWatchingList();
-        const existingIdx = list.findIndex(item => item.animeId === anime.id);
-        const percent = duration > 0 ? Math.min(100, Math.max(1, Math.round((currentTime / duration) * 100))) : Math.min(100, Math.max(1, Math.round((episodeNumber / (anime.episodes || 12)) * 100)));
+        const existingIdx = list.findIndex(item => Number(item.animeId) === numericId);
+        const totalEps = Number(anime.episodes) || 12;
+        const epNum = Math.max(1, Number(episodeNumber) || 1);
+        const percent = duration > 0
+          ? Math.min(100, Math.max(1, Math.round((currentTime / duration) * 100)))
+          : (existingIdx >= 0 && list[existingIdx].episodeNumber === epNum && list[existingIdx].percent ? list[existingIdx].percent : Math.min(100, Math.max(2, Math.round((epNum / totalEps) * 100))));
+        const displayTitle = anime.title?.english || anime.title?.romaji || 'Anime';
+        const coverUrl = anime.coverImage?.extraLarge || anime.coverImage?.large || '';
+        const bannerUrl = anime.bannerImage || coverUrl;
         const newItem = {
-          animeId: anime.id,
-          title: anime.title?.english || anime.title?.romaji || 'Anime',
-          coverImage: anime.coverImage?.extraLarge || anime.coverImage?.large || '',
-          bannerImage: anime.bannerImage || '',
-          episodeNumber: episodeNumber || 1,
-          totalEpisodes: anime.episodes || 12,
-          currentTime: Math.round(currentTime || 0),
-          duration: Math.round(duration || 0),
+          animeId: numericId,
+          title: displayTitle,
+          coverImage: coverUrl,
+          bannerImage: bannerUrl,
+          episodeNumber: epNum,
+          totalEpisodes: totalEps,
+          currentTime: Math.max(0, Math.round(currentTime || 0)),
+          duration: Math.max(0, Math.round(duration || 0)),
           percent,
-          updatedAt: Date.now()
+          updatedAt: Date.now(),
+          snapshot: {
+            id: numericId,
+            idMal: anime.idMal || null,
+            title: anime.title || { english: displayTitle, romaji: displayTitle },
+            coverImage: anime.coverImage || { extraLarge: coverUrl, large: coverUrl },
+            bannerImage: bannerUrl,
+            episodes: totalEps,
+            averageScore: anime.averageScore || 85,
+            status: anime.status || 'AIRING',
+            format: anime.format || 'TV',
+            seasonYear: anime.seasonYear || anime.startDate?.year || null,
+            genres: Array.isArray(anime.genres) ? anime.genres.slice(0, 4) : [],
+            studios: anime.studios || { nodes: [{ name: 'Soranix' }] },
+            description: String(anime.description || '').slice(0, 400)
+          }
         };
         if (existingIdx >= 0) {
-          list[existingIdx] = newItem;
-        } else {
-          list.unshift(newItem);
+          list.splice(existingIdx, 1);
         }
+        list.unshift(newItem);
         const trimmed = list.slice(0, 8);
         localStorage.setItem(storageKey, JSON.stringify(trimmed));
-        renderContinueWatchingUI();
+
+        const playerModal = $('anime-video-player-modal');
+        const isPlayerOpen = playerModal && !playerModal.classList.contains('hidden');
+        if (!isPlayerOpen) {
+          renderContinueWatchingUI();
+        }
       } catch (e) {}
     }
     window.saveContinueWatching = saveContinueWatching;
+
+    async function enrichContinueWatchingAnime(animeId) {
+      try {
+        const res = await fetch('https://graphql.anilist.co', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            query: `query ($id: Int) { Media(id: $id, type: ANIME) { id idMal title { romaji english native } description coverImage { extraLarge large } bannerImage episodes averageScore status format seasonYear genres studios(isMain: true) { nodes { name } } } }`,
+            variables: { id: Number(animeId) }
+          })
+        });
+        if (!res.ok) return null;
+        const json = await res.json();
+        const media = json?.data?.Media;
+        if (!media) return null;
+        const normalized = {
+          ...media,
+          episodes: media.episodes || 12,
+          description: media.description ? media.description.replace(/<[^>]*>?/gm, '') : ''
+        };
+        if (Array.isArray(AppState.animeCatalog) && !AppState.animeCatalog.some(a => Number(a?.id) === Number(normalized.id))) {
+          AppState.animeCatalog.push(normalized);
+        }
+        return normalized;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function openContinueWatchingItem(animeId, episodeNumber = 1, currentTime = 0) {
+      const numericId = Number(animeId);
+      const list = getContinueWatchingList();
+      const savedItem = list.find(entry => Number(entry.animeId) === numericId);
+      let anime = findAnimeById(numericId);
+
+      if (!anime && savedItem) {
+        anime = buildAnimeObjectFromContinueItem(savedItem);
+        if (anime && Array.isArray(AppState.animeCatalog)) {
+          AppState.animeCatalog.push(anime);
+        }
+      }
+
+      if (!anime) {
+        showToast('Loading anime details...', 'info');
+        enrichContinueWatchingAnime(numericId).then((fetched) => {
+          if (fetched) {
+            launchAnimePlayer(fetched, Number(episodeNumber) || 1, Number(currentTime) || 0);
+          } else {
+            showToast('Could not open this anime entry.', 'error');
+          }
+        });
+        return;
+      }
+
+      const targetEpisode = Number(episodeNumber || savedItem?.episodeNumber || 1) || 1;
+      const targetResume = Number(currentTime ?? savedItem?.currentTime ?? 0) || 0;
+      launchAnimePlayer(anime, targetEpisode, targetResume);
+    }
+    window.openContinueWatchingItem = openContinueWatchingItem;
 
     function renderContinueWatchingUI() {
       const section = $('continue-watching-section');
@@ -5212,27 +5264,39 @@
         return;
       }
 
-      grid.innerHTML = list.map(item => `
-        <div onclick="launchAnimePlayer(${item.animeId}, ${item.episodeNumber}, ${item.currentTime || 0})" class="glass-card rounded-2xl p-3 border border-white/10 hover:border-purple-500/40 transition-all cursor-pointer flex items-center gap-3.5 group relative shrink-0 w-[270px] sm:w-[290px]">
-          <button type="button" onclick="removeContinueWatchingItem(event, ${item.animeId})" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/80 hover:bg-red-600 text-slate-300 hover:text-white flex items-center justify-center text-xs transition-all opacity-80 sm:opacity-0 sm:group-hover:opacity-100 cursor-pointer z-10" title="Remove">
+      grid.innerHTML = list.map(item => {
+        const animeId = Number(item.animeId) || 0;
+        const epNum = Math.max(1, Number(item.episodeNumber) || 1);
+        const resumeSec = Math.max(0, Number(item.currentTime) || 0);
+        const pct = Math.min(100, Math.max(2, Number(item.percent) || 10));
+        return `
+        <div class="glass-card rounded-2xl border border-white/10 hover:border-purple-500/40 relative shrink-0 w-[270px] sm:w-[290px] group">
+          <button
+            type="button"
+            onclick="openContinueWatchingItem(${animeId}, ${epNum}, ${resumeSec})"
+            class="w-full p-3 flex items-center gap-3.5 text-left cursor-pointer rounded-2xl focus:outline-none focus:ring-2 focus:ring-purple-500/50"
+          >
+            <div class="w-16 h-20 rounded-xl bg-black/60 overflow-hidden relative shrink-0">
+              <img src="${escapeSoranixText(item.coverImage)}" class="w-full h-full object-cover" alt="${escapeSoranixText(item.title)}" onerror="this.src='https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80';" />
+              <span class="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-purple-600/90 text-white flex items-center justify-center text-[10px] shadow-md">
+                <i class="fa-solid fa-play ml-0.5"></i>
+              </span>
+            </div>
+            <div class="min-w-0 flex-1 space-y-1 pr-5">
+              <span class="text-[10px] font-mono text-purple-400 font-bold uppercase block">Resume Episode ${epNum}</span>
+              <h4 class="text-xs font-bold text-white truncate group-hover:text-purple-300 transition-colors">${escapeSoranixText(item.title)}</h4>
+              <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-1 relative">
+                <div class="h-full bg-purple-600 rounded-full" style="width: ${pct}%"></div>
+              </div>
+              <span class="text-[9px] text-slate-400 font-mono block">Episode ${epNum} &bull; ${pct}% Watched</span>
+            </div>
+          </button>
+          <button type="button" onclick="removeContinueWatchingItem(event, ${animeId})" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/80 hover:bg-red-600 text-slate-300 hover:text-white flex items-center justify-center text-xs transition-colors cursor-pointer z-20" title="Remove">
             <i class="fa-solid fa-xmark"></i>
           </button>
-          <div class="w-16 h-20 rounded-xl bg-black/60 overflow-hidden relative shrink-0">
-            <img src="${escapeSoranixText(item.coverImage)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" alt="${escapeSoranixText(item.title)}" onerror="this.src='https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80';" />
-            <div class="absolute inset-0 bg-black/30 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-              <i class="fa-solid fa-play text-white text-sm"></i>
-            </div>
-          </div>
-          <div class="min-w-0 flex-1 space-y-1">
-            <span class="text-[10px] font-mono text-purple-400 font-bold uppercase block">Resume Episode ${item.episodeNumber}</span>
-            <h4 class="text-xs font-bold text-white truncate group-hover:text-purple-300 transition-colors">${escapeSoranixText(item.title)}</h4>
-            <div class="w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-1 relative">
-              <div class="h-full bg-purple-600 rounded-full" style="width: ${item.percent || 10}%"></div>
-            </div>
-            <span class="text-[9px] text-slate-400 font-mono block">Episode ${item.episodeNumber} &bull; ${item.percent || 0}% Watched</span>
-          </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
     window.renderContinueWatchingUI = renderContinueWatchingUI;
 
@@ -5443,7 +5507,7 @@
         switchDashboardTab(tabToOpen);
         renderContinueWatchingUI();
         startWatchTracker();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }
     }
 
@@ -5458,7 +5522,7 @@
         splash.classList.add('flex');
         AppState.currentView = 'splash';
         closeGearMenu();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'auto' });
       }
     }
 
@@ -5622,7 +5686,7 @@
         renderAdminDashboard();
       }
 
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
 
     function openAdminTab() {
@@ -6404,6 +6468,7 @@
 
       renderDailyRewardsUI();
       if (typeof renderPersonalFavouriteShelves === "function") renderPersonalFavouriteShelves();
+      if (typeof renderContinueWatchingUI === "function") renderContinueWatchingUI();
       if (!AppState.isGuest) {
         renderNotificationsUI();
       }
@@ -7416,7 +7481,7 @@
       if (!ctx) return;
 
       const reducedMotion = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      const frameInterval = 1000 / 30;
+      const frameInterval = 1000 / 16;
       let stars = [];
       let width = 0;
       let height = 0;
@@ -7429,7 +7494,7 @@
         canvas.width = width;
         canvas.height = height;
 
-        const count = Math.min(Math.max(Math.floor((width * height) / 9000), 80), 180);
+        const count = Math.min(Math.max(Math.floor((width * height) / 14000), 45), 100);
         stars = [];
         for (let i = 0; i < count; i++) {
           stars.push({
@@ -7452,6 +7517,12 @@
           return;
         }
         lastFrameTime = timestamp;
+
+        const playerModal = $('anime-video-player-modal');
+        if (playerModal && !playerModal.classList.contains('hidden')) {
+          frameHandle = requestAnimationFrame(render);
+          return;
+        }
 
         ctx.clearRect(0, 0, width, height);
         for (let i = 0; i < stars.length; i++) {
@@ -10924,11 +10995,12 @@
               />
               <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
               
-              <!-- Clean Minimal Quick-Play Overlay on Hover -->
-              <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
+              <!-- Clean Minimal Quick-Play Overlay on Hover (desktop hover only) -->
+              <div class="touch-hover-overlay absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
                 <button 
+                  type="button"
                   onclick="event.stopPropagation(); launchAnimePlayer(${anime.id}, 1);" 
-                  class="w-12 h-12 rounded-full bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center text-base shadow-xl transform scale-90 group-hover:scale-100 transition-all cursor-pointer"
+                  class="w-12 h-12 rounded-full bg-purple-600 hover:bg-purple-500 text-white flex items-center justify-center text-base shadow-xl transform scale-90 group-hover:scale-100 transition-transform cursor-pointer"
                   title="Stream Series"
                 >
                   <i class="fa-solid fa-play ml-0.5"></i>
@@ -11032,7 +11104,7 @@
             <button 
               type="button" 
               onclick="removeAnimeSearchTermFromHistory(event, '${escaped}')" 
-              class="opacity-0 group-hover:opacity-100 p-1 text-slate-500 hover:text-red-400 transition-all cursor-pointer shrink-0"
+              class="p-1.5 text-slate-400 hover:text-red-400 transition-colors cursor-pointer shrink-0"
               title="Remove from history"
             >
               <i class="fa-solid fa-xmark text-xs"></i>
@@ -11130,33 +11202,11 @@
       AppState.currentAnimeSearch = '';
       AppState.currentAnimeGenre = '';
       AppState.catalogBrowseActive = false;
-      ['Action', 'Sci-Fi', 'Fantasy', 'Romance', 'Comedy'].forEach(g => {
-        const btn = $(`filter-chip-${g.toLowerCase()}`);
-        if (btn) {
-          btn.className = 'catalog-filter-btn px-4 py-2 rounded-xl font-semibold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer transition-all shrink-0 flex items-center gap-1.5';
-        }
-      });
       updateCatalogResultsVisibility();
       hideAnimeSearchHistoryDropdown();
     }
 
     function setAnimeCatalogCategory(category) {
-      const chips = [
-        { id: 'filter-chip-trending', name: 'trending' },
-        { id: 'filter-chip-top', name: 'top' },
-        { id: 'filter-chip-popular', name: 'popular' }
-      ];
-
-      chips.forEach(c => {
-        const btn = $(c.id);
-        if (!btn) return;
-        if (c.name === category) {
-          btn.className = 'catalog-filter-btn px-4 py-2 rounded-xl font-bold bg-purple-600 text-white shadow-sm cursor-pointer transition-all shrink-0 flex items-center gap-1.5';
-        } else {
-          btn.className = 'catalog-filter-btn px-4 py-2 rounded-xl font-semibold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer transition-all shrink-0 flex items-center gap-1.5';
-        }
-      });
-
       const heading = $('anime-catalog-heading');
       if (heading) {
         const map = {
@@ -11173,22 +11223,7 @@
     }
 
     function setAnimeCatalogGenre(genre) {
-      const genreChips = ['Action', 'Sci-Fi', 'Fantasy', 'Romance', 'Comedy'];
-      genreChips.forEach(g => {
-        const btn = $(`filter-chip-${g.toLowerCase()}`);
-        if (!btn) return;
-        if (AppState.currentAnimeGenre === g && genre === g) {
-          // Toggle off
-          btn.className = 'catalog-filter-btn px-4 py-2 rounded-xl font-semibold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer transition-all shrink-0 flex items-center gap-1.5';
-          AppState.currentAnimeGenre = '';
-        } else if (genre === g) {
-          btn.className = 'catalog-filter-btn px-4 py-2 rounded-xl font-bold bg-purple-600 text-white shadow-sm cursor-pointer transition-all shrink-0 flex items-center gap-1.5';
-          AppState.currentAnimeGenre = g;
-        } else {
-          btn.className = 'catalog-filter-btn px-4 py-2 rounded-xl font-semibold bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer transition-all shrink-0 flex items-center gap-1.5';
-        }
-      });
-
+      AppState.currentAnimeGenre = (AppState.currentAnimeGenre === genre) ? '' : (genre || '');
       AppState.catalogBrowseActive = Boolean(AppState.currentAnimeGenre || (AppState.currentAnimeSearch && AppState.currentAnimeSearch.trim()));
       updateCatalogResultsVisibility();
       fetchAniListCatalog({ genre: AppState.currentAnimeGenre });
@@ -11210,7 +11245,13 @@
     // ----------------------------------------------------
     function findAnimeById(id) {
       const numId = Number(id);
-      if (!Number.isFinite(numId)) return null;
+      if (!Number.isFinite(numId) || numId <= 0) return null;
+      if (AppState.activePlayerAnime && Number(AppState.activePlayerAnime.id) === numId) {
+        return AppState.activePlayerAnime;
+      }
+      if (AppState.activeAnimeDetail && Number(AppState.activeAnimeDetail.id) === numId) {
+        return AppState.activeAnimeDetail;
+      }
       const catalogMatch = (Array.isArray(AppState.animeCatalog) ? AppState.animeCatalog : []).find(a => Number(a?.id) === numId);
       if (catalogMatch) return catalogMatch;
       const baselineMatch = (Array.isArray(BASELINE_ANIME_CATALOG) ? BASELINE_ANIME_CATALOG : []).find(a => Number(a?.id) === numId);
@@ -11218,7 +11259,22 @@
       const featuredMatch = (typeof FEATURED_HERO_ANIME_LIST !== 'undefined' && Array.isArray(FEATURED_HERO_ANIME_LIST))
         ? FEATURED_HERO_ANIME_LIST.find(a => Number(a?.id) === numId)
         : null;
-      return featuredMatch || null;
+      if (featuredMatch) return featuredMatch;
+      if (typeof getContinueWatchingList === 'function') {
+        const continueMatch = getContinueWatchingList().find(item => Number(item?.animeId) === numId);
+        if (continueMatch) {
+          return buildAnimeObjectFromContinueItem(continueMatch);
+        }
+      }
+      if (typeof getFavoritesList === 'function') {
+        const favMatch = getFavoritesList().find(item => Number(item?.id) === numId);
+        if (favMatch) return favMatch;
+      }
+      if (typeof getAnimeWatchlist === 'function') {
+        const watchMatch = getAnimeWatchlist().find(item => Number(item?.id) === numId);
+        if (watchMatch) return watchMatch;
+      }
+      return null;
     }
 
     function openAnimeDetailModal(id) {
@@ -12487,6 +12543,7 @@
       if (reactPlayerRoot && window.SoranixHlsBridge) {
         reactPlayerRoot.classList.remove('hidden');
         setPlayerWatchState(true);
+        saveContinueWatching(anime, episode, resumeTime || 0, 0);
         mountActiveVideoPlayer(reactPlayerRoot, anime, displayTitle, episode, resumeTime || 0, serverOverride);
         showToast(`Streaming ${displayTitle} - Episode ${episode}`, 'info');
       } else {
@@ -12592,16 +12649,19 @@
       setPlayerWatchState(false);
     }
 
-    function launchAnimePlayer(animeId, episode = 1, resumeTime = 0) {
-      const anime = findAnimeById(animeId);
-      if (!anime) return;
+    function launchAnimePlayer(animeOrId, episode = 1, resumeTime = 0) {
+      const anime = (animeOrId && typeof animeOrId === 'object') ? animeOrId : findAnimeById(animeOrId);
+      if (!anime) {
+        showToast('Could not locate anime details.', 'error');
+        return;
+      }
 
       AppState.activePlayerAnime = anime;
-      AppState.activePlayerEpisode = episode;
-      const title = anime.title.english || anime.title.romaji || 'Anime';
+      AppState.activePlayerEpisode = Number(episode) || 1;
+      const title = anime.title?.english || anime.title?.romaji || 'Anime';
       AppState.activePlayerAnimeTitle = title;
 
-      updatePlayerEpisodeSelect(anime, episode);
+      updatePlayerEpisodeSelect(anime, AppState.activePlayerEpisode);
 
       const video = $('soranix-html5-video');
       if (video) {
@@ -12611,7 +12671,7 @@
         }
       }
 
-      playAnimeEpisode(title, episode, null, resumeTime);
+      playAnimeEpisode(title, AppState.activePlayerEpisode, null, resumeTime);
       ensureAnimeEpisodesFetched(anime);
     }
 
@@ -12660,6 +12720,7 @@
         modal.classList.add('hidden');
         document.body.style.overflow = '';
       }
+      renderContinueWatchingUI();
     }
 
     // ----------------------------------------------------
@@ -14367,6 +14428,7 @@
     window.removeAnimeFromPersonalList = removeAnimeFromPersonalList;
     window.playAnimeEpisode = playAnimeEpisode;
     window.launchAnimePlayer = launchAnimePlayer;
+    window.openContinueWatchingItem = openContinueWatchingItem;
     window.closeAnimePlayerModal = closeAnimePlayerModal;
     window.handlePlayerServerChange = handlePlayerServerChange;
     window.handleServerStreamFailure = handleServerStreamFailure;

@@ -111,7 +111,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const applyInitialTime = useCallback(() => {
     if (appliedInitialTimeRef.current) return;
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || video.readyState < 1) return;
     if (typeof initialTime === 'number' && initialTime > 0) {
       try {
         video.currentTime = initialTime;
@@ -119,6 +119,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       } catch {
         // ignore seek exception before buffer ready
       }
+    } else {
+      appliedInitialTimeRef.current = true;
     }
   }, [initialTime]);
 
@@ -555,6 +557,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           playsInline
           crossOrigin="anonymous"
           poster={poster}
+          onLoadedMetadata={() => applyInitialTime()}
           onPlay={() => onPlayStateChange?.(true)}
           onPause={() => onPlayStateChange?.(false)}
           onWaiting={() => setBuffering(true)}
