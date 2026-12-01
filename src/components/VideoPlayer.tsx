@@ -99,6 +99,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const lastTapXRef = useRef(0);
   const [seekToast, setSeekToast] = useState<{ text: string; side: 'left' | 'right' } | null>(null);
   const seekToastTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const singleClickTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const triggerSeekFeedback = useCallback((text: string, side: 'left' | 'right') => {
     if (seekToastTimerRef.current) clearTimeout(seekToastTimerRef.current);
@@ -609,6 +610,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             onEnded?.();
           }}
           onDoubleClick={(e) => {
+            if (singleClickTimerRef.current) {
+              clearTimeout(singleClickTimerRef.current);
+              singleClickTimerRef.current = null;
+            }
             const video = videoRef.current;
             if (!video) return;
             const rect = e.currentTarget.getBoundingClientRect();
@@ -622,13 +627,20 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
             }
           }}
           onClick={() => {
-            const video = videoRef.current;
-            if (!video) return;
-            if (video.paused) {
-              video.play().catch(() => {});
-            } else {
-              video.pause();
+            if (singleClickTimerRef.current) {
+              clearTimeout(singleClickTimerRef.current);
+              singleClickTimerRef.current = null;
             }
+            singleClickTimerRef.current = setTimeout(() => {
+              singleClickTimerRef.current = null;
+              const video = videoRef.current;
+              if (!video) return;
+              if (video.paused) {
+                video.play().catch(() => {});
+              } else {
+                video.pause();
+              }
+            }, 260);
           }}
         >
           {proxiedSubtitles.map((sub, idx) => (

@@ -26,7 +26,30 @@
   <!-- Tailwind CSS v4 Stylesheet -->
   <link rel="stylesheet" href="/src/index.css" />
 
-
+  <script>
+    // Suppress HMR WebSocket reconnection errors in the AI Studio preview environment
+    window.addEventListener('unhandledrejection', function(event) {
+      var reason = event.reason;
+      var str = String((reason && (reason.message || reason.stack || reason)) || '');
+      if (str.indexOf('WebSocket') !== -1 || str.indexOf('vite:ws') !== -1 || str.indexOf('@vite/client') !== -1 || str.indexOf('closed without opened') !== -1) {
+        event.preventDefault();
+        if (typeof event.stopImmediatePropagation === 'function') {
+          event.stopImmediatePropagation();
+        }
+        return;
+      }
+    }, true);
+    window.addEventListener('error', function(event) {
+      var str = String(event.message || event.filename || '');
+      if (str.indexOf('WebSocket') !== -1 || str.indexOf('vite:ws') !== -1 || str.indexOf('@vite/client') !== -1 || str.indexOf('closed without opened') !== -1) {
+        event.preventDefault();
+        if (typeof event.stopImmediatePropagation === 'function') {
+          event.stopImmediatePropagation();
+        }
+        return;
+      }
+    }, true);
+  </script>
 
   <!-- FontAwesome 6 Icons CDN -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -808,9 +831,28 @@
     #player-viewport-container #player-gesture-layer { z-index: 18 !important; }
     #player-viewport-container #player-center-play-overlay { z-index: 24 !important; }
     #player-viewport-container #player-fallback-backdrop { z-index: 26 !important; }
+    #player-viewport-container #player-seek-ripple-left,
+    #player-viewport-container #player-seek-ripple-right,
+    #player-viewport-container #player-seek-toast { z-index: 28 !important; pointer-events: none !important; }
     #player-viewport-container #player-skip-intro-btn { z-index: 32 !important; }
     #player-viewport-container #player-controls-overlay { z-index: 35 !important; }
     #player-viewport-container #player-up-next-overlay { z-index: 45 !important; }
+    @keyframes seekRipplePulseLeft {
+      0% { opacity: 0; transform: scale(0.9) translateX(12px); }
+      50% { opacity: 1; transform: scale(1.05) translateX(-4px); }
+      100% { opacity: 1; transform: scale(1) translateX(0); }
+    }
+    @keyframes seekRipplePulseRight {
+      0% { opacity: 0; transform: scale(0.9) translateX(-12px); }
+      50% { opacity: 1; transform: scale(1.05) translateX(4px); }
+      100% { opacity: 1; transform: scale(1) translateX(0); }
+    }
+    .seek-active-left {
+      animation: seekRipplePulseLeft 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .seek-active-right {
+      animation: seekRipplePulseRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
     #hero-carousel-dots, #anime-hero-banner > button[title*="Anime (3s Auto-Preview)"] { display: none !important; }
     @media (max-width: 767px) {
       #anime-video-player-modal { border-radius: 0 !important; }
@@ -1172,13 +1214,49 @@
             <!-- 3. Multi-Source HLS React VideoPlayer Mount -->
             <div id="soranix-react-player-root" class="absolute inset-0 z-[1] hidden bg-black"></div>
 
-            <!-- Interactive Click & Double-Tap Gesture Surface -->
+            <!-- Interactive Click & Double-Tap Gesture Surface (Mobile & Desktop) -->
             <div
               id="player-gesture-layer"
-              class="absolute inset-0 z-[18] cursor-pointer"
+              class="absolute inset-0 z-[18] cursor-pointer select-none touch-manipulation"
               onclick="handlePlayerCanvasClick(event)"
               ondblclick="handleViewportDoubleClick(event)"
+              ontouchstart="handleGestureTouchStart(event)"
+              ontouchmove="handleGestureTouchMove(event)"
+              ontouchend="handleGestureTouchEnd(event)"
+              ontouchcancel="handleGestureTouchCancel(event)"
             ></div>
+
+            <!-- Left Double-Tap Seek Ripple Overlay (-10s) -->
+            <div
+              id="player-seek-ripple-left"
+              class="pointer-events-none absolute inset-y-0 left-0 w-[45%] z-[28] flex items-center justify-center overflow-hidden opacity-0 transition-opacity duration-300 select-none"
+            >
+              <div class="absolute inset-0 bg-gradient-to-r from-purple-700/40 via-purple-900/20 to-transparent rounded-r-full"></div>
+              <div class="relative z-10 flex flex-col items-center justify-center gap-1.5 text-white transform -translate-x-3 transition-transform">
+                <div class="flex items-center gap-1.5 text-2xl sm:text-3xl text-purple-300">
+                  <i class="fa-solid fa-angles-left"></i>
+                </div>
+                <span id="player-seek-ripple-left-text" class="text-xs sm:text-sm font-mono font-extrabold tracking-wider bg-black/80 px-3.5 py-1 rounded-full border border-purple-500/50 shadow-[0_0_15px_rgba(133,0,255,0.4)] text-purple-200 whitespace-nowrap">
+                  -10 SECONDS
+                </span>
+              </div>
+            </div>
+
+            <!-- Right Double-Tap Seek Ripple Overlay (+10s) -->
+            <div
+              id="player-seek-ripple-right"
+              class="pointer-events-none absolute inset-y-0 right-0 w-[45%] z-[28] flex items-center justify-center overflow-hidden opacity-0 transition-opacity duration-300 select-none"
+            >
+              <div class="absolute inset-0 bg-gradient-to-l from-purple-700/40 via-purple-900/20 to-transparent rounded-l-full"></div>
+              <div class="relative z-10 flex flex-col items-center justify-center gap-1.5 text-white transform translate-x-3 transition-transform">
+                <div class="flex items-center gap-1.5 text-2xl sm:text-3xl text-purple-300">
+                  <i class="fa-solid fa-angles-right"></i>
+                </div>
+                <span id="player-seek-ripple-right-text" class="text-xs sm:text-sm font-mono font-extrabold tracking-wider bg-black/80 px-3.5 py-1 rounded-full border border-purple-500/50 shadow-[0_0_15px_rgba(133,0,255,0.4)] text-purple-200 whitespace-nowrap">
+                  +10 SECONDS
+                </span>
+              </div>
+            </div>
 
             <!-- Seek Toast Feedback (-10s / +10s) -->
             <div
@@ -2307,7 +2385,7 @@
     <!-- -------------------------------------------------------- -->
     <!-- 2. MAIN DASHBOARD CONTENT AREA                           -->
     <!-- -------------------------------------------------------- -->
-    <div class="flex-1 flex flex-col min-h-screen overflow-y-auto pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] md:pb-6 max-w-full overflow-x-hidden">
+    <div class="flex-1 flex flex-col min-h-screen overflow-y-auto pb-0 max-w-full overflow-x-hidden">
       
       <!-- Top Bar Header -->
       <header class="w-full h-16 border-b border-glassBorder glass-panel sticky top-0 z-20 px-3 sm:px-6 md:px-8 flex items-center justify-between gap-2">
@@ -2905,6 +2983,30 @@
               </div>
               <div id="home-favourites-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3.5 sm:gap-4"></div>
             </section>
+
+            <!-- 5. Report Bug Section on Dashboard (Terminal Section) -->
+            <div id="home-report-bug-section" class="glass-card rounded-3xl p-5 sm:p-6 border border-white/10 hover:border-red-500/40 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-6">
+              <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-red-950/70 border border-red-500/40 flex items-center justify-center text-red-400 text-2xl shrink-0 shadow-sm">
+                  <i class="fa-solid fa-bug"></i>
+                </div>
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h4 class="text-sm sm:text-base font-bold text-white font-display">Spotted a Bug or System Glitch?</h4>
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-red-950 text-red-300 border border-red-500/30 uppercase">Support Station</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-1">Found a video playback glitch, visual flaw, or feature error? Send a direct transmission to the admin team.</p>
+                </div>
+              </div>
+              <button 
+                type="button" 
+                onclick="openBugReportModal()" 
+                class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-2 shadow-[0_0_15px_rgba(239,68,68,0.35)] hover:scale-105 active:scale-95 shrink-0"
+              >
+                <i class="fa-solid fa-bug text-xs"></i>
+                <span>Report Bug</span>
+              </button>
+            </div>
           </div>
 
         </div>
@@ -3476,9 +3578,9 @@
           <div>
             <h2 class="text-2xl font-display font-extrabold text-white flex items-center gap-2.5">
               <span>Cosmic Shop</span>
-              <span class="text-xs px-2.5 py-0.5 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-500/40 font-mono">105+ Items</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-500/40 font-mono">86 Items</span>
             </h2>
-            <p class="text-xs text-slate-400">Unlock decorative avatar frames, cosmic banners, name glows, chat badges, anime stickers, and audio SFX</p>
+            <p class="text-xs text-slate-400">Unlock decorative avatar frames, cosmic banners, name glows, chat badges, and anime stickers</p>
           </div>
           <div class="flex items-center gap-3">
             <div class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-950/40 border border-amber-500/30 text-xs font-bold text-amber-300 shadow-[0_0_15px_rgba(245,158,11,0.2)]">
@@ -3493,7 +3595,7 @@
           <!-- Categories Bar -->
           <div class="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-thin">
             <button onclick="filterShopCategory('all')" id="shop-cat-all" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-purple-600 text-white shadow-sm cursor-pointer whitespace-nowrap">
-              All Items (95)
+              All Items (86)
             </button>
             <button onclick="filterShopCategory('frame')" id="shop-cat-frame" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white bg-white/[0.04] hover:bg-white/10 cursor-pointer whitespace-nowrap">
               <i class="fa-solid fa-circle-notch text-cyan-400 mr-1"></i> PFP Frames (26)
@@ -3509,9 +3611,6 @@
             </button>
             <button onclick="filterShopCategory('sticker')" id="shop-cat-sticker" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white bg-white/[0.04] hover:bg-white/10 cursor-pointer whitespace-nowrap">
               <i class="fa-solid fa-face-smile text-emerald-400 mr-1"></i> Stickers (15)
-            </button>
-            <button onclick="filterShopCategory('audio')" id="shop-cat-audio" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white bg-white/[0.04] hover:bg-white/10 cursor-pointer whitespace-nowrap">
-              <i class="fa-solid fa-volume-high text-yellow-400 mr-1"></i> Audio SFX (9)
             </button>
           </div>
 
@@ -4291,15 +4390,15 @@
       </section>
 
       <!-- Bottom Footer -->
-      <footer class="mt-auto w-full py-6 px-4 sm:px-8 border-t border-glassBorder glass-panel flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <footer id="dashboard-footer" class="mt-auto w-full py-5 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-5 px-4 sm:px-8 border-t border-glassBorder glass-panel flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 shrink-0">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-atom text-accent"></i>
           <span>&copy; 2026 Soranix &bull; The Ultimate Galaxy of Anime</span>
         </div>
         <div class="flex items-center gap-4">
           <button onclick="openBugReportModal()" class="text-slate-400 hover:text-white transition-colors cursor-pointer flex items-center gap-1.5">
-            <i class="fa-solid fa-triangle-exclamation text-amber-400"></i>
-            <span>Report Issue</span>
+            <i class="fa-solid fa-bug text-red-400"></i>
+            <span>Report Bug</span>
           </button>
           <span class="text-slate-600">&bull;</span>
           <button onclick="returnToSplash()" class="text-slate-400 hover:text-white transition-colors cursor-pointer">
@@ -5218,7 +5317,7 @@
       <form onsubmit="handleBugSubmit(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Issue Category</label>
-          <select class="w-full p-2.5 text-xs bg-[#07050e] border border-purple-500/30 rounded-xl text-white focus:outline-none focus:border-purple-400">
+          <select id="bug-report-category" class="w-full p-2.5 text-xs bg-[#07050e] border border-purple-500/30 rounded-xl text-white focus:outline-none focus:border-purple-400">
             <option>Video Buffering / Playback Glitch</option>
             <option>Subtitle Sync or Missing Language</option>
             <option>Audio Track Desynchronization</option>
@@ -5244,6 +5343,10 @@
   <!-- ========================================================== -->
   <script>
     window.onerror = function(message, source, lineno, colno, error) {
+      var str = String(message || source || '');
+      if (str.indexOf('WebSocket') !== -1 || str.indexOf('vite:ws') !== -1 || str.indexOf('@vite/client') !== -1 || str.indexOf('closed without opened') !== -1) {
+        return true;
+      }
       console.error("Global App Error:", message, source, lineno, colno, error);
     };
   </script>
@@ -5750,12 +5853,21 @@
     window.renderContinueWatchingUI = renderContinueWatchingUI;
 
     function handleViewportDoubleClick(e) {
-      const rect = e.currentTarget.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      if (x > rect.width / 2) {
-        seekVideoRelative(10);
+      if (e) e.stopPropagation();
+      if (typeof triggerDoubleTapSeek === 'function') {
+        const target = (e && e.currentTarget) || $('player-gesture-layer') || document.body;
+        const rect = target.getBoundingClientRect();
+        const x = (e && e.clientX ? e.clientX : 0) - rect.left;
+        const side = x > (rect.width / 2) ? 'right' : 'left';
+        triggerDoubleTapSeek(side);
       } else {
-        seekVideoRelative(-10);
+        const rect = e.currentTarget.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        if (x > rect.width / 2) {
+          seekVideoRelative(10);
+        } else {
+          seekVideoRelative(-10);
+        }
       }
     }
     window.handleViewportDoubleClick = handleViewportDoubleClick;
@@ -8729,16 +8841,6 @@
       { id: 'pack_power', name: 'Over 9000 Power Pack', category: 'sticker', cost: 250, icon: 'fa-solid fa-bolt', desc: 'Crushing scouters, energy charge flashes, and crater cracks.' },
       { id: 'pack_victory', name: 'Anime Victory Peace', category: 'sticker', cost: 150, icon: 'fa-solid fa-hand-peace', desc: 'Double peace sign, winks, and confetti celebration bursts.' },
 
-      // CATEGORY 7: AUDIO SFX (9 items)
-      { id: 'audio_coin', name: '8-Bit Stardust Coin SFX', category: 'audio', cost: 0, sfxType: 'coin', icon: 'fa-solid fa-volume-high', desc: 'Nostalgic dual-tone retro arcade chime on actions and claims.' },
-      { id: 'audio_level_up', name: 'Level Up Grand Fanfare', category: 'audio', cost: 200, sfxType: 'level_up', icon: 'fa-solid fa-music', desc: 'Triumphant rising 4-note chord fanfare upon leveling up.' },
-      { id: 'audio_sword', name: 'Katana Sword Slash', category: 'audio', cost: 250, sfxType: 'sword', icon: 'fa-solid fa-khanda', desc: 'Synthesized high-speed wind slicing blade strike.' },
-      { id: 'audio_power_up', name: 'Saiyan Ki Blast SFX', category: 'audio', cost: 250, sfxType: 'power_up', icon: 'fa-solid fa-burst', desc: 'Surging frequency ramp of explosive inner martial power.' },
-      { id: 'audio_laser', name: 'Sci-Fi Laser Cannon', category: 'audio', cost: 200, sfxType: 'laser', icon: 'fa-solid fa-crosshairs', desc: 'Sharp downward photon beam blast on sending transmissions.' },
-      { id: 'audio_bell', name: 'Zen Lofi Temple Bell', category: 'audio', cost: 200, sfxType: 'bell', icon: 'fa-solid fa-bell', desc: 'Harmonic resonant bell chime echoing into peaceful quiet.' },
-      { id: 'audio_click', name: 'Glass Crystal Tap SFX', category: 'audio', cost: 150, sfxType: 'click', icon: 'fa-solid fa-hand-pointer', desc: 'Soft satisfying haptic click on glass UI elements.' },
-      { id: 'audio_warp', name: 'Hyperdrive Warp Pulse', category: 'audio', cost: 300, sfxType: 'power_up', icon: 'fa-solid fa-space-shuttle', desc: 'Resonant sub-bass warp distortion entering lightspeed.' },
-      { id: 'audio_fanfare', name: 'Galactic Victory Chime', category: 'audio', cost: 350, sfxType: 'level_up', icon: 'fa-solid fa-trophy', desc: 'Glorious arpeggiated orchestral synthesizer triumph.' }
     ];
     const SHOP_CATALOG = COSMIC_SHOP_CATALOG;
 
@@ -12666,19 +12768,154 @@
       }
     }
 
-    function handlePlayerViewportTouch() {
-      resetPlayerControlsAutoHide();
+    let singleTapTimer = null;
+    let lastTapTimestamp = 0;
+    let lastTapSide = null;
+    let accumulatedSeekSecs = 0;
+    let lastTouchEndTime = 0;
+    let seekRippleTimer = null;
+    let playerGestureTouchStartX = 0;
+    let playerGestureTouchStartY = 0;
+    let playerGestureTouchStartTime = 0;
+    let playerGestureTouchMoved = false;
+
+    function showDoubleTapSeekRipple(side, seconds) {
+      const isRight = side === 'right';
+      const rippleEl = isRight ? $('player-seek-ripple-right') : $('player-seek-ripple-left');
+      const textEl = isRight ? $('player-seek-ripple-right-text') : $('player-seek-ripple-left-text');
+      const otherRippleEl = isRight ? $('player-seek-ripple-left') : $('player-seek-ripple-right');
+
+      if (otherRippleEl) {
+        otherRippleEl.classList.remove('opacity-100', 'seek-active-left', 'seek-active-right');
+        otherRippleEl.classList.add('opacity-0');
+      }
+
+      const totalDisplay = Math.abs(seconds);
+      if (textEl) {
+        textEl.textContent = `${isRight ? '+' : '-'}${totalDisplay} SECONDS`;
+      }
+
+      if (rippleEl) {
+        rippleEl.classList.remove('opacity-0', 'seek-active-left', 'seek-active-right');
+        void rippleEl.offsetWidth; // Force CSS animation restart
+        rippleEl.classList.add(isRight ? 'seek-active-right' : 'seek-active-left', 'opacity-100');
+
+        clearTimeout(seekRippleTimer);
+        seekRippleTimer = setTimeout(() => {
+          if (rippleEl) {
+            rippleEl.classList.remove('opacity-100', 'seek-active-left', 'seek-active-right');
+            rippleEl.classList.add('opacity-0');
+          }
+          accumulatedSeekSecs = 0;
+        }, 750);
+      }
+    }
+
+    function triggerDoubleTapSeek(side) {
+      const isRight = side === 'right';
+      const step = isRight ? 10 : -10;
+      const now = Date.now();
+
+      if (now - lastTapTimestamp < 650 && lastTapSide === side) {
+        accumulatedSeekSecs += step;
+      } else {
+        accumulatedSeekSecs = step;
+      }
+      lastTapTimestamp = now;
+      lastTapSide = side;
+
+      seekVideoRelative(step);
+      showDoubleTapSeekRipple(side, accumulatedSeekSecs);
+      showPlayerSeekToast(accumulatedSeekSecs);
+      handlePlayerViewportActivity();
+    }
+
+    function handlePlayerGestureTap(clientX, clientY, container) {
+      const target = container || $('player-gesture-layer') || document.body;
+      const rect = target.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const width = rect.width || 1;
+      const side = x > (width / 2) ? 'right' : 'left';
+      const now = Date.now();
+      const timeSinceLastTap = now - lastTapTimestamp;
+
+      // Double-tap detected if tapped within 320ms on the same half
+      if (timeSinceLastTap < 320 && lastTapSide === side) {
+        if (singleTapTimer) {
+          clearTimeout(singleTapTimer);
+          singleTapTimer = null;
+        }
+        triggerDoubleTapSeek(side);
+      } else {
+        lastTapTimestamp = now;
+        lastTapSide = side;
+        accumulatedSeekSecs = 0;
+
+        if (singleTapTimer) clearTimeout(singleTapTimer);
+        singleTapTimer = setTimeout(() => {
+          singleTapTimer = null;
+          if (hasOpenPlayerOverlayMenu()) {
+            closePlayerOverlayMenus();
+            handlePlayerViewportActivity();
+            return;
+          }
+          toggleVideoPlayback();
+          handlePlayerViewportActivity();
+        }, 260);
+      }
     }
 
     function handlePlayerCanvasClick(event) {
       if (event) event.stopPropagation();
-      if (hasOpenPlayerOverlayMenu()) {
-        closePlayerOverlayMenus();
-        handlePlayerViewportActivity();
+      // Ignore emulated mouse click generated immediately after a touch tap
+      if (Date.now() - lastTouchEndTime < 650) {
         return;
       }
-      toggleVideoPlayback();
+      const target = (event && event.currentTarget) || $('player-gesture-layer');
+      handlePlayerGestureTap(event ? event.clientX : 0, event ? event.clientY : 0, target);
+    }
+
+    function handleGestureTouchStart(e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      playerGestureTouchStartX = e.touches[0].clientX;
+      playerGestureTouchStartY = e.touches[0].clientY;
+      playerGestureTouchStartTime = Date.now();
+      playerGestureTouchMoved = false;
       handlePlayerViewportActivity();
+    }
+
+    function handleGestureTouchMove(e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      const dx = Math.abs(e.touches[0].clientX - playerGestureTouchStartX);
+      const dy = Math.abs(e.touches[0].clientY - playerGestureTouchStartY);
+      if (dx > 18 || dy > 18) {
+        playerGestureTouchMoved = true;
+      }
+    }
+
+    function handleGestureTouchEnd(e) {
+      if (playerGestureTouchMoved) return;
+      const now = Date.now();
+      if (now - playerGestureTouchStartTime > 400) return; // not a quick tap
+      
+      const touch = e.changedTouches && e.changedTouches[0];
+      if (!touch) return;
+
+      if (e.cancelable) {
+        e.preventDefault(); // prevents emulated delayed click
+      }
+      lastTouchEndTime = now;
+
+      const target = $('player-gesture-layer') || e.currentTarget;
+      handlePlayerGestureTap(touch.clientX, touch.clientY, target);
+    }
+
+    function handleGestureTouchCancel() {
+      playerGestureTouchMoved = true;
+    }
+
+    function handlePlayerViewportTouch() {
+      resetPlayerControlsAutoHide();
     }
 
     function showPlayerSeekToast(seconds) {
@@ -15653,6 +15890,14 @@
     window.handlePlayerViewportMouseLeave = handlePlayerViewportMouseLeave;
     window.handlePlayerViewportTouch = handlePlayerViewportTouch;
     window.handlePlayerCanvasClick = handlePlayerCanvasClick;
+    window.handleViewportDoubleClick = handleViewportDoubleClick;
+    window.triggerDoubleTapSeek = triggerDoubleTapSeek;
+    window.showDoubleTapSeekRipple = showDoubleTapSeekRipple;
+    window.handlePlayerGestureTap = handlePlayerGestureTap;
+    window.handleGestureTouchStart = handleGestureTouchStart;
+    window.handleGestureTouchMove = handleGestureTouchMove;
+    window.handleGestureTouchEnd = handleGestureTouchEnd;
+    window.handleGestureTouchCancel = handleGestureTouchCancel;
     window.handlePlayerScrubberHover = handlePlayerScrubberHover;
     window.hidePlayerScrubberTooltip = hidePlayerScrubberTooltip;
     window.togglePlayerOverlayMenu = togglePlayerOverlayMenu;
