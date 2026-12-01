@@ -359,7 +359,7 @@ export async function syncUserProfile(user: User): Promise<UserProfileData> {
       episodesWatched: Number(legacyProfile.episodesWatched) || 0,
       favorites: sanitizePublicFavorites(legacyProfile.favorites),
       lastClaimedDate: legacyProfile.lastClaimedDate || '',
-      inventory: Array.isArray(legacyProfile.inventory) ? legacyProfile.inventory : ['frame_galaxy', 'theme_violet', 'audio_coin'],
+      inventory: Array.isArray(legacyProfile.inventory) ? legacyProfile.inventory : ['frame_galaxy', 'audio_coin'],
       friends: Array.isArray(legacyProfile.friends) ? legacyProfile.friends : [],
       incomingRequests: [],
       outgoingRequests: [],
@@ -469,7 +469,7 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
       equippedFrame: userData.equippedFrame || 'galaxy',
       equippedNameGlow: userData.equippedNameGlow || null,
       equippedChatBadge: userData.equippedChatBadge || null,
-      inventory: Array.isArray(userData.inventory) ? userData.inventory : ['frame_galaxy', 'theme_violet', 'audio_coin'],
+      inventory: Array.isArray(userData.inventory) ? userData.inventory : ['frame_galaxy', 'audio_coin'],
       bio: String(userData.bio || '').slice(0, 500),
       animeWatched: Math.max(0, Number(userData.animeWatched) || 0),
       episodesWatched: Math.max(0, Number(userData.episodesWatched) || 0),
@@ -632,8 +632,7 @@ export async function purgeFirestoreChat(): Promise<void> {
   try {
     const chatCol = collection(db, 'globalChat');
     const snap = await getDocs(chatCol);
-    const deleteDocModule = await import('firebase/firestore');
-    const promises = snap.docs.map(d => deleteDocModule.deleteDoc(d.ref));
+    const promises = snap.docs.map(d => deleteDoc(d.ref));
     await Promise.all(promises);
   } catch (error) {
     console.warn('purgeFirestoreChat notice:', error);

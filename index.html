@@ -827,6 +827,25 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
+    /* Mobile Layout Stability & Anti-Shift Rules */
+    body {
+      overflow-x: hidden !important;
+      width: 100% !important;
+      max-width: 100vw !important;
+    }
+    .glass-card, .glass-panel {
+      backface-visibility: hidden;
+      transform: translateZ(0);
+    }
+    @media (max-width: 768px) {
+      .container, .max-w-7xl, .max-w-4xl, .max-w-6xl {
+        padding-left: 0.85rem !important;
+        padding-right: 0.85rem !important;
+      }
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
 </style>
 </head>
 <body class="relative min-h-screen bg-void text-slate-100 flex flex-col antialiased selection:bg-purple-900 selection:text-white">
@@ -3474,7 +3493,7 @@
           <!-- Categories Bar -->
           <div class="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-thin">
             <button onclick="filterShopCategory('all')" id="shop-cat-all" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-purple-600 text-white shadow-sm cursor-pointer whitespace-nowrap">
-              All Items (105)
+              All Items (95)
             </button>
             <button onclick="filterShopCategory('frame')" id="shop-cat-frame" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white bg-white/[0.04] hover:bg-white/10 cursor-pointer whitespace-nowrap">
               <i class="fa-solid fa-circle-notch text-cyan-400 mr-1"></i> PFP Frames (26)
@@ -3490,9 +3509,6 @@
             </button>
             <button onclick="filterShopCategory('sticker')" id="shop-cat-sticker" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white bg-white/[0.04] hover:bg-white/10 cursor-pointer whitespace-nowrap">
               <i class="fa-solid fa-face-smile text-emerald-400 mr-1"></i> Stickers (15)
-            </button>
-            <button onclick="filterShopCategory('theme')" id="shop-cat-theme" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white bg-white/[0.04] hover:bg-white/10 cursor-pointer whitespace-nowrap">
-              <i class="fa-solid fa-palette text-blue-400 mr-1"></i> Themes (10)
             </button>
             <button onclick="filterShopCategory('audio')" id="shop-cat-audio" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white bg-white/[0.04] hover:bg-white/10 cursor-pointer whitespace-nowrap">
               <i class="fa-solid fa-volume-high text-yellow-400 mr-1"></i> Audio SFX (9)
@@ -3652,6 +3668,15 @@
             <i class="fa-solid fa-sliders text-xs text-electricCyan"></i>
             <span>Platform &amp; Maintenance</span>
           </button>
+          <button 
+            id="admin-tab-btn-bugs"
+            onclick="switchAdminSubTab('bugs')" 
+            class="admin-subtab-btn px-4 py-2 rounded-2xl text-xs font-bold transition-all text-slate-400 hover:text-white bg-white/[0.04] hover:bg-white/10 cursor-pointer flex items-center gap-2 shrink-0 relative"
+          >
+            <i class="fa-solid fa-bug text-xs text-red-400"></i>
+            <span>Bug Reports</span>
+            <span id="admin-bugs-badge" class="px-1.5 py-0.2 rounded-full text-[9px] font-mono bg-red-600 text-white font-bold">0</span>
+          </button>
         </div>
 
         <!-- ==================================================== -->
@@ -3675,6 +3700,31 @@
           </div>
 
           <div id="admin-appeals-list-container" class="space-y-3">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- ==================================================== -->
+        <!-- SUB-PANEL 6: BUG REPORTS STATION                     -->
+        <!-- ==================================================== -->
+        <div id="admin-panel-bugs" class="space-y-4 hidden">
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-red-500/30 bg-red-950/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-red-950/80 border border-red-500/50 flex items-center justify-center text-red-400 text-2xl">
+                <i class="fa-solid fa-bug"></i>
+              </div>
+              <div>
+                <h3 class="text-base font-display font-bold text-white">System Bug Reports Station</h3>
+                <p class="text-xs text-slate-400">Review bug reports filed by members, developers, and staff. Resolve or delete reports.</p>
+              </div>
+            </div>
+            <button onclick="renderAdminBugReportsList()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white cursor-pointer transition-all flex items-center gap-1.5">
+              <i class="fa-solid fa-rotate-right text-xs"></i>
+              <span>Refresh Reports</span>
+            </button>
+          </div>
+
+          <div id="admin-bugs-list-container" class="space-y-3">
             <!-- Dynamically populated -->
           </div>
         </div>
@@ -5179,7 +5229,7 @@
 
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1.5">Details</label>
-          <textarea rows="3" required placeholder="Describe what occurred during your transmission..." class="w-full p-2.5 text-xs bg-[#07050e] border border-purple-500/30 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-purple-400 resize-none"></textarea>
+          <textarea id="bug-report-textarea" rows="3" required placeholder="Describe what occurred during your transmission..." class="w-full p-2.5 text-xs bg-[#07050e] border border-purple-500/30 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-purple-400 resize-none"></textarea>
         </div>
 
         <button type="submit" class="w-full py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-accent-glow cursor-pointer">
@@ -5770,7 +5820,7 @@
         equippedBanner: null,
         equippedNameGlow: null,
         equippedChatBadge: null,
-        inventory: ['frame_galaxy', 'theme_violet', 'audio_coin'],
+        inventory: ['frame_galaxy', 'audio_coin'],
         avatarDataUrl: null,
         bannerDataUrl: null,
         watchSecondsTotal: 0,
@@ -6561,10 +6611,13 @@
     }
 
     function saveUserToLocalStorage() {
-      if (AppState.isGuest || !AppState.currentUserKey) return;
-      const users = getUsersDB();
-      users[AppState.currentUserKey] = { ...AppState.user };
-      saveUsersDB(users);
+      if (AppState.isGuest) return;
+      const userKey = AppState.currentUserKey || (AppState.user?.username ? AppState.user.username.toLowerCase() : '') || AppState.user?.id || AppState.user?.authUid;
+      if (userKey) {
+        const users = getUsersDB();
+        users[userKey] = { ...AppState.user };
+        saveUsersDB(users);
+      }
 
       // Async sync to Firestore across all devices and browsers
       try {
@@ -7792,10 +7845,132 @@
       }
     }
 
+    function getBugReportsList() {
+      try {
+        const raw = localStorage.getItem('soranix_bug_reports');
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveBugReportsList(list) {
+      try {
+        localStorage.setItem('soranix_bug_reports', JSON.stringify(list));
+      } catch (e) {}
+    }
+
     function handleBugSubmit(e) {
       e.preventDefault();
+      if (AppState.isGuest) {
+        showToast('Please log in or sign up to submit a bug report.', 'info');
+        openAuthModal('login');
+        return;
+      }
+      const textarea = $('bug-report-textarea');
+      const msg = textarea ? textarea.value.trim() : '';
+      if (!msg) {
+        showToast('Please describe the issue or bug in detail.', 'error');
+        return;
+      }
+      const report = {
+        id: 'bug_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+        username: AppState.user.username || 'Voyager',
+        email: AppState.user.email || '',
+        role: AppState.user.staffRole || (isOwner(AppState.user) ? 'owner' : 'member'),
+        message: msg,
+        status: 'Pending',
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        timestamp: Date.now()
+      };
+      const list = getBugReportsList();
+      list.unshift(report);
+      saveBugReportsList(list);
+
       closeBugReportModal();
-      showToast('Transmission received! Bug report filed with Soranix telemetry.', 'success');
+      if (textarea) textarea.value = '';
+      showToast('Transmission received! Bug report successfully filed to Admin Station.', 'success');
+      renderAdminBugReportsList();
+    }
+
+    function renderAdminBugReportsList() {
+      const container = $('admin-bugs-list-container');
+      const badge = $('admin-bugs-badge');
+      if (!container) return;
+
+      const list = getBugReportsList();
+      const pendingCount = list.filter(b => b.status === 'Pending').length;
+      if (badge) badge.textContent = pendingCount;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="glass-card rounded-2xl p-8 text-center text-slate-400 space-y-2">
+            <i class="fa-solid fa-check-circle text-2xl text-emerald-400"></i>
+            <h4 class="text-sm font-bold text-white">No Bug Reports Filed</h4>
+            <p class="text-xs text-slate-400">All bug reports have been resolved or none have been submitted yet.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(b => {
+        const isPending = b.status === 'Pending';
+        return `
+          <div class="glass-card rounded-2xl p-4 border ${isPending ? 'border-red-500/40 bg-red-950/10' : 'border-white/5'} transition-all space-y-3">
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-red-950 border border-red-500/50 flex items-center justify-center text-red-400 font-bold text-xs shrink-0">
+                  ${(b.username || 'U')[0].toUpperCase()}
+                </div>
+                <div>
+                  <h4 class="text-xs font-bold text-white">${escapeSoranixText(b.username)} <span class="text-slate-400 font-mono">(${escapeSoranixText(b.email || b.role || 'Member')})</span></h4>
+                  <p class="text-[10px] text-slate-400 font-mono">Reported at: ${b.time || 'Just now'}</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${isPending ? 'bg-amber-950 text-amber-300 border border-amber-500/40' : 'bg-emerald-950 text-emerald-400 border border-emerald-500/40'}">
+                ${b.status}
+              </span>
+            </div>
+
+            <div class="p-3 rounded-xl bg-black/40 border border-white/5 text-xs text-slate-200 leading-relaxed font-sans">
+              <i class="fa-solid fa-bug text-red-400 mr-1.5"></i> ${escapeSoranixText(b.message)}
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button onclick="adminDeleteBugReport('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-all cursor-pointer">
+                Delete
+              </button>
+              ${isPending ? `
+                <button onclick="adminResolveBugReport('${b.id}')" class="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-md transition-all cursor-pointer flex items-center gap-1.5">
+                  <i class="fa-solid fa-check text-xs"></i>
+                  <span>Mark Resolved</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function adminResolveBugReport(bugId) {
+      if (!checkStaffActionPermission('moderator')) return;
+      const list = getBugReportsList();
+      const item = list.find(b => b.id === bugId);
+      if (item) {
+        item.status = 'Resolved';
+        saveBugReportsList(list);
+      }
+      showToast('Bug report marked as resolved.', 'success');
+      renderAdminBugReportsList();
+    }
+
+    function adminDeleteBugReport(bugId) {
+      if (!checkStaffActionPermission('moderator')) return;
+      const list = getBugReportsList().filter(b => b.id !== bugId);
+      saveBugReportsList(list);
+      showToast('Bug report removed.', 'info');
+      renderAdminBugReportsList();
     }
 
     // ----------------------------------------------------
@@ -8553,18 +8728,6 @@
       { id: 'pack_ninja', name: 'Stealth Ninja Emotes', category: 'sticker', cost: 200, icon: 'fa-solid fa-mask', desc: 'Smoke bombs, shurikens, kunai blades, and shadow clones.' },
       { id: 'pack_power', name: 'Over 9000 Power Pack', category: 'sticker', cost: 250, icon: 'fa-solid fa-bolt', desc: 'Crushing scouters, energy charge flashes, and crater cracks.' },
       { id: 'pack_victory', name: 'Anime Victory Peace', category: 'sticker', cost: 150, icon: 'fa-solid fa-hand-peace', desc: 'Double peace sign, winks, and confetti celebration bursts.' },
-
-      // CATEGORY 6: THEMES (10 items)
-      { id: 'theme_violet', name: 'Cosmic Violet Theme', category: 'theme', cost: 0, themeId: 'violet', icon: 'fa-solid fa-palette', desc: 'Default deep ultraviolet abyss palette with glowing purple nebulae.' },
-      { id: 'theme_pink', name: 'Neon Pink Theme', category: 'theme', cost: 200, themeId: 'pink', icon: 'fa-solid fa-palette', desc: 'Cyberpunk hot fuchsia and magenta glow across the dashboard.' },
-      { id: 'theme_cyan', name: 'Electric Cyan Theme', category: 'theme', cost: 200, themeId: 'cyan', icon: 'fa-solid fa-palette', desc: 'High-tech luminous turquoise and cyan sci-fi aesthetic.' },
-      { id: 'theme_gold', name: 'Solar Gold Theme', category: 'theme', cost: 250, themeId: 'gold', icon: 'fa-solid fa-palette', desc: 'Prestigious warm amber and regal gold glow accents.' },
-      { id: 'theme_emerald', name: 'Emerald Green Theme', category: 'theme', cost: 200, themeId: 'emerald', icon: 'fa-solid fa-palette', desc: 'Matrix green and alien planet bioluminescent accents.' },
-      { id: 'theme_crimson', name: 'Blood Crimson Theme', category: 'theme', cost: 350, themeId: 'crimson', icon: 'fa-solid fa-palette', desc: 'Menacing dark crimson aesthetic with fiery neon flares.' },
-      { id: 'theme_abyss', name: 'Abyssal Deep Blue Theme', category: 'theme', cost: 300, themeId: 'abyss', icon: 'fa-solid fa-palette', desc: 'Midnight ocean trench depth with cobalt crystal highlights.' },
-      { id: 'theme_sunset', name: 'Retro Sunset Theme', category: 'theme', cost: 300, themeId: 'sunset', icon: 'fa-solid fa-palette', desc: 'Warm 80s outrun gradient with orange and lavender tones.' },
-      { id: 'theme_monochrome', name: 'Monochrome Void Theme', category: 'theme', cost: 250, themeId: 'monochrome', icon: 'fa-solid fa-palette', desc: 'Sleek titanium and pure silver stark minimalist contrasts.' },
-      { id: 'theme_amethyst', name: 'Royal Amethyst Theme', category: 'theme', cost: 350, themeId: 'amethyst', icon: 'fa-solid fa-palette', desc: 'Lustrous imperial jewel purple tailored for galactic royalty.' },
 
       // CATEGORY 7: AUDIO SFX (9 items)
       { id: 'audio_coin', name: '8-Bit Stardust Coin SFX', category: 'audio', cost: 0, sfxType: 'coin', icon: 'fa-solid fa-volume-high', desc: 'Nostalgic dual-tone retro arcade chime on actions and claims.' },
@@ -10346,6 +10509,7 @@
       const panels = {
         users: $('admin-panel-users'),
         appeals: $('admin-panel-appeals'),
+        bugs: $('admin-panel-bugs'),
         currency: $('admin-panel-currency'),
         broadcasts: $('admin-panel-broadcasts'),
         platform: $('admin-panel-platform')
@@ -10354,6 +10518,7 @@
       const btns = {
         users: $('admin-tab-btn-users'),
         appeals: $('admin-tab-btn-appeals'),
+        bugs: $('admin-tab-btn-bugs'),
         currency: $('admin-tab-btn-currency'),
         broadcasts: $('admin-tab-btn-broadcasts'),
         platform: $('admin-tab-btn-platform')
@@ -10378,6 +10543,8 @@
         renderAdminUsersList();
       } else if (tabName === 'appeals') {
         renderAdminBanAppealsList();
+      } else if (tabName === 'bugs') {
+        renderAdminBugReportsList();
       } else if (tabName === 'currency') {
         initAdminCurrencyEditor();
       } else if (tabName === 'broadcasts') {
@@ -13738,12 +13905,17 @@
       renderPlayerEpisodeDrawer(anime, episode, query, AppState.playerRangeFilter || null);
 
       if (isNowWatched) {
-        showToast(`Episode ${episode} marked as watched! (+10 Stardust)`, 'success');
-        try {
-          if (typeof addStardustCoins === 'function') {
-            addStardustCoins(10, `Watched Episode ${episode}`);
-          }
-        } catch (e) {}
+        if (!AppState.isGuest && AppState.user) {
+          const baseReward = 10;
+          const mult = Number(AppState.watch?.multiplier || getAdminConfig?.()?.watchMultiplier || 1) || 1;
+          const earned = Math.round(baseReward * mult);
+          AppState.user.stardust = (Number(AppState.user.stardust) || 0) + earned;
+          saveUserToLocalStorage();
+          updateViewableProfileUI();
+          showToast(`Episode ${episode} marked as watched! (+${earned} Stardust)`, 'success');
+        } else {
+          showToast(`Episode ${episode} marked as watched!`, 'success');
+        }
       } else {
         showToast(`Episode ${episode} marked as unwatched.`, 'info');
       }
@@ -15457,6 +15629,12 @@
     window.closeDashboardThemeMenu = closeDashboardThemeMenu;
     window.clearAllNotifications = clearAllNotifications;
     window.submitBanAppeal = submitBanAppeal;
+    window.openBanAppealModal = openBanAppealModal;
+    window.logoutBannedAccount = logoutBannedAccount;
+    window.closeBanAppealModal = closeBanAppealModal;
+    window.renderAdminBanAppealsList = renderAdminBanAppealsList;
+    window.adminRejectBanAppeal = adminRejectBanAppeal;
+    window.adminApproveBanAppeal = adminApproveBanAppeal;
     // Split-Screen Cinema Player Methods
     window.navigateBackToSeries = navigateBackToSeries;
     window.toggleCurrentEpisodeWatched = toggleCurrentEpisodeWatched;
