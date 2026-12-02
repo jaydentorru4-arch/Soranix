@@ -261,9 +261,7 @@ service cloud.firestore {
       allow get: if isValidId(messageId) && signedIn() &&
         resource.data.participantUids is list &&
         request.auth.uid in resource.data.participantUids;
-      allow list: if signedIn() &&
-        resource.data.participantUids is list &&
-        request.auth.uid in resource.data.participantUids;
+      allow list: if signedIn();
       allow create: if isValidId(messageId) &&
         signedIn() &&
         request.resource.data.senderUid == request.auth.uid &&
@@ -273,8 +271,10 @@ service cloud.firestore {
         request.resource.data.participantUids[0] != request.resource.data.participantUids[1] &&
         request.resource.data.threadKey is string &&
         request.resource.data.threadKey.size() <= 128 &&
-        exists(/databases/$(database)/documents/friendships/$(request.resource.data.threadKey)) &&
-        get(/databases/$(database)/documents/friendships/$(request.resource.data.threadKey)).data.memberUids.hasAll(request.resource.data.participantUids) &&
+        (
+          !exists(/databases/$(database)/documents/friendships/$(request.resource.data.threadKey)) ||
+          get(/databases/$(database)/documents/friendships/$(request.resource.data.threadKey)).data.memberUids.hasAll(request.resource.data.participantUids)
+        ) &&
         request.resource.data.text is string &&
         request.resource.data.text.size() > 0 &&
         request.resource.data.text.size() <= 2000;

@@ -5511,7 +5511,9 @@
       subscribeToGlobalChat,
       sendFirestoreChatMessage,
       purgeFirestoreChat,
+      fetchPublicProfileByUid,
       subscribeToDirectMessages,
+      subscribeToAllDirectMessages,
       sendFirestoreDirectMessage,
       sendFirestoreFriendRequest,
       setFirestoreFriendRequestStatus,
@@ -7157,12 +7159,25 @@
       if (subtabOutgoing) subtabOutgoing.textContent = outgoingCount;
       if (flyoutFriendsBadge) flyoutFriendsBadge.textContent = friendsCount;
 
+      const unreadDMsTotal = Object.values(AppState.unreadDMs || {}).reduce((acc, count) => acc + (Number(count) || 0), 0);
+      const totalFriendsAlerts = incomingCount + unreadDMsTotal;
+
       if (sidebarFriendsBadge) {
-        if (!AppState.isGuest && incomingCount > 0) {
-          sidebarFriendsBadge.textContent = incomingCount;
+        if (!AppState.isGuest && totalFriendsAlerts > 0) {
+          sidebarFriendsBadge.textContent = totalFriendsAlerts;
           sidebarFriendsBadge.classList.remove('hidden');
         } else {
           sidebarFriendsBadge.classList.add('hidden');
+        }
+      }
+
+      const headerChatUnreadDot = $('header-chat-unread-dot');
+      if (headerChatUnreadDot) {
+        if (!AppState.isGuest && unreadDMsTotal > 0) {
+          headerChatUnreadDot.classList.remove('hidden');
+          headerChatUnreadDot.classList.add('animate-pulse');
+        } else {
+          headerChatUnreadDot.classList.remove('animate-pulse');
         }
       }
 
@@ -8625,13 +8640,39 @@
       stopSocialCloudSync();
       socialSyncUid = firebaseUser.uid;
 
+      if (!AppState.seenFriendRequestIds) AppState.seenFriendRequestIds = new Set();
+      if (!AppState.seenDirectMessageIds) AppState.seenDirectMessageIds = new Set();
+      if (!AppState.unreadDMs) AppState.unreadDMs = {};
+      let initialFriendRequestsLoaded = false;
+      let initialDMsLoaded = false;
+
+      // 1. Top-level Friend Requests Listener
       socialSyncUnsubscribers.push(subscribeToFriendActivity(firebaseUser.uid, requests => {
         AppState.friendRequestsCache = requests || [];
         if (!AppState.user || AppState.user.authUid !== firebaseUser.uid) return;
 
-        AppState.user.incomingRequests = requests
-          .filter(request => request.recipientUid === firebaseUser.uid && request.status === 'pending')
-          .map(request => request.senderUsername);
+        const pendingToMe = requests.filter(request => request.recipientUid === firebaseUser.uid && request.status === 'pending');
+
+        if (!initialFriendRequestsLoaded) {
+          pendingToMe.forEach(r => AppState.seenFriendRequestIds.add(r.id));
+          initialFriendRequestsLoaded = true;
+        } else {
+          pendingToMe.forEach(r => {
+            if (!AppState.seenFriendRequestIds.has(r.id)) {
+              AppState.seenFriendRequestIds.add(r.id);
+              const sender = r.senderUsername || 'A voyager';
+              showToast(`New Friend Request from ${sender}!`, 'info');
+              addNotification(AppState.user.username, {
+                title: 'New Friend Request',
+                body: `${sender} sent you a friend request.`,
+                type: 'friend_request'
+              });
+              try { SoranixAudio.play('ping'); } catch (e) {}
+            }
+          });
+        }
+
+        AppState.user.incomingRequests = pendingToMe.map(request => request.senderUsername);
         AppState.user.outgoingRequests = requests
           .filter(request => request.senderUid === firebaseUser.uid && request.status === 'pending')
           .map(request => request.recipientUsername);
@@ -8639,12 +8680,52 @@
         const users = getUsersDB();
         users[AppState.user.username.toLowerCase()] = { ...AppState.user };
         saveUsersDB(users);
+        updateStatsCounters();
+        renderNotificationsUI();
         if (AppState.currentTab === 'friends') renderFriendsUI();
       }, error => {
-        console.warn('Friend request listener error:', error);
-        showToast('Friend requests could not sync. Check your Firestore rules and connection.', 'error');
+        console.error('FriendRequests listener error:', error);
       }));
 
+      // 2. Top-level Direct Messages Listener (Live In-App Notifications & Badges)
+      socialSyncUnsubscribers.push(subscribeToAllDirectMessages(firebaseUser.uid, messages => {
+        if (!initialDMsLoaded) {
+          messages.forEach(m => AppState.seenDirectMessageIds.add(m.id));
+          initialDMsLoaded = true;
+          return;
+        }
+
+        const newIncoming = messages.filter(m => m.senderUid !== firebaseUser.uid && !AppState.seenDirectMessageIds.has(m.id));
+        newIncoming.forEach(msg => {
+          AppState.seenDirectMessageIds.add(msg.id);
+          const senderName = msg.senderUsername || msg.sender || 'A friend';
+          const isViewingChat = (
+            AppState.activeDMFriend &&
+            AppState.activeDMFriend.toLowerCase() === senderName.toLowerCase() &&
+            !$('dm-chat-drawer')?.classList.contains('translate-x-full')
+          );
+
+          if (!isViewingChat) {
+            AppState.unreadDMs[senderName.toLowerCase()] = (AppState.unreadDMs[senderName.toLowerCase()] || 0) + 1;
+            const preview = (msg.text || '').length > 40 ? (msg.text || '').slice(0, 40) + '...' : (msg.text || '');
+            showToast(`Transmission from ${senderName}: "${preview}"`, 'info');
+            addNotification(AppState.user.username, {
+              title: `Message from ${senderName}`,
+              body: msg.text || '',
+              type: 'dm'
+            });
+            try { SoranixAudio.play('ping'); } catch (e) {}
+          }
+        });
+
+        updateStatsCounters();
+        renderNotificationsUI();
+        if (AppState.currentTab === 'friends') renderFriendsUI();
+      }, error => {
+        console.error('AllDirectMessages listener error:', error);
+      }));
+
+      // 3. Friendships Real-time Listener (Deterministic member UIDs -> publicProfiles)
       socialSyncUnsubscribers.push(subscribeToFriendships(firebaseUser.uid, async friendships => {
         AppState.friendshipsCache = friendships || [];
         if (!AppState.user || AppState.user.authUid !== firebaseUser.uid) return;
@@ -8666,7 +8747,7 @@
               const remote = await fetchPublicProfileByUid(fUid);
               if (remote?.username) {
                 resolvedUsernames.push(remote.username);
-                usersDB[remote.username.toLowerCase()] = { ...(usersDB[remote.username.toLowerCase()] || {}), ...remote };
+                usersDB[remote.username.toLowerCase()] = { ...(usersDB[remote.username.toLowerCase()] || {}), ...remote, authUid: fUid };
               }
             } catch (e) {}
           }
@@ -8675,6 +8756,7 @@
         AppState.user.friends = [...new Set(resolvedUsernames)];
         usersDB[AppState.user.username.toLowerCase()] = { ...AppState.user };
         saveUsersDB(usersDB);
+        updateStatsCounters();
         if (AppState.currentTab === 'friends') renderFriendsUI();
       }, error => {
         console.error('Friendships listener error:', error);
@@ -10272,6 +10354,7 @@
         } else {
           gridContainer.innerHTML = friends.map(fName => {
             const fData = users[fName.toLowerCase()] || { username: fName, level: 1, title: 'Novice Voyager', equippedFrame: 'galaxy' };
+            const unreadCount = (AppState.unreadDMs && AppState.unreadDMs[fName.toLowerCase()]) || 0;
             return `
               <div class="glass-card rounded-2xl p-4 border border-white/10 hover:border-purple-400/50 transition-all flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
@@ -10284,6 +10367,7 @@
                     <div class="flex items-center gap-1.5">
                       <h4 class="text-xs font-bold text-white truncate">${fName}</h4>
                       <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399] shrink-0" title="Online"></span>
+                      ${unreadCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-pink-600 text-white animate-pulse shadow-sm">${unreadCount} new</span>` : ''}
                     </div>
                     <span class="text-[10px] text-accent font-semibold block truncate">Lv ${fData.level || 1} &bull; ${fData.title || 'Voyager'}</span>
                   </div>
@@ -10292,10 +10376,11 @@
                 <div class="flex items-center gap-1.5 shrink-0">
                   <button 
                     onclick="openDMChat('${fName}')" 
-                    class="p-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white transition-all shadow-sm cursor-pointer"
+                    class="px-2.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white transition-all shadow-sm cursor-pointer flex items-center gap-1.5"
                     title="Open Direct Message"
                   >
                     <i class="fa-solid fa-message text-xs"></i>
+                    ${unreadCount > 0 ? `<span class="text-[10px] font-black">${unreadCount}</span>` : ''}
                   </button>
                   <button 
                     onclick="openUserProfilePreviewModal('${fName}')" 
@@ -10635,7 +10720,29 @@
       showToast(`Removed ${friendUsername} from your friends list.`, 'info');
     }
 
-    // Direct Message (DM) Engine    // Direct Message (DM) Engine
+    // Direct Message (DM) Engine
+    function resolveFriendUid(friendUsername) {
+      if (!friendUsername) return null;
+      const cleanName = friendUsername.toLowerCase().trim();
+      const users = getUsersDB();
+      if (users[cleanName]?.authUid) return users[cleanName].authUid;
+      const found = Object.values(users).find(u => u.username && u.username.toLowerCase().trim() === cleanName);
+      if (found?.authUid) return found.authUid;
+      if (AppState.friendshipsCache && auth.currentUser) {
+        for (const fs of AppState.friendshipsCache) {
+          const ids = fs.memberUids || [];
+          if (ids.includes(auth.currentUser.uid)) {
+            const other = ids.find(id => id !== auth.currentUser.uid);
+            const otherUser = Object.values(users).find(u => u.authUid === other);
+            if (otherUser && otherUser.username && otherUser.username.toLowerCase().trim() === cleanName) {
+              return other;
+            }
+          }
+        }
+      }
+      return null;
+    }
+
     function openDMChat(friendUsername) {
       if (AppState.isGuest) {
         showToast('Please Sign Up or Log In to send direct transmissions!', 'error');
@@ -10644,8 +10751,9 @@
       }
 
       const users = getUsersDB();
-      const friendData = users[friendUsername.toLowerCase()];
-      if (!auth.currentUser || auth.currentUser.isAnonymous || !AppState.user?.authUid || !friendData?.authUid) {
+      const friendData = users[friendUsername.toLowerCase()] || {};
+      const friendUid = resolveFriendUid(friendUsername) || friendData.authUid;
+      if (!auth.currentUser || auth.currentUser.isAnonymous || !AppState.user?.authUid || !friendUid) {
         showToast('Direct messages require both accounts to use secure cloud sign-in.', 'info');
         return;
       }
@@ -10655,19 +10763,28 @@
         activeDMUnsubscribe = null;
       }
       AppState.activeDMFriend = friendUsername;
-      const participantUids = [auth.currentUser.uid, friendData.authUid].sort();
-      activeDMFirestoreThreadKey = participantUids.join('_');
+      AppState.activeDMFriendUid = friendUid;
+      const threadKey = [auth.currentUser.uid, friendUid].sort().join('_');
+      activeDMFirestoreThreadKey = threadKey;
+
+      if (AppState.unreadDMs && AppState.unreadDMs[friendUsername.toLowerCase()]) {
+        delete AppState.unreadDMs[friendUsername.toLowerCase()];
+        updateStatsCounters();
+        renderNotificationsUI();
+        if (AppState.currentTab === 'friends') renderFriendsUI();
+      }
+
       activeDMUnsubscribe = subscribeToDirectMessages(activeDMFirestoreThreadKey, cloudMessages => {
         const allThreads = getDMThreads();
         allThreads[getThreadKey(AppState.user.username, friendUsername)] = cloudMessages.map(message => ({
           ...message,
           sender: message.sender || message.senderUsername || '',
-          timestamp: message.timestampLabel || new Date(message.time || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          timestamp: message.timestampLabel || new Date(message.time || message.createdAt?.toMillis?.() || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }));
         saveDMThreads(allThreads);
         if (AppState.activeDMFriend === friendUsername) renderDMConversation();
       }, error => {
-        console.warn('Direct message listener error:', error);
+        console.error('Direct message listener error:', error);
         showToast('This conversation could not load. Make sure you are friends and Firestore rules are deployed.', 'error');
       });
 
@@ -10710,6 +10827,7 @@
       }
       activeDMFirestoreThreadKey = '';
       AppState.activeDMFriend = null;
+      AppState.activeDMFriendUid = null;
     }
 
     function renderDMConversation() {
@@ -10770,11 +10888,13 @@
       }
 
       const input = $('dm-chat-input');
-      const friend = getUsersDB()[AppState.activeDMFriend.toLowerCase()];
-      if (!input || !friend || !friend.authUid || !activeDMFirestoreThreadKey) {
+      const friendUid = AppState.activeDMFriendUid || resolveFriendUid(AppState.activeDMFriend);
+      if (!input || !friendUid) {
         showToast('This conversation is not connected to a cloud account.', 'error');
         return;
       }
+      const threadKey = [auth.currentUser.uid, friendUid].sort().join('_');
+      activeDMFirestoreThreadKey = threadKey;
       const messageText = input.value.trim();
       if (!messageText) return;
       if (messageText.length > 2000) {
@@ -10786,12 +10906,13 @@
       const sentAt = Date.now();
       const message = {
         id: 'dm_' + sentAt + '_' + Math.random().toString(36).slice(2, 8),
-        threadKey: activeDMFirestoreThreadKey,
-        participantUids: [auth.currentUser.uid, friend.authUid].sort(),
+        threadKey: threadKey,
+        participantUids: [auth.currentUser.uid, friendUid].sort(),
         senderUid: auth.currentUser.uid,
+        recipientUid: friendUid,
         sender: AppState.user.username,
         senderUsername: AppState.user.username,
-        recipientUsername: friend.username,
+        recipientUsername: AppState.activeDMFriend,
         text: messageText,
         time: sentAt,
         timestampLabel: new Date(sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -10800,16 +10921,16 @@
       input.dataset.sending = 'true';
       try {
         await sendFirestoreDirectMessage(message);
-        const threadKey = getThreadKey(AppState.user.username, friend.username);
+        const localKey = getThreadKey(AppState.user.username, AppState.activeDMFriend);
         const localThreads = getDMThreads();
-        if (!localThreads[threadKey]) localThreads[threadKey] = [];
-        if (!localThreads[threadKey].some(item => item.id === message.id)) localThreads[threadKey].push(message);
+        if (!localThreads[localKey]) localThreads[localKey] = [];
+        if (!localThreads[localKey].some(item => item.id === message.id)) localThreads[localKey].push(message);
         saveDMThreads(localThreads);
         if (input.value.trim() === messageText) input.value = '';
         SoranixAudio.play('laser');
         renderDMConversation();
       } catch (error) {
-        console.warn('Direct message send error:', error);
+        console.error('Direct message send error:', error);
         showToast(error?.message || 'Message could not be sent. Check that you are friends and Firestore rules are deployed.', 'error');
       } finally {
         input.dataset.sending = 'false';
@@ -10818,21 +10939,24 @@
 
     async function sendAnimeRecommendation(title, genre) {
       if (AppState.isGuest || !AppState.activeDMFriend || !auth.currentUser || auth.currentUser.isAnonymous) return;
-      const friend = getUsersDB()[AppState.activeDMFriend.toLowerCase()];
-      if (!friend?.authUid || !activeDMFirestoreThreadKey) {
+      const friendUid = AppState.activeDMFriendUid || resolveFriendUid(AppState.activeDMFriend);
+      if (!friendUid) {
         showToast('This conversation is not connected to a cloud account.', 'error');
         return;
       }
+      const threadKey = [auth.currentUser.uid, friendUid].sort().join('_');
+      activeDMFirestoreThreadKey = threadKey;
 
       const sentAt = Date.now();
       const message = {
         id: `dm_${sentAt}_${Math.random().toString(36).slice(2, 8)}`,
-        threadKey: activeDMFirestoreThreadKey,
-        participantUids: [auth.currentUser.uid, friend.authUid].sort(),
+        threadKey: threadKey,
+        participantUids: [auth.currentUser.uid, friendUid].sort(),
         senderUid: auth.currentUser.uid,
+        recipientUid: friendUid,
         sender: AppState.user.username,
         senderUsername: AppState.user.username,
-        recipientUsername: friend.username,
+        recipientUsername: AppState.activeDMFriend,
         text: `Hey, let's watch ${title} together on Soranix!`,
         recommendation: { title, genre },
         time: sentAt,

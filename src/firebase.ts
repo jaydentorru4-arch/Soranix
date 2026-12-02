@@ -32,6 +32,7 @@ import {
   where,
   limit,
   deleteDoc,
+  serverTimestamp,
   type Unsubscribe
 } from 'firebase/firestore';
 import defaultFirebaseConfig from '../firebase-applet-config.json';
@@ -549,6 +550,23 @@ export async function fetchPublicProfileByUsername(username: string): Promise<Us
   }
 }
 
+export async function fetchPublicProfileByUid(uid: string): Promise<UserProfileData | null> {
+  try {
+    const currentUser = auth.currentUser;
+    const cleanUid = String(uid || '').trim();
+    if (!currentUser || currentUser.isAnonymous || !cleanUid) return null;
+    const profileDoc = await getDoc(doc(db, 'publicProfiles', cleanUid));
+    if (profileDoc.exists()) {
+      const data = profileDoc.data() as UserProfileData;
+      return { ...data, id: profileDoc.id, authUid: data.authUid || profileDoc.id };
+    }
+    return null;
+  } catch (error) {
+    console.warn('fetchPublicProfileByUid notice:', error);
+    return null;
+  }
+}
+
 export async function updateUserProfile(userId: string, data: Partial<UserProfileData>): Promise<void> {
   const userRef = doc(db, 'users', userId);
   try {
@@ -651,10 +669,30 @@ export function subscribeToDirectMessages(threadKey: string, onUpdate: (messages
     const messages = snap.docs
       .map((item) => ({ id: item.id, ...item.data() }))
       .filter((msg: any) => msg.threadKey === threadKey)
-      .sort((a: any, b: any) => (a.time || a.timestamp || 0) - (b.time || b.timestamp || 0));
+      .sort((a: any, b: any) => {
+        const timeA = a.createdAt?.toMillis ? a.createdAt.toMillis() : (a.time || a.timestamp || 0);
+        const timeB = b.createdAt?.toMillis ? b.createdAt.toMillis() : (b.time || b.timestamp || 0);
+        return timeA - timeB;
+      });
     onUpdate(messages);
   }, (err) => {
     console.error('DirectMessages listener error:', err);
+    onError?.(err);
+  });
+}
+
+// Global listener for all direct messages involving current user (for unread notifications and toasts)
+export function subscribeToAllDirectMessages(uid: string, onUpdate: (messages: any[]) => void, onError?: (error: unknown) => void): Unsubscribe {
+  if (!auth.currentUser || auth.currentUser.isAnonymous || auth.currentUser.uid !== uid) return () => undefined;
+  const messagesQuery = query(
+    collection(db, 'directMessages'),
+    where('participantUids', 'array-contains', uid)
+  );
+  return onSnapshot(messagesQuery, (snap) => {
+    const messages = snap.docs.map((item) => ({ id: item.id, ...item.data() }));
+    onUpdate(messages);
+  }, (err) => {
+    console.error('AllDirectMessages listener error:', err);
     onError?.(err);
   });
 }
@@ -668,15 +706,21 @@ export async function sendFirestoreDirectMessage(dmData: any): Promise<void> {
   if (!participants.includes(currentUser.uid) || participants.length !== 2) {
     throw new Error('This direct-message thread does not belong to the signed-in account.');
   }
-  const threadKey = dmData.threadKey || [...participants].sort().join('_');
+  const friendUid = dmData.recipientUid || participants.find((uid: string) => uid !== currentUser.uid);
+  const threadKey = dmData.threadKey || [currentUser.uid, friendUid].sort().join('_');
   const msgId = dmData.id || `dm_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
   await setDoc(doc(db, 'directMessages', msgId), {
-    ...dmData,
     id: msgId,
-    senderUid: currentUser.uid,
-    participantUids: participants,
     threadKey,
+    senderUid: currentUser.uid,
+    recipientUid: friendUid,
+    participantUids: [currentUser.uid, friendUid].sort(),
     text: dmData.text,
+    sender: dmData.sender || currentUser.displayName || 'Voyager',
+    senderUsername: dmData.senderUsername || dmData.sender || '',
+    recipientUsername: dmData.recipientUsername || '',
+    recommendation: dmData.recommendation || null,
+    createdAt: serverTimestamp(),
     timestamp: Date.now(),
     time: Date.now()
   });
