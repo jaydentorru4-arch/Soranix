@@ -724,14 +724,14 @@ export function subscribeToFriendActivity(uid: string, onUpdate: (requests: any[
   if (!auth.currentUser || auth.currentUser.isAnonymous || auth.currentUser.uid !== uid) return () => undefined;
   const activityQuery = query(
     collection(db, 'friendRequests'),
-    where('participantUids', 'array-contains', uid),
-    limit(100)
+    where('participantUids', 'array-contains', uid)
   );
   return onSnapshot(activityQuery, (snap) => {
-    onUpdate(snap.docs.map(item => ({ id: item.id, ...item.data() })));
-  }, (error) => {
-    console.warn('subscribeToFriendActivity notice:', error);
-    onError?.(error);
+    const requests = snap.docs.map(item => ({ id: item.id, ...item.data() }));
+    onUpdate(requests);
+  }, (err) => {
+    console.error('FriendRequests listener error:', err);
+    onError?.(err);
   });
 }
 
