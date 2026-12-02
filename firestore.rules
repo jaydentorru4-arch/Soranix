@@ -353,6 +353,67 @@ service cloud.firestore {
       allow create, update, delete: if isValidId(configId) && owner();
     }
 
+    function isValidBugReportCreate(data, reportId) {
+      return data.id == reportId &&
+        data.reporterUid == request.auth.uid &&
+        data.username is string &&
+        data.username.size() >= 1 &&
+        data.username.size() <= 64 &&
+        data.role is string &&
+        data.role.size() <= 64 &&
+        data.category is string &&
+        data.category.size() >= 1 &&
+        data.category.size() <= 64 &&
+        data.message is string &&
+        data.message.size() >= 1 &&
+        data.message.size() <= 2000 &&
+        data.status == 'Pending' &&
+        data.time is number &&
+        data.time > 0 &&
+        data.timestamp is string &&
+        data.timestamp.size() <= 64 &&
+        data.updatedAt is string &&
+        data.updatedAt.size() <= 64 &&
+        data.keys().hasAll([
+          'id',
+          'reporterUid',
+          'username',
+          'role',
+          'category',
+          'message',
+          'status',
+          'time',
+          'timestamp',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'reporterUid',
+          'username',
+          'role',
+          'category',
+          'message',
+          'status',
+          'time',
+          'timestamp',
+          'updatedAt'
+        ]);
+    }
+
+    // Any verified member or staff can submit bug reports; owner and staff can read/resolve/delete all reports.
+    match /bugReports/{reportId} {
+      allow get: if isValidId(reportId) && (canReadPrivateRegistry() || (signedIn() && resource.data.reporterUid == request.auth.uid));
+      allow list: if canReadPrivateRegistry() || (signedIn() && resource.data.reporterUid == request.auth.uid);
+      allow create: if isValidId(reportId) && signedIn() && isValidBugReportCreate(request.resource.data, reportId);
+      allow update: if isValidId(reportId) &&
+        canModerateProfiles() &&
+        request.resource.data.status in ['Pending', 'Resolved'] &&
+        request.resource.data.updatedAt is string &&
+        request.resource.data.updatedAt.size() <= 64 &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(reportId) && (canModerateProfiles() || (signedIn() && resource.data.reporterUid == request.auth.uid));
+    }
+
     match /test/connection {
       allow get: if true;
       allow create, update, delete: if false;

@@ -396,6 +396,63 @@
           "description": "Active global announcement banner data"
         }
       }
+    },
+    "BugReport": {
+      "title": "BugReport",
+      "description": "Bug or anomaly report submitted by a user, developer, tester, or staff member.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique bug report document ID",
+          "maxLength": 128
+        },
+        "reporterUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the reporter",
+          "maxLength": 128
+        },
+        "username": {
+          "type": "string",
+          "description": "Reporter handle",
+          "maxLength": 64
+        },
+        "role": {
+          "type": "string",
+          "description": "Reporter display or staff role",
+          "maxLength": 64
+        },
+        "category": {
+          "type": "string",
+          "description": "Report category (e.g. Video Player Bug, Layout/UI Glitch, Account/Currency)",
+          "maxLength": 64
+        },
+        "message": {
+          "type": "string",
+          "description": "Detailed bug report description",
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "description": "Resolution status: Pending or Resolved",
+          "enum": ["Pending", "Resolved"]
+        },
+        "time": {
+          "type": "number",
+          "description": "Unix millisecond timestamp"
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Formatted timestamp string",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of creation or last moderation update",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "reporterUid", "username", "role", "category", "message", "status", "time", "timestamp", "updatedAt"]
     }
   },
   "firestore": {
@@ -434,6 +491,12 @@
         "$ref": "#/entities/AdminConfig"
       },
       "description": "Global platform settings and active broadcasts."
+    },
+    "/bugReports/{reportId}": {
+      "schema": {
+        "$ref": "#/entities/BugReport"
+      },
+      "description": "Submitted bug reports visible to owner and staff across sessions and devices."
     }
   }
 }

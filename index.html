@@ -175,6 +175,7 @@
       color: #FFFFFF;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
+      min-height: 100dvh;
     }
 
     *, *::before, *::after {
@@ -183,7 +184,14 @@
 
     img, video, canvas, svg {
       max-width: 100%;
-      height: auto;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
 
     @media (max-width: 768px) {
@@ -888,12 +896,223 @@
         font-size: 16px !important;
       }
     }
+
+    /* Cinematic Opening Intro & Hero Entrance Animations (Compositor-Only) */
+    @keyframes soranixOrbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes soranixOrbitReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes soranixEmblemBloom {
+      0% { opacity: 0; transform: scale(0.72); }
+      55% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes soranixWordmarkReveal {
+      0% { opacity: 0; transform: translateY(16px) scale(0.96); filter: blur(6px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0px); }
+    }
+    @keyframes soranixSubtitleReveal {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes soranixBeamSweep {
+      0% { opacity: 0.35; transform: scaleX(0); }
+      100% { opacity: 1; transform: scaleX(1); }
+    }
+    @keyframes soranixHaloBreath {
+      0%, 100% { opacity: 0.45; transform: scale(0.96); }
+      50% { opacity: 0.85; transform: scale(1.08); }
+    }
+    #soranix-opening-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 99990;
+      background: radial-gradient(circle at 50% 42%, rgba(133, 0, 255, 0.24) 0%, rgba(24, 10, 48, 0.42) 32%, #05030B 74%);
+      background-color: #05030B;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      overflow: hidden;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+    #soranix-opening-intro.is-exiting {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+    #soranix-opening-intro.is-done {
+      display: none !important;
+    }
+    .soranix-intro-halo {
+      animation: soranixHaloBreath 2.6s ease-in-out infinite;
+      will-change: opacity, transform;
+    }
+    .soranix-intro-ring-outer {
+      animation: soranixOrbitSpin 10s linear infinite;
+      transform-origin: center;
+      will-change: transform;
+    }
+    .soranix-intro-ring-inner {
+      animation: soranixOrbitReverse 6.5s linear infinite;
+      transform-origin: center;
+      will-change: transform;
+    }
+    .soranix-intro-emblem {
+      animation: soranixEmblemBloom 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+      will-change: opacity, transform;
+    }
+    .soranix-intro-wordmark {
+      animation: soranixWordmarkReveal 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+      will-change: opacity, transform, filter;
+    }
+    .soranix-intro-subtitle {
+      animation: soranixSubtitleReveal 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
+      will-change: opacity, transform;
+    }
+    .soranix-intro-beam-fill {
+      transform-origin: left center;
+      animation: soranixBeamSweep 1.35s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+      will-change: opacity, transform;
+    }
+
+    /* Splash Hero Staggered Reveal */
+    @keyframes soranixHeroBackdropSettle {
+      0% { opacity: 0.3; transform: scale(1.07); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes soranixSplashRise {
+      0% { opacity: 0; transform: translateY(18px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes soranixHeaderSlide {
+      0% { opacity: 0; transform: translateY(-12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    #view-splash.splash-waiting .splash-anim-item,
+    #view-splash.splash-waiting .splash-header-anim {
+      opacity: 0;
+    }
+    #view-splash.splash-entered .splash-hero-bg {
+      animation: soranixHeroBackdropSettle 1.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    #view-splash.splash-entered .splash-header-anim {
+      animation: soranixHeaderSlide 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
+    }
+    #view-splash.splash-entered .splash-anim-item {
+      animation: soranixSplashRise 0.68s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    #view-splash.splash-entered .splash-delay-1 { animation-delay: 0.06s; }
+    #view-splash.splash-entered .splash-delay-2 { animation-delay: 0.13s; }
+    #view-splash.splash-entered .splash-delay-3 { animation-delay: 0.2s; }
+    #view-splash.splash-entered .splash-delay-4 { animation-delay: 0.27s; }
+    #view-splash.splash-entered .splash-delay-5 { animation-delay: 0.34s; }
+    #view-splash.splash-entered .splash-delay-6 { animation-delay: 0.4s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      #soranix-opening-intro { display: none !important; }
+      #view-splash.splash-waiting .splash-anim-item,
+      #view-splash.splash-waiting .splash-header-anim { opacity: 1 !important; }
+    }
 </style>
 </head>
 <body class="relative min-h-screen bg-void text-slate-100 flex flex-col antialiased selection:bg-purple-900 selection:text-white">
 
   <!-- Twinkling Galaxy Starfield Canvas -->
   <canvas id="galaxy-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- Cinematic Website Opening Intro Overlay -->
+  <div
+    id="soranix-opening-intro"
+    role="dialog"
+    aria-label="Soranix opening animation"
+    onclick="dismissOpeningIntro()"
+  >
+    <div class="relative flex flex-col items-center justify-center text-center max-w-md w-full px-4 select-none">
+      <!-- Radial Nebula Halo -->
+      <div class="soranix-intro-halo absolute w-56 h-56 sm:w-72 sm:h-72 rounded-full bg-[#8500FF]/25 blur-3xl pointer-events-none"></div>
+
+      <!-- Orbital Crest -->
+      <div class="soranix-intro-emblem relative w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center mb-6">
+        <svg viewBox="0 0 120 120" class="w-full h-full overflow-visible" aria-hidden="true">
+          <defs>
+            <linearGradient id="soranixIntroRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#A855F7" stop-opacity="0.95" />
+              <stop offset="50%" stop-color="#8500FF" stop-opacity="0.35" />
+              <stop offset="100%" stop-color="#E9D5FF" stop-opacity="0.9" />
+            </linearGradient>
+            <linearGradient id="soranixIntroCoreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="55%" stop-color="#D8B4FE" />
+              <stop offset="100%" stop-color="#8500FF" />
+            </linearGradient>
+          </defs>
+          <circle
+            cx="60"
+            cy="60"
+            r="52"
+            fill="none"
+            stroke="url(#soranixIntroRingGrad)"
+            stroke-width="2"
+            stroke-dasharray="95 28 32 22"
+            class="soranix-intro-ring-outer"
+          />
+          <circle
+            cx="60"
+            cy="60"
+            r="39"
+            fill="none"
+            stroke="rgba(168, 85, 247, 0.45)"
+            stroke-width="1.5"
+            stroke-dasharray="48 24"
+            class="soranix-intro-ring-inner"
+          />
+          <circle cx="60" cy="60" r="28" fill="rgba(11, 6, 21, 0.9)" stroke="rgba(168, 85, 247, 0.35)" stroke-width="1.2" />
+          <path
+            d="M68 44.5C68 41.2 64.5 39 59.8 39C54.6 39 51 41.9 51 46.1C51 50.8 55.2 52.8 60.4 54.4C65.4 55.9 69.2 58 69.2 63.3C69.2 68.7 64.5 72 58.6 72C53 72 49.4 69.5 48.6 66"
+            fill="none"
+            stroke="url(#soranixIntroCoreGrad)"
+            stroke-width="4.5"
+            stroke-linecap="round"
+          />
+        </svg>
+      </div>
+
+      <!-- Brand Wordmark -->
+      <h2
+        class="soranix-intro-wordmark font-display font-black tracking-[0.22em] text-white uppercase leading-none"
+        style="font-size: clamp(2.15rem, 7vw, 3.6rem); text-shadow: 0 0 36px rgba(133, 0, 255, 0.7);"
+      >
+        SORANIX
+      </h2>
+
+      <p class="soranix-intro-subtitle mt-3 text-[11px] sm:text-xs font-semibold tracking-[0.28em] text-[#C5C0D0] uppercase">
+        THE ULTIMATE GALAXY OF ANIME
+      </p>
+
+      <!-- Progress Light Beam -->
+      <div class="mt-6 w-44 sm:w-56 h-[3px] rounded-full bg-white/10 overflow-hidden">
+        <div class="soranix-intro-beam-fill w-full h-full rounded-full bg-gradient-to-r from-[#5700C9] via-[#A855F7] to-white shadow-[0_0_14px_rgba(168,85,247,0.9)]"></div>
+      </div>
+    </div>
+
+    <button
+      id="soranix-intro-skip-btn"
+      type="button"
+      onclick="event.stopPropagation(); dismissOpeningIntro();"
+      class="absolute bottom-5 right-5 sm:bottom-8 sm:right-8 min-h-[44px] px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 text-xs font-semibold text-slate-200 hover:text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-purple-400"
+    >
+      Skip Intro
+    </button>
+  </div>
 
 
 
@@ -912,7 +1131,7 @@
 
       <!-- Banner Header Backdrop -->
       <div class="relative h-48 sm:h-64 w-full bg-[#0d0a1a] overflow-hidden">
-        <img id="detail-banner-img" src="" alt="Anime Banner" class="w-full h-full object-cover object-center filter brightness-[0.7] transition-all duration-500" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1600&q=80';" />
+        <img id="detail-banner-img" src="" alt="Anime Banner" class="w-full h-full object-cover object-center filter brightness-[0.7] transition-all duration-500" onerror="this.onerror=null; this.src='/soranix-hero.jpg';" />
         <div class="absolute inset-0 bg-gradient-to-t from-[#07050e] via-[#07050e]/60 to-transparent"></div>
         <div class="absolute inset-0 bg-gradient-to-r from-[#07050e]/80 via-transparent to-transparent"></div>
       </div>
@@ -923,7 +1142,7 @@
           
           <!-- Poster Column with Fallback Handler -->
           <div class="w-36 sm:w-48 shrink-0 mx-auto md:mx-0 shadow-2xl rounded-2xl overflow-hidden border border-white/20 relative group bg-[#07050e]">
-            <img id="detail-poster-img" src="" alt="Poster" class="w-full h-56 sm:h-72 object-cover transition-transform duration-500 group-hover:scale-105" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80';" />
+            <img id="detail-poster-img" src="" alt="Poster" class="w-full h-56 sm:h-72 object-cover transition-transform duration-500 group-hover:scale-105" onerror="this.onerror=null; this.src='/soranix-hero.jpg';" />
             <div id="detail-score-badge" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-xl bg-black/75 backdrop-blur-md border border-purple-500/40 text-purple-200 text-xs font-mono font-bold flex items-center gap-1 shadow-md">
               <i class="fa-solid fa-star text-[10px] text-purple-400"></i>
               <span id="detail-score-val">8.8</span>
@@ -1055,23 +1274,24 @@
   <div id="anime-video-player-modal" class="fixed inset-0 z-50 hidden bg-[#07050e] backdrop-blur-3xl select-none overflow-hidden transition-all duration-300 flex-col">
     
     <!-- 1. TOP HEADER NAVIGATION -->
-    <header id="player-header-bar" class="w-full px-4 sm:px-6 py-3 border-b border-white/10 bg-[#07050e]/95 backdrop-blur-2xl flex items-center justify-between z-30 shrink-0 gap-4">
+    <header id="player-header-bar" class="w-full px-3 sm:px-6 py-2.5 sm:py-3 border-b border-white/10 bg-[#07050e]/95 backdrop-blur-2xl flex items-center justify-between z-30 shrink-0 gap-2 sm:gap-4">
       <!-- Left: Back to series + Title + Clean Typographic Metadata -->
-      <div class="flex items-center gap-3.5 min-w-0">
+      <div class="flex items-center gap-2 sm:gap-3.5 flex-1 min-w-0">
         <button 
           onclick="navigateBackToSeries()" 
-          class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 hover:text-white transition-all cursor-pointer group shrink-0" 
+          class="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 hover:text-white transition-all cursor-pointer group shrink-0" 
           title="Back to series"
         >
           <i class="fa-solid fa-chevron-left text-[11px] text-purple-400 group-hover:-translate-x-0.5 transition-transform"></i>
-          <span class="font-bold">Back to series</span>
+          <span class="font-bold sm:hidden">Back</span>
+          <span class="font-bold hidden sm:inline">Back to series</span>
         </button>
 
         <div class="h-6 w-px bg-white/10 hidden sm:block shrink-0"></div>
 
-        <div class="flex flex-col min-w-0">
+        <div class="flex flex-col flex-1 min-w-0">
           <div class="flex items-center gap-2.5 flex-wrap">
-            <h1 id="player-anime-title" class="text-sm sm:text-lg font-display font-extrabold text-white tracking-wide truncate max-w-[220px] sm:max-w-md lg:max-w-xl">
+            <h1 id="player-anime-title" class="text-sm sm:text-lg font-display font-extrabold text-white tracking-wide truncate max-w-full">
               Anime Title
             </h1>
             <div id="player-metadata-pills" class="hidden md:flex items-center gap-2 text-[11px] font-mono text-slate-400">
@@ -1149,7 +1369,7 @@
 
             <!-- In-Player Video Fallback Backdrop -->
             <div id="player-fallback-backdrop" class="hidden absolute inset-0 z-[26] flex flex-col items-center justify-center bg-black/90 p-6 text-center select-none backdrop-blur-md">
-              <img id="player-fallback-poster" class="absolute inset-0 w-full h-full object-cover filter blur-md opacity-30 pointer-events-none" src="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1600&q=80" alt="Poster Backdrop" />
+              <img id="player-fallback-poster" class="absolute inset-0 w-full h-full object-cover filter blur-md opacity-30 pointer-events-none" src="/soranix-hero.jpg" alt="Poster Backdrop" />
               <div class="relative z-10 flex flex-col items-center max-w-md space-y-3 p-6 rounded-2xl glass-card border border-purple-500/30">
                 <div class="w-14 h-14 rounded-full bg-purple-600/30 border border-purple-500/50 flex items-center justify-center text-purple-300 text-2xl mb-1 animate-pulse">
                   <i class="fa-solid fa-server"></i>
@@ -1196,7 +1416,7 @@
               class="w-full h-full absolute inset-0 object-contain hidden"
               playsinline
               preload="metadata"
-              poster="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1600&q=80"
+              poster="/soranix-hero.jpg"
             >
               <source id="video-source-mp4" type="video/mp4" />
               Your browser does not support high-definition video playback.
@@ -1510,7 +1730,7 @@
                 </div>
                 <div class="flex items-center gap-3.5">
                   <div class="w-24 sm:w-28 aspect-video rounded-xl overflow-hidden bg-black/60 border border-white/10 shrink-0">
-                    <img id="player-up-next-thumb" src="" alt="Next Episode" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80';" />
+                    <img id="player-up-next-thumb" src="" alt="Next Episode" class="w-full h-full object-cover" onerror="this.onerror=null; this.src='/soranix-hero.jpg';" />
                   </div>
                   <div class="min-w-0 flex-1 space-y-1">
                     <h4 id="player-up-next-title" class="text-sm sm:text-base font-display font-extrabold text-white line-clamp-2">Episode 2</h4>
@@ -1707,7 +1927,7 @@
                   class="p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 hover:border-purple-400/40 transition-all cursor-pointer flex items-center gap-2.5 group"
                 >
                   <div class="w-10 h-10 rounded-lg bg-black/60 overflow-hidden relative shrink-0">
-                    <img id="player-quick-prev-thumb" class="w-full h-full object-cover group-hover:scale-105 transition-transform" src="" alt="Prev" onerror="this.src='https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80';" />
+                    <img id="player-quick-prev-thumb" class="w-full h-full object-cover group-hover:scale-105 transition-transform" src="" alt="Prev" onerror="this.onerror=null; this.src='/soranix-hero.jpg';" />
                     <div class="absolute inset-0 flex items-center justify-center bg-black/40"><i class="fa-solid fa-backward text-[10px] text-white"></i></div>
                   </div>
                   <div class="min-w-0 flex-1">
@@ -1722,7 +1942,7 @@
                   class="p-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 hover:border-purple-400/40 transition-all cursor-pointer flex items-center gap-2.5 group"
                 >
                   <div class="w-10 h-10 rounded-lg bg-black/60 overflow-hidden relative shrink-0">
-                    <img id="player-quick-next-thumb" class="w-full h-full object-cover group-hover:scale-105 transition-transform" src="" alt="Next" onerror="this.src='https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80';" />
+                    <img id="player-quick-next-thumb" class="w-full h-full object-cover group-hover:scale-105 transition-transform" src="" alt="Next" onerror="this.onerror=null; this.src='/soranix-hero.jpg';" />
                     <div class="absolute inset-0 flex items-center justify-center bg-black/40"><i class="fa-solid fa-forward text-[10px] text-white"></i></div>
                   </div>
                   <div class="min-w-0 flex-1">
@@ -1802,7 +2022,7 @@
   <!-- ========================================================== -->
   <!-- MAINTENANCE MODE GUARD OVERLAY (Non-Admins Blocked)        -->
   <!-- ========================================================== -->
-  <div id="maintenance-mode-guard" class="hidden fixed inset-0 z-[99] bg-[#07050e]/95 backdrop-blur-2xl items-center justify-center p-6 text-center select-none">
+  <div id="maintenance-mode-guard" class="hidden fixed inset-0 z-[99] bg-[#07050e]/95 backdrop-blur-2xl flex-col items-center justify-center p-6 text-center select-none overflow-y-auto">
     <div class="w-20 h-20 rounded-3xl bg-red-950/70 border border-red-500/50 flex items-center justify-center text-red-400 text-3xl shadow-[0_0_35px_rgba(239,68,68,0.4)] mb-5 animate-pulse">
       <i class="fa-solid fa-wrench"></i>
     </div>
@@ -1828,7 +2048,7 @@
   <!-- ========================================================== -->
   <!-- BANNED ACCOUNT OVERLAY SCREEN (Suspended User Lockout)    -->
   <!-- ========================================================== -->
-  <div id="banned-account-overlay" class="hidden fixed inset-0 z-[100] bg-[#07050e]/95 backdrop-blur-3xl items-center justify-center p-6 text-center select-none">
+  <div id="banned-account-overlay" class="hidden fixed inset-0 z-[100] bg-[#07050e]/95 backdrop-blur-3xl flex-col items-center justify-center p-6 text-center select-none overflow-y-auto">
     <div class="w-20 h-20 rounded-3xl bg-red-950/80 border border-red-500/60 flex items-center justify-center text-red-400 text-3xl shadow-[0_0_40px_rgba(239,68,68,0.5)] mb-5 animate-bounce">
       <i class="fa-solid fa-user-slash"></i>
     </div>
@@ -1862,8 +2082,8 @@
   </div>
 
   <!-- MODAL: BAN APPEAL FORM -->
-  <div id="ban-appeal-modal" class="hidden fixed inset-0 z-[105] items-center justify-center p-4 bg-black/85 backdrop-blur-xl">
-    <div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 relative shadow-2xl border border-purple-500/40 space-y-4">
+  <div id="ban-appeal-modal" class="hidden fixed inset-0 z-[105] items-center justify-center p-4 bg-black/85 backdrop-blur-xl overflow-y-auto">
+    <div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 relative shadow-2xl border border-purple-500/40 space-y-4 my-auto max-h-[90dvh] overflow-y-auto">
       <button onclick="closeBanAppealModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-white transition-colors cursor-pointer">
         <i class="fa-solid fa-xmark text-sm"></i>
       </button>
@@ -1893,8 +2113,8 @@
   <!-- ========================================================== -->
   <!-- MODAL: ACCESS DENIED GUARD (Unauthorized Admin Attempt)    -->
   <!-- ========================================================== -->
-  <div id="admin-access-denied-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-black/85 backdrop-blur-xl">
-    <div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 relative shadow-2xl border border-red-500/40 text-center space-y-4">
+  <div id="admin-access-denied-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-black/85 backdrop-blur-xl overflow-y-auto">
+    <div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 relative shadow-2xl border border-red-500/40 text-center space-y-4 my-auto max-h-[90dvh] overflow-y-auto">
       <button onclick="closeAdminAccessDeniedModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-white transition-colors cursor-pointer">
         <i class="fa-solid fa-xmark text-sm"></i>
       </button>
@@ -1930,198 +2150,123 @@
   <!-- ========================================================== -->
   <!-- VIEW 1: CINEMATIC HOMEPAGE & HERO (STRICT PURPLE & BLACK) -->
   <!-- ========================================================== -->
-  <div id="view-splash" class="relative z-20 min-h-screen w-full flex flex-col justify-between overflow-x-hidden bg-[#05030B] select-none transition-all duration-500">
+  <div id="view-splash" class="splash-waiting relative z-20 min-h-[100dvh] w-full flex flex-col justify-between overflow-x-hidden bg-[#05030B] select-none transition-all duration-500">
     
     <!-- 1. CINEMATIC HERO ANIME BACKGROUND -->
-    <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+    <div class="splash-hero-bg absolute inset-0 z-0 overflow-hidden pointer-events-none" style="background: radial-gradient(circle at 75% 35%, rgba(133, 0, 255, 0.28), #05030B 72%);">
       <img 
-        src="https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1920&q=80" 
-        alt="Soranix Cosmic Galaxy" 
-        class="w-full h-full object-cover object-[70%_center] sm:object-[68%_center] lg:object-center filter brightness-[0.82] contrast-[1.08] select-none transition-all duration-700"
-        onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1920&q=80';"
+        src="/soranix-hero.jpg" 
+        alt="Soranix Cosmic Observatory" 
+        class="w-full h-full object-cover object-[72%_center] md:object-center filter brightness-[0.84] contrast-[1.06] select-none transition-all duration-700"
+        onerror="this.style.display='none';"
       />
-      <!-- Subtle Black Overlay for Global Readability -->
-      <div class="absolute inset-0 bg-[#05030B]/45"></div>
-
-      <!-- Left-to-Right Gradients: Keeps Left-Aligned Content 100% Readable Without Hiding Characters on the Right -->
-      <div class="absolute inset-0 bg-gradient-to-r from-[#05030B] via-[#05030B]/90 md:via-[#05030B]/75 to-transparent w-full md:w-[75%] lg:w-[65%]"></div>
-      <div class="absolute inset-0 bg-gradient-to-r from-[#05030B]/95 via-[#05030B]/50 to-transparent"></div>
-
-      <!-- Top Vignette for Navigation Bar Contrast -->
-      <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#05030B]/95 via-[#05030B]/60 to-transparent"></div>
-
-      <!-- Bottom Gradient: Smooth Transition into Feature Section -->
-      <div class="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#05030B] via-[#05030B]/85 to-transparent"></div>
+      <div class="absolute inset-0 bg-[#05030B]/40"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-[#05030B] via-[#05030B]/88 md:via-[#05030B]/70 to-transparent w-full md:w-[75%] lg:w-[62%]"></div>
+      <div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#05030B]/95 via-[#05030B]/55 to-transparent"></div>
+      <div class="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#05030B] via-[#05030B]/85 to-transparent"></div>
     </div>
 
-    <!-- 2. MINIMAL SLEEK NAVIGATION BAR -->
-    <header class="relative z-30 w-full px-6 sm:px-12 lg:px-16 py-5 flex items-center justify-between border-b border-white/[0.06] bg-[#05030B]/50 backdrop-blur-md">
-      
-      <!-- Left Side: Clean Text-Only Wordmark (NO ICONS / NO STARS) -->
-      <a href="#" onclick="returnToSplash(); return false;" class="text-xl sm:text-2xl font-black font-display tracking-wider select-none flex items-center cursor-pointer">
+    <!-- 2. MINIMAL HEADER BAR -->
+    <header class="splash-header-anim relative z-30 w-full px-4 sm:px-10 lg:px-16 py-4 flex items-center justify-between gap-3 border-b border-white/[0.06] bg-[#05030B]/55 backdrop-blur-md">
+      <a href="#" onclick="returnToSplash(); return false;" class="text-lg sm:text-2xl font-black font-display tracking-wider select-none flex items-center cursor-pointer shrink-0">
         <span class="text-white">SORANIX</span>
       </a>
 
-      <!-- Centre: Navigation Links with Subtle Purple Highlights -->
-      <nav class="hidden md:flex items-center gap-8 text-sm font-semibold text-[#C5C0D0]">
-        <a href="#" onclick="returnToSplash(); return false;" class="text-white transition-colors relative py-1 font-bold">
-          <span>Home</span>
-          <span class="absolute bottom-0 inset-x-0 h-0.5 bg-[#8500FF] rounded-full"></span>
-        </a>
-        <a href="#" onclick="enterDashboard('home'); return false;" class="hover:text-white transition-colors py-1">
-          Anime
-        </a>
-        <a href="#" onclick="enterDashboard('home'); return false;" class="hover:text-white transition-colors py-1">
-          Movies
-        </a>
-        <a href="#" onclick="showToast('Soranix &bull; Premium HD Anime Streaming Platform', 'info'); return false;" class="hover:text-white transition-colors py-1">
-          About
-        </a>
-      </nav>
-
-      <!-- Right Side: Google Sign-In, Log In, Sign Up -->
-      <div class="flex items-center gap-2 sm:gap-3">
-
-
-        <!-- Log In Button -->
+      <div class="flex items-center gap-2 shrink-0">
         <button 
           id="nav-btn-login"
           type="button" 
           onclick="openAuthModal('login')" 
-          class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 hover:border-[#8500FF]/50 transition-all cursor-pointer"
+          class="px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-white bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 hover:border-[#8500FF]/50 transition-all cursor-pointer whitespace-nowrap"
         >
           Log In
         </button>
 
-        <!-- Sign Up Button -->
         <button 
           id="nav-btn-signup"
           type="button" 
           onclick="openAuthModal('signup')" 
-          class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#8500FF] hover:bg-[#5700C9] shadow-[0_0_20px_rgba(133,0,255,0.4)] hover:shadow-[0_0_25px_rgba(133,0,255,0.65)] transition-all cursor-pointer"
+          class="px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#8500FF] hover:bg-[#5700C9] shadow-[0_0_20px_rgba(133,0,255,0.4)] hover:shadow-[0_0_25px_rgba(133,0,255,0.65)] transition-all cursor-pointer whitespace-nowrap"
         >
           Sign Up
         </button>
       </div>
-
     </header>
 
-    <!-- 3. CINEMATIC HERO SECTION (Positioned Left, Anime Characters Visible Across Screen) -->
-    <main class="relative z-10 px-6 sm:px-12 lg:px-16 py-12 md:py-20 my-auto flex-1 flex flex-col justify-center">
-      <div class="max-w-xl lg:max-w-2xl text-left space-y-6">
-        
-        <!-- Introductory Text (NO PILLS / NO BADGES) -->
-        <p class="text-xs sm:text-sm font-semibold tracking-[0.25em] text-[#8500FF] uppercase">
-          STREAM &bull; WATCH &bull; ENJOY
+    <!-- 3. CINEMATIC HERO SECTION -->
+    <main class="relative z-10 px-4 sm:px-10 lg:px-16 py-8 sm:py-12 my-auto flex-1 flex flex-col justify-center">
+      <div class="max-w-xl lg:max-w-2xl text-left space-y-4 sm:space-y-5">
+        <p class="splash-anim-item splash-delay-1 text-[11px] sm:text-xs font-semibold tracking-[0.26em] text-[#A855F7] uppercase">
+          STREAM &bull; WATCH &bull; DISCOVER
         </p>
 
-        <!-- Main Heading: SORANIX in bold white -->
-        <h1 class="font-display font-black text-5xl sm:text-7xl lg:text-8xl tracking-tight text-white leading-none uppercase">
+        <h1 class="splash-anim-item splash-delay-2 font-display font-black tracking-tight text-white leading-[0.95] uppercase" style="font-size: clamp(2.65rem, 8.5vw, 5.5rem);">
           SORANIX
         </h1>
 
-        <!-- Subtitle -->
-        <h2 class="text-xs sm:text-sm md:text-base font-bold tracking-[0.2em] text-[#C5C0D0] uppercase">
+        <h2 class="splash-anim-item splash-delay-3 text-xs sm:text-sm md:text-base font-bold tracking-[0.18em] text-[#C5C0D0] uppercase">
           THE ULTIMATE GALAXY OF ANIME
         </h2>
 
-        <!-- Description -->
-        <p class="text-sm sm:text-base text-[#C5C0D0] leading-relaxed max-w-lg">
-          Dive into a massive collection of anime, movies and more. Fast. Free. No limits. Your next favourite episode is just a click away.
+        <p class="splash-anim-item splash-delay-4 text-sm sm:text-base text-[#C5C0D0] leading-relaxed max-w-lg">
+          Stream classic and seasonal anime in sharp HD with live community chat, watch rewards, and custom cosmic profiles across every device.
         </p>
 
-        <!-- Primary Button: ENTER SORANIX → -->
-        <div class="pt-2">
+        <div class="splash-anim-item splash-delay-5 pt-1 flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-5">
           <button 
             id="btn-enter-soranix"
             onclick="enterDashboard('home')" 
-            class="py-4 px-8 rounded-2xl text-sm sm:text-base font-black uppercase tracking-wider text-white bg-[#8500FF] hover:bg-[#5700C9] shadow-[0_0_30px_rgba(133,0,255,0.45)] hover:shadow-[0_0_45px_rgba(133,0,255,0.7)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 cursor-pointer flex items-center gap-3 w-fit group"
+            class="w-full sm:w-fit py-3.5 px-7 rounded-2xl text-sm font-black uppercase tracking-wider text-white bg-[#8500FF] hover:bg-[#5700C9] shadow-[0_0_30px_rgba(133,0,255,0.45)] hover:shadow-[0_0_45px_rgba(133,0,255,0.7)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 cursor-pointer flex items-center justify-center gap-3 group"
           >
             <span>ENTER SORANIX</span>
             <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1.5 transition-transform duration-300"></i>
           </button>
+
+          <button 
+            id="hero-btn-guest"
+            type="button" 
+            onclick="continueAsGuest()" 
+            class="text-xs sm:text-sm text-[#C5C0D0] hover:text-white transition-colors cursor-pointer inline-flex items-center gap-2 group w-fit py-1"
+          >
+            <span>Continue as Guest Explorer</span>
+            <i class="fa-solid fa-arrow-right text-[10px] text-[#8500FF] group-hover:translate-x-1 transition-transform"></i>
+          </button>
         </div>
-
-        <!-- Authentication Section (Directly Below Hero Button) -->
-        <div class="space-y-4 pt-2">
-          <div class="flex flex-wrap items-center gap-3">
-            <!-- Log In -->
-            <button 
-              id="hero-btn-login"
-              type="button" 
-              onclick="openAuthModal('login')" 
-              class="px-5 py-3 rounded-xl text-xs font-semibold text-white bg-[#0B0615]/80 hover:bg-[#0B0615] border border-[#8500FF]/30 hover:border-[#8500FF] transition-all cursor-pointer shadow-sm"
-            >
-              Log In
-            </button>
-
-            <!-- Sign Up -->
-            <button 
-              id="hero-btn-signup"
-              type="button" 
-              onclick="openAuthModal('signup')" 
-              class="px-5 py-3 rounded-xl text-xs font-semibold text-white bg-[#0B0615]/80 hover:bg-[#0B0615] border border-[#8500FF]/30 hover:border-[#8500FF] transition-all cursor-pointer shadow-sm"
-            >
-              Sign Up
-            </button>
-
-
-          </div>
-
-          <!-- Continue as Guest Explorer Option -->
-          <div>
-            <button 
-              id="hero-btn-guest"
-              type="button" 
-              onclick="continueAsGuest()" 
-              class="text-xs sm:text-sm text-[#C5C0D0] hover:text-white transition-colors cursor-pointer flex items-center gap-2 group w-fit"
-            >
-              <span>Continue as Guest Explorer</span>
-              <i class="fa-solid fa-arrow-right text-[10px] text-[#8500FF] group-hover:translate-x-1 transition-transform"></i>
-            </button>
-          </div>
-        </div>
-
       </div>
     </main>
 
-    <!-- 4. BOTTOM FEATURE SECTION (Three Evenly Spaced Columns, Minimal Outline Icons) -->
-    <footer class="relative z-20 w-full px-6 sm:px-12 lg:px-16 py-8 border-t border-white/[0.06] bg-[#05030B]/90 backdrop-blur-md">
-      <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-0">
-        
-        <!-- Column 1: FAST STREAMING -->
-        <div class="flex items-center gap-4 md:pr-8 md:border-r md:border-white/10">
-          <div class="w-12 h-12 rounded-xl bg-[#0B0615] border border-[#8500FF]/30 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-bolt text-[#8500FF] text-lg"></i>
+    <!-- 4. BOTTOM FEATURE STRIP -->
+    <footer class="splash-anim-item splash-delay-6 relative z-20 w-full px-4 sm:px-10 lg:px-16 py-5 sm:py-6 border-t border-white/[0.06] bg-[#05030B]/90 backdrop-blur-md">
+      <div class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-0">
+        <div class="flex items-center gap-3.5 sm:pr-6 sm:border-r sm:border-white/10">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#0B0615] border border-[#8500FF]/30 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-bolt text-[#8500FF] text-base"></i>
           </div>
-          <div>
-            <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">FAST STREAMING</h3>
-            <p class="text-xs text-[#C5C0D0] mt-0.5">No buffering. Just pure anime.</p>
+          <div class="min-w-0">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-white">FAST STREAMING</h3>
+            <p class="text-[11px] sm:text-xs text-[#C5C0D0] mt-0.5 truncate">Instant HD playback everywhere.</p>
           </div>
         </div>
 
-        <!-- Column 2: VAST LIBRARY -->
-        <div class="flex items-center gap-4 md:px-8 md:border-r md:border-white/10">
-          <div class="w-12 h-12 rounded-xl bg-[#0B0615] border border-[#8500FF]/30 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-layer-group text-[#8500FF] text-lg"></i>
+        <div class="flex items-center gap-3.5 sm:px-6 sm:border-r sm:border-white/10">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#0B0615] border border-[#8500FF]/30 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-layer-group text-[#8500FF] text-base"></i>
           </div>
-          <div>
-            <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">VAST LIBRARY</h3>
-            <p class="text-xs text-[#C5C0D0] mt-0.5">Thousands of titles. Always growing.</p>
-          </div>
-        </div>
-
-        <!-- Column 3: HD QUALITY -->
-        <div class="flex items-center gap-4 md:pl-8">
-          <div class="w-12 h-12 rounded-xl bg-[#0B0615] border border-[#8500FF]/30 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-display text-[#8500FF] text-lg"></i>
-          </div>
-          <div>
-            <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white">HD QUALITY</h3>
-            <p class="text-xs text-[#C5C0D0] mt-0.5">Watch in stunning clarity.</p>
+          <div class="min-w-0">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-white">VAST LIBRARY</h3>
+            <p class="text-[11px] sm:text-xs text-[#C5C0D0] mt-0.5 truncate">Trending, classics &amp; movies.</p>
           </div>
         </div>
 
+        <div class="flex items-center gap-3.5 sm:pl-6">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#0B0615] border border-[#8500FF]/30 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-display text-[#8500FF] text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-white">SYNCED PROFILE</h3>
+            <p class="text-[11px] sm:text-xs text-[#C5C0D0] mt-0.5 truncate">Cosmetics, rewards &amp; social.</p>
+          </div>
+        </div>
       </div>
     </footer>
 
@@ -2130,12 +2275,12 @@
   <!-- ========================================================== -->
   <!-- VIEW 2: MAIN DASHBOARD & PROFILE APPLICATION               -->
   <!-- ========================================================== -->
-  <div id="view-dashboard" class="relative z-10 min-h-screen w-full hidden flex-col md:flex-row overflow-x-hidden max-w-full">
+  <div id="view-dashboard" class="relative z-10 min-h-[100dvh] w-full hidden flex-col md:flex-row overflow-x-hidden max-w-full">
     
     <!-- -------------------------------------------------------- -->
     <!-- 1. LEFT SIDEBAR WITH GEAR / PROFILE POP-DOWN MENU        -->
     <!-- -------------------------------------------------------- -->
-    <aside class="fixed bottom-0 inset-x-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom,0px))] pb-[env(safe-area-inset-bottom,0px)] w-full bg-[#0B0615]/95 backdrop-blur-2xl border-t border-glassBorder flex flex-row items-center justify-around px-1.5 py-1 md:static md:w-20 lg:w-24 md:h-screen md:min-h-screen md:border-r md:border-t-0 md:flex-col md:justify-between md:py-6 md:px-0 md:sticky md:top-0 shrink-0 shadow-2xl">
+    <aside class="fixed bottom-0 inset-x-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom,0px))] pb-[env(safe-area-inset-bottom,0px)] w-full bg-[#0B0615]/95 backdrop-blur-2xl border-t border-glassBorder flex flex-row items-center justify-between gap-1 px-1.5 py-1 md:static md:w-20 lg:w-24 md:h-screen md:min-h-[100dvh] md:border-r md:border-t-0 md:flex-col md:justify-between md:py-6 md:px-0 md:sticky md:top-0 shrink-0 shadow-2xl">
       
       <!-- Top Logo Button (Hidden on mobile bottom bar to maximize space) -->
       <div class="hidden md:flex items-center gap-2">
@@ -2149,36 +2294,36 @@
       </div>
 
       <!-- Navigation Icons Bar -->
-      <nav class="flex flex-row md:flex-col items-center justify-around md:justify-center w-full md:w-auto gap-1 sm:gap-2 md:gap-3">
+      <nav class="flex flex-row md:flex-col items-center justify-around md:justify-center flex-1 md:flex-initial min-w-0 md:w-auto gap-0.5 sm:gap-2 md:gap-3">
         
         <!-- Tab 1: Dashboard Home -->
         <button 
           id="nav-tab-btn-home"
           onclick="switchDashboardTab('home')" 
-          class="sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-white bg-purple-600 shadow-sm transition-all cursor-pointer"
+          class="sidebar-tab-btn w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center text-white bg-purple-600 shadow-sm transition-all cursor-pointer shrink-0"
           title="Dashboard Home"
         >
-          <i class="fa-solid fa-house text-base"></i>
+          <i class="fa-solid fa-house text-xs sm:text-base"></i>
         </button>
 
         <!-- Tab 2: Profile Button (Shows All Profile Management!) -->
         <button 
           id="nav-tab-btn-profile"
           onclick="switchDashboardTab('profile')" 
-          class="sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer relative"
+          class="sidebar-tab-btn w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer relative shrink-0"
           title="My Profile (Profile Management Hub)"
         >
-          <i class="fa-solid fa-user-astronaut text-base"></i>
+          <i class="fa-solid fa-user-astronaut text-xs sm:text-base"></i>
         </button>
 
         <!-- Tab 3: Friends & Transmissions -->
         <button 
           id="nav-tab-btn-friends"
           onclick="switchDashboardTab('friends')" 
-          class="sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer relative"
+          class="sidebar-tab-btn w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer relative shrink-0"
           title="Friends & Transmissions"
         >
-          <i class="fa-solid fa-user-group text-base text-purple-400"></i>
+          <i class="fa-solid fa-user-group text-xs sm:text-base text-purple-400"></i>
           <span id="sidebar-friends-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-purple-600 text-[9px] font-bold text-white flex items-center justify-center shadow-accent-glow">0</span>
         </button>
 
@@ -2186,10 +2331,10 @@
         <button 
           id="nav-tab-btn-favorites"
           onclick="switchDashboardTab('favorites')" 
-          class="sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer relative"
+          class="sidebar-tab-btn w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer relative shrink-0"
           title="Favourited Anime"
         >
-          <i class="fa-solid fa-heart text-base text-pink-400"></i>
+          <i class="fa-solid fa-heart text-xs sm:text-base text-pink-400"></i>
           <span id="sidebar-fav-badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-pink-500 text-[9px] font-bold text-white flex items-center justify-center">0</span>
         </button>
 
@@ -2197,10 +2342,10 @@
         <button 
           id="nav-tab-btn-rewards"
           onclick="switchDashboardTab('rewards')" 
-          class="sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer relative"
+          class="sidebar-tab-btn w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer relative shrink-0"
           title="Daily Login Rewards"
         >
-          <i class="fa-solid fa-calendar-check text-base text-amber-400"></i>
+          <i class="fa-solid fa-calendar-check text-xs sm:text-base text-amber-400"></i>
           <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_6px_#f59e0b] animate-ping"></span>
         </button>
 
@@ -2208,20 +2353,20 @@
         <button 
           id="nav-tab-btn-shop"
           onclick="switchDashboardTab('shop')" 
-          class="sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer"
+          class="sidebar-tab-btn w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer shrink-0"
           title="Cosmic Shop"
         >
-          <i class="fa-solid fa-store text-base text-cyan-400"></i>
+          <i class="fa-solid fa-store text-xs sm:text-base text-cyan-400"></i>
         </button>
 
         <!-- Quick Toggle Global Chat Drawer -->
         <button 
           id="nav-tab-btn-globalchat"
           onclick="toggleGlobalChatPanel()" 
-          class="sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-electricCyan hover:bg-white/10 transition-all cursor-pointer relative"
+          class="sidebar-tab-btn w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center text-slate-400 hover:text-electricCyan hover:bg-white/10 transition-all cursor-pointer relative shrink-0"
           title="Toggle Cosmic Global Chat"
         >
-          <i class="fa-solid fa-comments text-base text-electricCyan"></i>
+          <i class="fa-solid fa-comments text-xs sm:text-base text-electricCyan"></i>
           <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-electricCyan shadow-[0_0_6px_#06b6d4]"></span>
         </button>
 
@@ -2229,28 +2374,28 @@
         <button 
           id="nav-tab-btn-admin"
           onclick="openAdminTab()" 
-          class="sidebar-tab-btn hidden w-10 h-10 sm:w-11 sm:h-11 rounded-2xl items-center justify-center text-red-400/70 hover:text-red-300 hover:bg-red-500/10 border border-transparent hover:border-red-500/30 transition-all cursor-pointer relative"
+          class="sidebar-tab-btn hidden w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl items-center justify-center text-red-400/70 hover:text-red-300 hover:bg-red-500/10 border border-transparent hover:border-red-500/30 transition-all cursor-pointer relative shrink-0"
           style="display: none !important;"
           title="Admin & Owner Control Panel"
         >
-          <i class="fa-solid fa-shield-halved text-base text-red-400"></i>
+          <i class="fa-solid fa-shield-halved text-xs sm:text-base text-red-400"></i>
           <span id="sidebar-admin-pulse" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 shadow-[0_0_6px_#ef4444] animate-ping"></span>
         </button>
 
       </nav>
 
       <!-- Bottom Section: Gear Button & Pop-Down Flyout Menu -->
-      <div class="relative">
+      <div class="relative shrink-0">
         
         <!-- Gear / Profile Trigger Button -->
         <button 
           id="gear-btn"
           onclick="toggleGearMenu(event)" 
-          class="w-12 h-12 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-purple-400/50 flex items-center justify-center text-slate-300 hover:text-white transition-all cursor-pointer group"
+          class="w-9 h-9 min-[380px]:w-10 min-[380px]:h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-purple-400/50 flex items-center justify-center text-slate-300 hover:text-white transition-all cursor-pointer group shrink-0"
           title="Profile & Settings Menu"
         >
           <div class="relative">
-            <div id="gear-btn-avatar-box" class="w-7 h-7 rounded-full bg-gradient-to-tr from-purple-800 to-indigo-600 flex items-center justify-center text-white text-[10px] font-bold overflow-hidden">
+            <div id="gear-btn-avatar-box" class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-tr from-purple-800 to-indigo-600 flex items-center justify-center text-white text-[10px] font-bold overflow-hidden">
               <span id="gear-btn-s">S</span>
               <img id="gear-btn-img" class="w-full h-full object-cover hidden rounded-full" alt="Avatar" />
             </div>
@@ -2263,7 +2408,7 @@
         <!-- POP-DOWN / FLYOUT GEAR MENU (#gear-dropdown) -->
         <div 
           id="gear-dropdown" 
-          class="hidden absolute bottom-20 left-2 right-2 sm:left-auto sm:right-4 md:bottom-2 md:left-16 md:right-auto w-auto sm:w-72 glass-card rounded-3xl p-4 shadow-2xl border border-glassBorder z-50 transition-all duration-200"
+          class="hidden fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] inset-x-3 sm:inset-x-auto sm:right-4 md:bottom-3 md:left-24 lg:left-28 md:right-auto w-auto sm:w-72 max-w-[calc(100vw-1.5rem)] max-h-[75dvh] overflow-y-auto glass-card rounded-3xl p-4 shadow-2xl border border-glassBorder z-50 transition-all duration-200"
         >
           <!-- User Mini-Profile Header -->
           <div class="flex items-center gap-3 pb-3 border-b border-glassBorder mb-3">
@@ -2385,14 +2530,14 @@
     <!-- -------------------------------------------------------- -->
     <!-- 2. MAIN DASHBOARD CONTENT AREA                           -->
     <!-- -------------------------------------------------------- -->
-    <div class="flex-1 flex flex-col min-h-screen overflow-y-auto pb-0 max-w-full overflow-x-hidden">
+    <div class="flex-1 min-w-0 flex flex-col max-w-full overflow-x-hidden">
       
       <!-- Top Bar Header -->
-      <header class="w-full h-16 border-b border-glassBorder glass-panel sticky top-0 z-20 px-3 sm:px-6 md:px-8 flex items-center justify-between gap-2">
+      <header class="w-full h-16 border-b border-glassBorder glass-panel sticky top-0 z-20 px-2.5 sm:px-6 md:px-8 flex items-center justify-between gap-1.5 sm:gap-2">
         
         <!-- Left: Title & Active Breadcrumb -->
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <div class="font-display font-extrabold text-base sm:text-lg tracking-wider text-white">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <div class="font-display font-extrabold text-sm sm:text-lg tracking-wider text-white truncate">
             SORANIX
           </div>
           <span class="text-slate-600 hidden md:inline">/</span>
@@ -2402,25 +2547,25 @@
         </div>
 
         <!-- Right: Grouped Badges & Action Toolbar -->
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div class="flex items-center gap-1 sm:gap-2.5 min-w-0 shrink-0">
           
           <!-- User Stats Group (Level, Coins, Streak) -->
-          <div class="flex items-center gap-1.5 sm:gap-2">
+          <div class="flex items-center gap-1 sm:gap-2">
           
           <!-- Stardust Coins Pill -->
-          <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-950/40 border border-amber-500/30 text-xs font-semibold text-amber-300 shadow-sm">
+          <div class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-amber-950/40 border border-amber-500/30 text-[11px] sm:text-xs font-semibold text-amber-300 shadow-sm whitespace-nowrap">
             <i class="fa-solid fa-coins text-[10px]"></i>
             <span id="header-stardust">0 Stardust</span>
           </div>
 
           <!-- Login Streak Pill -->
-          <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-950/40 border border-orange-500/30 text-xs font-semibold text-orange-300 shadow-sm">
+          <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-950/40 border border-orange-500/30 text-xs font-semibold text-orange-300 shadow-sm whitespace-nowrap">
             <i class="fa-solid fa-fire text-[10px]"></i>
             <span id="header-streak">Streak: 0 Days</span>
           </div>
 
           <!-- User Level Pill -->
-          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-purple-950/60 border border-purple-500/40 text-xs font-bold text-accent shadow-sm">
+          <div class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-purple-950/60 border border-purple-500/40 text-[11px] sm:text-xs font-bold text-accent shadow-sm whitespace-nowrap">
             <i class="fa-solid fa-shield-halved text-[10px]"></i>
             <span id="header-level">Lv 1</span>
           </div>
@@ -2435,12 +2580,12 @@
           <div 
             id="header-admin-pill" 
             onclick="openAdminTab()" 
-            class="hidden items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-950/70 hover:bg-red-900/60 border border-red-500/40 text-xs font-bold text-red-300 shadow-[0_0_15px_rgba(239,68,68,0.25)] transition-all cursor-pointer"
+            class="hidden items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-red-950/70 hover:bg-red-900/60 border border-red-500/40 text-[11px] sm:text-xs font-bold text-red-300 shadow-[0_0_15px_rgba(239,68,68,0.25)] transition-all cursor-pointer whitespace-nowrap"
             style="display: none !important;"
             title="System Administrator / Owner Console"
           >
             <i class="fa-solid fa-shield-halved text-red-400 text-[10px]"></i>
-            <span class="font-mono uppercase tracking-wider text-[11px]">Owner</span>
+            <span class="font-mono uppercase tracking-wider text-[10px] sm:text-[11px]">Owner</span>
           </div>
         </div>
 
@@ -2449,17 +2594,17 @@
             <button 
               id="header-notification-bell" 
               onclick="toggleNotificationDropdown(event)" 
-              class="w-9 h-9 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-purple-400/50 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer relative"
+              class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-purple-400/50 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer relative"
               title="Notifications"
             >
-              <i class="fa-solid fa-bell text-sm"></i>
+              <i class="fa-solid fa-bell text-xs sm:text-sm"></i>
               <span id="header-unread-badge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-purple-600 border border-purple-400 text-[10px] font-bold text-white flex items-center justify-center shadow-accent-glow animate-pulse">0</span>
             </button>
 
             <!-- Notifications Dropdown Tray -->
             <div 
               id="notification-dropdown" 
-              class="hidden absolute right-0 top-12 w-80 sm:w-96 glass-card rounded-3xl p-4 shadow-2xl border border-glassBorder z-50 transition-all duration-200"
+              class="hidden fixed inset-x-3 top-[4.25rem] sm:inset-x-auto sm:absolute sm:right-0 sm:top-12 w-auto sm:w-96 max-w-[calc(100vw-1.5rem)] max-h-[80dvh] overflow-y-auto glass-card rounded-3xl p-4 shadow-2xl border border-glassBorder z-50 transition-all duration-200"
             >
               <div class="flex items-center justify-between pb-3 border-b border-glassBorder mb-3">
                 <div class="flex items-center gap-2">
@@ -2529,7 +2674,7 @@
             <button 
               id="dashboard-theme-btn" 
               onclick="toggleDashboardThemeMenu(event)" 
-              class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-purple-400/40 text-xs font-semibold text-slate-200 transition-all cursor-pointer"
+              class="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-purple-400/40 text-xs font-semibold text-slate-200 transition-all cursor-pointer"
               title="Customize Dashboard Theme"
             >
               <i class="fa-solid fa-palette text-accent text-xs"></i>
@@ -2539,7 +2684,7 @@
             <!-- Pop-down Theme Menu -->
             <div 
               id="dashboard-theme-dropdown" 
-              class="hidden absolute right-0 top-11 w-52 glass-card rounded-2xl p-2.5 shadow-2xl border border-glassBorder z-50 transition-all duration-200"
+              class="hidden fixed right-3 top-[4.25rem] sm:absolute sm:right-0 sm:top-11 w-56 max-w-[calc(100vw-1.5rem)] glass-card rounded-2xl p-2.5 shadow-2xl border border-glassBorder z-50 transition-all duration-200"
             >
               <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1 mb-1 border-b border-glassBorder flex items-center justify-between">
                 <span>Select Theme</span>
@@ -2652,7 +2797,7 @@
           <button 
             id="header-chat-btn" 
             onclick="toggleGlobalChatPanel()" 
-            class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-electricCyan/10 hover:bg-electricCyan/20 border border-electricCyan/30 text-xs font-semibold text-cyan-300 hover:text-white transition-all cursor-pointer"
+            class="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl bg-electricCyan/10 hover:bg-electricCyan/20 border border-electricCyan/30 text-xs font-semibold text-cyan-300 hover:text-white transition-all cursor-pointer"
             title="Toggle Cosmic Global Chat"
           >
             <i class="fa-solid fa-comments text-xs"></i>
@@ -2676,16 +2821,16 @@
       <!-- ====================================================== -->
       <!-- VIEW 2 - TAB 1: DASHBOARD HOME (Clean Plain Dashboard) -->
       <!-- ====================================================== -->
-      <section id="tab-view-home" class="p-4 sm:p-8 space-y-6 max-w-6xl w-full mx-auto">
+      <section id="tab-view-home" class="p-3.5 sm:p-8 pb-24 md:pb-6 space-y-6 max-w-6xl w-full mx-auto">
         
         <!-- 1. Guest Mode Header (Guests can search and watch anime freely; account required for all other features) -->
         <div id="home-guest-view" class="space-y-6">
-          <div class="flex items-center justify-between pb-4 border-b border-glassBorder">
-            <div>
-              <h2 class="text-2xl font-display font-extrabold text-white">Dashboard</h2>
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-glassBorder">
+            <div class="min-w-0">
+              <h2 class="text-xl sm:text-2xl font-display font-extrabold text-white">Dashboard</h2>
               <p class="text-xs text-slate-400">Welcome to Soranix &bull; Guest Mode (Search &amp; Watch Anime Free)</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
               <button onclick="openAuthModal('login')" class="px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 transition-all cursor-pointer">
                 Log In
               </button>
@@ -2701,7 +2846,7 @@
           <div id="home-account-header" class="space-y-6 hidden">
             <div class="flex items-center justify-between pb-4 border-b border-glassBorder">
               <div>
-                <h2 class="text-2xl font-display font-extrabold text-white">Dashboard</h2>
+                <h2 class="text-xl sm:text-2xl font-display font-extrabold text-white">Dashboard</h2>
                 <p class="text-xs text-slate-400">Welcome back, <span id="home-account-username" class="text-accent font-bold">Explorer</span></p>
               </div>
               <!-- Dashboard Watch Anime shortcut removed; users start playback from an anime selection. -->
@@ -2743,7 +2888,7 @@
           <!-- Daily featured recommendation -->
           <div 
             id="anime-hero-banner" 
-            class="relative rounded-3xl overflow-hidden border border-purple-500/30 glass-card shadow-2xl transition-all duration-500 min-h-[280px] sm:min-h-[340px] flex items-end group"
+            class="relative rounded-3xl overflow-hidden border border-purple-500/30 glass-card shadow-2xl transition-all duration-500 min-h-[260px] sm:min-h-[340px] flex items-end group"
             onmouseenter="stopFeaturedHeroCarousel()"
             onmouseleave="startFeaturedHeroCarousel()"
           >
@@ -2762,7 +2907,7 @@
             <button 
               type="button"
               onclick="prevFeaturedHeroAnime()" 
-              class="absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-purple-600/80 border border-white/20 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-md shadow-md opacity-75 hover:opacity-100" 
+              class="absolute left-2.5 sm:left-4 top-3.5 sm:top-1/2 sm:-translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/60 hover:bg-purple-600/80 border border-white/20 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-md shadow-md opacity-80 hover:opacity-100" 
               title="Previous Anime (3s Auto-Preview)"
             >
               <i class="fa-solid fa-chevron-left text-xs"></i>
@@ -2770,14 +2915,14 @@
             <button 
               type="button"
               onclick="nextFeaturedHeroAnime()" 
-              class="absolute right-3 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-purple-600/80 border border-white/20 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-md shadow-md opacity-75 hover:opacity-100" 
+              class="absolute right-2.5 sm:right-4 top-3.5 sm:top-1/2 sm:-translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/60 hover:bg-purple-600/80 border border-white/20 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-md shadow-md opacity-80 hover:opacity-100" 
               title="Next Anime (3s Auto-Preview)"
             >
               <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
 
             <!-- Top Indicator Bar with Score & 3-Second Countdown Dots -->
-            <div class="absolute top-4 right-4 sm:right-6 z-20 flex items-center gap-3">
+            <div class="absolute top-3.5 left-12 right-12 sm:left-auto sm:top-4 sm:right-6 z-20 flex items-center justify-center sm:justify-end gap-2 sm:gap-3">
               <span id="anime-hero-score" class="px-2.5 py-1 rounded-xl bg-black/75 text-purple-200 border border-purple-500/40 text-xs font-mono font-bold flex items-center gap-1 shadow-sm backdrop-blur-md">
                 <i class="fa-solid fa-star text-[10px] text-purple-400"></i>
                 <span>9.1</span>
@@ -2792,7 +2937,7 @@
             </div>
 
             <!-- Hero Banner Content -->
-            <div class="relative z-10 p-6 sm:p-8 space-y-3 max-w-2xl pl-12 sm:pl-16">
+            <div class="relative z-10 px-4 sm:px-14 pb-5 sm:pb-8 pt-14 space-y-3 max-w-2xl">
               
               <!-- Genre Tags -->
               <div id="anime-hero-genres" class="flex items-center gap-1.5 flex-wrap">
@@ -2985,13 +3130,13 @@
             </section>
 
             <!-- 5. Report Bug Section on Dashboard (Terminal Section) -->
-            <div id="home-report-bug-section" class="glass-card rounded-3xl p-5 sm:p-6 border border-white/10 hover:border-red-500/40 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-6">
-              <div class="flex items-center gap-3.5">
-                <div class="w-12 h-12 rounded-2xl bg-red-950/70 border border-red-500/40 flex items-center justify-center text-red-400 text-2xl shrink-0 shadow-sm">
+            <div id="home-report-bug-section" class="glass-card rounded-3xl p-4 sm:p-6 border border-white/10 hover:border-red-500/40 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-4">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-red-950/70 border border-red-500/40 flex items-center justify-center text-red-400 text-xl sm:text-2xl shrink-0 shadow-sm">
                   <i class="fa-solid fa-bug"></i>
                 </div>
-                <div>
-                  <div class="flex items-center gap-2">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
                     <h4 class="text-sm sm:text-base font-bold text-white font-display">Spotted a Bug or System Glitch?</h4>
                     <span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-red-950 text-red-300 border border-red-500/30 uppercase">Support Station</span>
                   </div>
@@ -3001,7 +3146,7 @@
               <button 
                 type="button" 
                 onclick="openBugReportModal()" 
-                class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-2 shadow-[0_0_15px_rgba(239,68,68,0.35)] hover:scale-105 active:scale-95 shrink-0"
+                class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-2 shadow-[0_0_15px_rgba(239,68,68,0.35)] hover:scale-105 active:scale-95 shrink-0"
               >
                 <i class="fa-solid fa-bug text-xs"></i>
                 <span>Report Bug</span>
@@ -3016,7 +3161,7 @@
       <!-- ====================================================== -->
       <!-- VIEW 2 - TAB 2: MY PROFILE (SHOWS ALL PROFILE STUFF!)  -->
       <!-- ====================================================== -->
-      <section id="tab-view-profile" class="p-4 sm:p-8 space-y-6 max-w-6xl w-full mx-auto hidden">
+      <section id="tab-view-profile" class="p-3.5 sm:p-8 pb-24 md:pb-8 space-y-6 max-w-6xl w-full mx-auto hidden">
         
         <!-- Locked Gate when user is in Guest Mode ("u dont have access to profile or rewards or levels unless u signup or login") -->
         <div id="profile-guest-locked" class="glass-panel rounded-3xl p-8 sm:p-14 text-center border border-dashed border-purple-500/30 flex flex-col items-center justify-center space-y-4">
@@ -3078,7 +3223,7 @@
           <div class="relative h-56 sm:h-72 w-full bg-[#0d0a1a] overflow-hidden group">
             <img 
               id="profile-banner-img" 
-              src="https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1600&q=80" 
+              src="/soranix-hero.jpg" 
               alt="Cosmic Banner" 
               class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
             />
@@ -3245,18 +3390,18 @@
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-glassBorder pb-4">
             
             <!-- Navigation Tabs -->
-            <div class="flex items-center gap-2 p-1 bg-white/[0.03] border border-white/5 rounded-2xl">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 p-1 bg-white/[0.03] border border-white/5 rounded-2xl max-w-full">
               <button 
                 id="tab-btn-history"
                 onclick="switchContentTab('history')" 
-                class="px-4 py-2 rounded-xl text-xs font-bold transition-all bg-purple-600 text-white shadow-sm cursor-pointer"
+                class="px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all bg-purple-600 text-white shadow-sm cursor-pointer"
               >
                 <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Recently Watched
               </button>
               <button 
                 id="tab-btn-favourites"
                 onclick="switchContentTab('favourites')" 
-                class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white cursor-pointer"
+                class="px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white cursor-pointer"
               >
                 <i class="fa-solid fa-heart mr-1.5 text-pink-400"></i> Favourited Anime (<span id="profile-fav-tab-count">0</span>)
               </button>
@@ -3323,7 +3468,7 @@
       <!-- ====================================================== -->
       <!-- VIEW 2 - TAB 3: FRIENDS & TRANSMISSIONS                -->
       <!-- ====================================================== -->
-      <section id="tab-view-friends" class="p-4 sm:p-8 space-y-6 max-w-6xl w-full mx-auto hidden">
+      <section id="tab-view-friends" class="p-3.5 sm:p-8 pb-24 md:pb-8 space-y-6 max-w-6xl w-full mx-auto hidden">
         
         <!-- Guest Mode Locked State -->
         <div id="friends-guest-locked" class="glass-panel rounded-3xl p-8 sm:p-14 text-center border border-dashed border-purple-500/30 flex flex-col items-center justify-center space-y-4">
@@ -3411,11 +3556,11 @@
           </div>
 
           <!-- Sub-Navigation Tabs: My Friends, Incoming Requests, Outgoing Requests -->
-          <div class="flex items-center gap-2 p-1 bg-white/[0.03] border border-white/5 rounded-2xl">
+          <div class="flex items-center gap-2 p-1 bg-white/[0.03] border border-white/5 rounded-2xl overflow-x-auto no-scrollbar max-w-full">
             <button 
               id="subtab-btn-friends-list"
               onclick="switchFriendsSubTab('list')" 
-              class="px-4 py-2 rounded-xl text-xs font-bold transition-all bg-purple-600 text-white shadow-sm cursor-pointer flex items-center gap-2"
+              class="px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all bg-purple-600 text-white shadow-sm cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
             >
               <i class="fa-solid fa-users"></i>
               <span>My Friends (<span id="subtab-friends-count">0</span>)</span>
@@ -3423,7 +3568,7 @@
             <button 
               id="subtab-btn-friends-incoming"
               onclick="switchFriendsSubTab('incoming')" 
-              class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white cursor-pointer flex items-center gap-2"
+              class="px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
             >
               <i class="fa-solid fa-inbox"></i>
               <span>Incoming Requests (<span id="subtab-incoming-count">0</span>)</span>
@@ -3431,7 +3576,7 @@
             <button 
               id="subtab-btn-friends-outgoing"
               onclick="switchFriendsSubTab('outgoing')" 
-              class="px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white cursor-pointer flex items-center gap-2"
+              class="px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
             >
               <i class="fa-solid fa-clock"></i>
               <span>Outgoing (<span id="subtab-outgoing-count">0</span>)</span>
@@ -3480,13 +3625,13 @@
       <!-- ====================================================== -->
       <!-- VIEW 2 - TAB 4: FAVORITES VIEW                         -->
       <!-- ====================================================== -->
-      <section id="tab-view-favorites" class="p-4 sm:p-8 space-y-6 max-w-6xl w-full mx-auto hidden">
-        <div class="flex items-center justify-between pb-4 border-b border-glassBorder">
+      <section id="tab-view-favorites" class="p-3.5 sm:p-8 pb-24 md:pb-8 space-y-6 max-w-6xl w-full mx-auto hidden">
+        <div class="flex items-center justify-between gap-2 pb-4 border-b border-glassBorder">
           <div>
-            <h2 class="text-2xl font-display font-extrabold text-white">Favourited Anime (<span id="view-fav-count">0</span>)</h2>
+            <h2 class="text-xl sm:text-2xl font-display font-extrabold text-white">Favourited Anime (<span id="view-fav-count">0</span>)</h2>
             <p class="text-xs text-slate-400">Your curated collection of galaxy-class series &bull; Saved to local storage</p>
           </div>
-          <button onclick="switchDashboardTab('profile')" class="text-xs font-bold text-accent hover:underline cursor-pointer">
+          <button onclick="switchDashboardTab('profile')" class="text-xs font-bold text-accent hover:underline cursor-pointer shrink-0">
             View in Profile &rarr;
           </button>
         </div>
@@ -3512,8 +3657,8 @@
       <!-- ====================================================== -->
       <!-- VIEW 2 - TAB 4: DAILY REWARDS TRACK                    -->
       <!-- ====================================================== -->
-      <section id="tab-view-rewards" class="p-4 sm:p-8 space-y-6 max-w-6xl w-full mx-auto hidden">
-        <div class="glass-panel rounded-3xl p-6 sm:p-8 border border-glassBorder">
+      <section id="tab-view-rewards" class="p-3.5 sm:p-8 pb-24 md:pb-8 space-y-6 max-w-6xl w-full mx-auto hidden">
+        <div class="glass-panel rounded-3xl p-5 sm:p-8 border border-glassBorder">
           <div class="flex items-center justify-between flex-wrap gap-4 mb-6">
             <div class="flex items-center gap-3">
               <div class="w-12 h-12 rounded-2xl bg-amber-950/60 border border-amber-500/40 flex items-center justify-center text-solarGold text-xl">
@@ -3539,7 +3684,7 @@
       <!-- ====================================================== -->
       <!-- VIEW 2 - TAB 5: COSMIC SHOP                            -->
       <!-- ====================================================== -->
-      <section id="tab-view-shop" class="p-4 sm:p-8 space-y-6 max-w-6xl w-full mx-auto hidden">
+      <section id="tab-view-shop" class="p-3.5 sm:p-8 pb-24 md:pb-8 space-y-6 max-w-6xl w-full mx-auto hidden">
         <!-- Locked Gate when user is in Guest Mode -->
         <div id="shop-guest-locked" class="glass-panel rounded-3xl p-8 sm:p-14 text-center border border-dashed border-cyan-500/30 flex flex-col items-center justify-center space-y-4">
           <div class="w-16 h-16 rounded-3xl bg-cyan-950/60 border border-cyan-500/40 flex items-center justify-center text-cyan-300 text-3xl shadow-[0_0_25px_rgba(6,182,212,0.25)]">
@@ -3576,9 +3721,9 @@
         <!-- Shop Header -->
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-glassBorder">
           <div>
-            <h2 class="text-2xl font-display font-extrabold text-white flex items-center gap-2.5">
+            <h2 class="text-2xl font-display font-extrabold text-white flex items-center gap-2.5 flex-wrap">
               <span>Cosmic Shop</span>
-              <span class="text-xs px-2.5 py-0.5 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-500/40 font-mono">86 Items</span>
+              <span id="shop-total-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-cyan-950/80 text-cyan-300 border border-cyan-500/40 font-mono">86 Items</span>
             </h2>
             <p class="text-xs text-slate-400">Unlock decorative avatar frames, cosmic banners, name glows, chat badges, and anime stickers</p>
           </div>
@@ -3595,7 +3740,7 @@
           <!-- Categories Bar -->
           <div class="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-thin">
             <button onclick="filterShopCategory('all')" id="shop-cat-all" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-purple-600 text-white shadow-sm cursor-pointer whitespace-nowrap">
-              All Items (86)
+              All Items (<span id="shop-cat-all-count">86</span>)
             </button>
             <button onclick="filterShopCategory('frame')" id="shop-cat-frame" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:text-white bg-white/[0.04] hover:bg-white/10 cursor-pointer whitespace-nowrap">
               <i class="fa-solid fa-circle-notch text-cyan-400 mr-1"></i> PFP Frames (26)
@@ -3658,20 +3803,20 @@
       <!-- ====================================================== -->
       <!-- VIEW 2 - TAB 7: ADMIN & OWNER CONTROL CENTER           -->
       <!-- ====================================================== -->
-      <section id="tab-view-admin" class="p-4 sm:p-8 space-y-6 max-w-6xl w-full mx-auto hidden">
+      <section id="tab-view-admin" class="p-3.5 sm:p-8 pb-24 md:pb-8 space-y-6 max-w-6xl w-full mx-auto hidden">
         
         <!-- Admin Console Banner & Clearance Header -->
-        <div class="glass-card rounded-3xl p-6 sm:p-8 border border-red-500/40 relative overflow-hidden bg-gradient-to-br from-red-950/40 via-purple-950/20 to-[#07050e] shadow-2xl">
+        <div class="glass-card rounded-3xl p-5 sm:p-8 border border-red-500/40 relative overflow-hidden bg-gradient-to-br from-red-950/40 via-purple-950/20 to-[#07050e] shadow-2xl">
           <div class="absolute -top-24 -right-24 w-60 h-60 rounded-full bg-red-600/10 blur-[80px] pointer-events-none"></div>
 
-          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
-            <div class="flex items-center gap-4">
-              <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-red-900 via-red-600 to-amber-600 flex items-center justify-center text-white text-3xl shadow-[0_0_30px_rgba(239,68,68,0.4)] shrink-0 border border-white/20">
+          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 sm:gap-6 relative z-10">
+            <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
+              <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-red-900 via-red-600 to-amber-600 flex items-center justify-center text-white text-xl sm:text-3xl shadow-[0_0_30px_rgba(239,68,68,0.4)] shrink-0 border border-white/20">
                 <i class="fa-solid fa-crown text-solarGold"></i>
               </div>
-              <div>
+              <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <h2 id="admin-console-title" class="text-2xl sm:text-3xl font-display font-black text-white tracking-wide">
+                  <h2 id="admin-console-title" class="text-xl sm:text-3xl font-display font-black text-white tracking-wide">
                     Soranix Admin Control Center
                   </h2>
                   <span id="admin-role-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold uppercase bg-red-500/20 text-red-300 border border-red-500/50 shadow-[0_0_10px_rgba(239,68,68,0.3)]">
@@ -3685,9 +3830,9 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5 sm:gap-3 flex-wrap">
               <button 
-                onclick="renderAdminDashboard()" 
+                onclick="renderAdminDashboard(true)" 
                 class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-white/10 hover:bg-white/20 border border-white/10 transition-all cursor-pointer flex items-center gap-2"
                 title="Refresh Admin Data"
               >
@@ -3817,7 +3962,7 @@
                 <p class="text-xs text-slate-400">Review bug reports filed by members, developers, and staff. Resolve or delete reports.</p>
               </div>
             </div>
-            <button onclick="renderAdminBugReportsList()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white cursor-pointer transition-all flex items-center gap-1.5">
+            <button onclick="renderAdminBugReportsList(true)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white cursor-pointer transition-all flex items-center gap-1.5">
               <i class="fa-solid fa-rotate-right text-xs"></i>
               <span>Refresh Reports</span>
             </button>
@@ -4278,18 +4423,18 @@
         <div id="admin-panel-platform" class="space-y-6 hidden">
           
           <!-- 1. Maintenance Mode Switch -->
-          <div class="glass-panel rounded-3xl p-6 border border-red-500/30 space-y-4 bg-red-950/10">
-            <div class="flex items-center justify-between pb-3 border-b border-glassBorder">
-              <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-red-950/80 border border-red-500/40 flex items-center justify-center text-red-400 text-lg">
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-red-500/30 space-y-4 bg-red-950/10">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-glassBorder">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-2xl bg-red-950/80 border border-red-500/40 flex items-center justify-center text-red-400 text-lg shrink-0">
                   <i class="fa-solid fa-wrench"></i>
                 </div>
-                <div>
+                <div class="min-w-0">
                   <h4 class="text-sm font-bold text-white font-display">Platform Maintenance Mode</h4>
                   <p class="text-xs text-slate-400">When enabled, non-admin visitors and guests see the full maintenance guard screen</p>
                 </div>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span id="admin-maintenance-switch-label" class="text-xs font-bold font-mono text-emerald-400">NORMAL OPERATION</span>
                 <button 
                   id="admin-maintenance-toggle-btn"
@@ -4313,9 +4458,9 @@
           </div>
 
           <!-- 2. Watch-Time Rewards Multiplier -->
-          <div class="glass-panel rounded-3xl p-6 border border-amber-500/30 space-y-4 bg-amber-950/10">
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-amber-500/30 space-y-4 bg-amber-950/10">
             <div class="flex items-center gap-3 pb-3 border-b border-glassBorder">
-              <div class="w-10 h-10 rounded-2xl bg-amber-950/80 border border-amber-500/40 flex items-center justify-center text-solarGold text-lg">
+              <div class="w-10 h-10 rounded-2xl bg-amber-950/80 border border-amber-500/40 flex items-center justify-center text-solarGold text-lg shrink-0">
                 <i class="fa-solid fa-bolt"></i>
               </div>
               <div>
@@ -4324,11 +4469,11 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-3 flex-wrap">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <button 
                 id="admin-mult-1x" 
                 onclick="adminSetMultiplier(1)" 
-                class="flex-1 py-3 px-4 rounded-2xl text-xs font-bold border transition-all cursor-pointer text-center bg-purple-600 border-purple-400 text-white shadow-md"
+                class="py-3 px-4 rounded-2xl text-xs font-bold border transition-all cursor-pointer text-center bg-purple-600 border-purple-400 text-white shadow-md"
               >
                 <div class="text-sm font-display font-black">1.0x Standard</div>
                 <div class="text-[10px] opacity-80 mt-0.5">+50 Coins &bull; +50 XP</div>
@@ -4336,7 +4481,7 @@
               <button 
                 id="admin-mult-2x" 
                 onclick="adminSetMultiplier(2)" 
-                class="flex-1 py-3 px-4 rounded-2xl text-xs font-bold border transition-all cursor-pointer text-center bg-white/5 border-white/10 text-slate-300 hover:text-white"
+                class="py-3 px-4 rounded-2xl text-xs font-bold border transition-all cursor-pointer text-center bg-white/5 border-white/10 text-slate-300 hover:text-white"
               >
                 <div class="text-sm font-display font-black text-solarGold">2.0x Double</div>
                 <div class="text-[10px] opacity-80 mt-0.5">+100 Coins &bull; +100 XP</div>
@@ -4344,7 +4489,7 @@
               <button 
                 id="admin-mult-3x" 
                 onclick="adminSetMultiplier(3)" 
-                class="flex-1 py-3 px-4 rounded-2xl text-xs font-bold border transition-all cursor-pointer text-center bg-white/5 border-white/10 text-slate-300 hover:text-white"
+                class="py-3 px-4 rounded-2xl text-xs font-bold border transition-all cursor-pointer text-center bg-white/5 border-white/10 text-slate-300 hover:text-white"
               >
                 <div class="text-sm font-display font-black text-neonPink">3.0x Turbo</div>
                 <div class="text-[10px] opacity-80 mt-0.5">+150 Coins &bull; +150 XP</div>
@@ -4352,7 +4497,7 @@
               <button 
                 id="admin-mult-5x" 
                 onclick="adminSetMultiplier(5)" 
-                class="flex-1 py-3 px-4 rounded-2xl text-xs font-bold border transition-all cursor-pointer text-center bg-white/5 border-white/10 text-slate-300 hover:text-white"
+                class="py-3 px-4 rounded-2xl text-xs font-bold border transition-all cursor-pointer text-center bg-white/5 border-white/10 text-slate-300 hover:text-white"
               >
                 <div class="text-sm font-display font-black text-red-400">5.0x Ultra</div>
                 <div class="text-[10px] opacity-80 mt-0.5">+250 Coins &bull; +250 XP</div>
@@ -4361,10 +4506,10 @@
           </div>
 
           <!-- 3. One-Click Global Chat History Purge -->
-          <div class="glass-panel rounded-3xl p-6 border border-red-500/30 space-y-4 bg-red-950/15">
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-red-500/30 space-y-4 bg-red-950/15">
             <div class="flex items-center justify-between pb-3 border-b border-glassBorder flex-wrap gap-3">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-2xl bg-red-950/80 border border-red-500/40 flex items-center justify-center text-red-400 text-lg">
+                <div class="w-10 h-10 rounded-2xl bg-red-950/80 border border-red-500/40 flex items-center justify-center text-red-400 text-lg shrink-0">
                   <i class="fa-solid fa-trash-can"></i>
                 </div>
                 <div>
@@ -4383,6 +4528,72 @@
             <p class="text-[11px] text-slate-400">
               Note: This action clears the shared message history immediately and transmits a storage update to keep global chat completely clean and synchronized.
             </p>
+          </div>
+
+          <!-- 4. Reset Data Controls -->
+          <div class="glass-panel rounded-3xl p-5 sm:p-6 border border-orange-500/35 space-y-4 bg-orange-950/10">
+            <div class="flex items-center gap-3 pb-3 border-b border-glassBorder">
+              <div class="w-10 h-10 rounded-2xl bg-orange-950/80 border border-orange-500/40 flex items-center justify-center text-orange-400 text-lg shrink-0">
+                <i class="fa-solid fa-rotate-left"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-white font-display">Reset Data Controls</h4>
+                <p class="text-xs text-slate-400">Reset platform defaults, selected user stats &amp; Stardust, or local browser cache</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <!-- Reset Platform Settings -->
+              <div class="p-4 rounded-2xl bg-black/40 border border-white/10 flex flex-col justify-between gap-3">
+                <div>
+                  <h5 class="text-xs font-bold text-white">Reset Platform Settings</h5>
+                  <p class="text-[11px] text-slate-400 mt-1">Restores 1.0x multiplier, disables maintenance mode, and clears live announcements.</p>
+                </div>
+                <button
+                  type="button"
+                  onclick="adminResetPlatformData()"
+                  class="w-full py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-orange-600 hover:bg-orange-500 transition-all cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <i class="fa-solid fa-sliders text-xs"></i>
+                  <span>Reset Platform Data</span>
+                </button>
+              </div>
+
+              <!-- Reset Selected User Stats & Wallet -->
+              <div class="p-4 rounded-2xl bg-black/40 border border-white/10 flex flex-col justify-between gap-3">
+                <div class="space-y-2">
+                  <div>
+                    <h5 class="text-xs font-bold text-white">Reset User Progress</h5>
+                    <p class="text-[11px] text-slate-400 mt-1">Resets target account Stardust (0), Level (1), XP (0), streak &amp; counters.</p>
+                  </div>
+                  <select id="admin-reset-user-select" class="w-full p-2 text-xs bg-[#07050e] border border-orange-500/40 rounded-xl text-white focus:outline-none cursor-pointer"></select>
+                </div>
+                <button
+                  type="button"
+                  onclick="adminResetSelectedUserProgress()"
+                  class="w-full py-2.5 px-3 rounded-xl text-xs font-bold text-white bg-red-600 hover:bg-red-500 transition-all cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <i class="fa-solid fa-user-xmark text-xs"></i>
+                  <span>Reset Data (Account)</span>
+                </button>
+              </div>
+
+              <!-- Reset Local Cache & Watch History -->
+              <div class="p-4 rounded-2xl bg-black/40 border border-white/10 flex flex-col justify-between gap-3">
+                <div>
+                  <h5 class="text-xs font-bold text-white">Reset Local Cache</h5>
+                  <p class="text-[11px] text-slate-400 mt-1">Clears search history, continue watching progress, and temporary catalog cache.</p>
+                </div>
+                <button
+                  type="button"
+                  onclick="adminResetLocalCacheData()"
+                  class="w-full py-2.5 px-3 rounded-xl text-xs font-bold text-slate-200 hover:text-white bg-white/10 hover:bg-white/20 border border-white/15 transition-all cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <i class="fa-solid fa-broom text-xs"></i>
+                  <span>Reset Local Data</span>
+                </button>
+              </div>
+            </div>
           </div>
 
         </div>
@@ -4570,7 +4781,7 @@
           <!-- Recommend Dropdown Popover -->
           <div 
             id="dm-recommend-menu" 
-            class="hidden absolute right-0 top-10 w-64 glass-card rounded-2xl p-2.5 shadow-2xl border border-glassBorder z-50 space-y-1"
+            class="hidden absolute right-0 top-10 w-64 max-w-[calc(100vw-1.5rem)] glass-card rounded-2xl p-2.5 shadow-2xl border border-glassBorder z-50 space-y-1"
           >
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1 block">Recommend to Stream:</span>
             <button onclick="sendAnimeRecommendation('Solo Leveling', 'Action / Fantasy')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-xs text-white transition-colors cursor-pointer flex items-center justify-between">
@@ -4658,12 +4869,12 @@
   <!-- MODAL: MEMBER ACTION CARD / FULL PROFILE PREVIEW MODAL     -->
   <!-- ========================================================== -->
   <div id="user-profile-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-xl overflow-y-auto">
-    <div class="w-full max-w-md sm:max-w-lg glass-card rounded-3xl relative shadow-2xl border border-glassBorder overflow-hidden my-auto max-h-[90vh] flex flex-col">
+    <div class="w-full max-w-md sm:max-w-lg glass-card rounded-3xl relative shadow-2xl border border-glassBorder overflow-hidden my-auto max-h-[90dvh] flex flex-col">
       <!-- Top Cover Banner -->
       <div class="relative h-32 sm:h-36 w-full bg-[#0d0a1a] shrink-0 overflow-hidden">
         <img
           id="preview-modal-banner"
-          src="https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1600&q=80"
+          src="/soranix-hero.jpg"
           alt="User Banner"
           class="w-full h-full object-cover object-center"
         />
@@ -4752,8 +4963,8 @@
   <!-- ========================================================== -->
   <!-- MODAL: COSMIC SHOP ITEM PREVIEW MODAL                      -->
   <!-- ========================================================== -->
-  <div id="shop-item-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-2xl">
-    <div class="w-full max-w-lg glass-card rounded-3xl p-6 relative shadow-2xl border border-glassBorder space-y-5">
+  <div id="shop-item-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-2xl overflow-y-auto">
+    <div class="w-full max-w-lg glass-card rounded-3xl p-5 sm:p-6 relative shadow-2xl border border-glassBorder space-y-5 my-auto max-h-[90dvh] overflow-y-auto">
       
       <!-- Close Button -->
       <button onclick="closeShopItemPreview()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-white transition-colors cursor-pointer z-20" title="Close Preview">
@@ -4786,7 +4997,7 @@
           <div class="relative h-28 w-full bg-[#0d0a1a] overflow-hidden">
             <img 
               id="shop-preview-banner-img" 
-              src="https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1600&q=80" 
+              src="/soranix-hero.jpg" 
               alt="Preview Banner" 
               class="w-full h-full object-cover object-center"
             />
@@ -4864,8 +5075,8 @@
   <!-- ========================================================== -->
   <!-- MODAL 1: AUTHENTICATION MODAL (Persistent & Unique Check)  -->
   <!-- ========================================================== -->
-  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
-    <div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 relative shadow-2xl border border-glassBorder">
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xl overflow-y-auto">
+    <div class="w-full max-w-md glass-card rounded-3xl p-5 sm:p-8 relative shadow-2xl border border-glassBorder my-auto max-h-[92dvh] overflow-y-auto">
       
       <!-- Close Button -->
       <button onclick="closeAuthModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-white transition-colors cursor-pointer" title="Close">
@@ -5029,8 +5240,8 @@
   <!-- ========================================================== -->
   <!-- MODAL: CHANGE ACCOUNT PASSWORD                             -->
   <!-- ========================================================== -->
-  <div id="password-change-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-xl">
-    <div class="w-full max-w-md glass-card rounded-3xl p-6 sm:p-8 relative shadow-2xl border border-purple-500/30">
+  <div id="password-change-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-xl overflow-y-auto">
+    <div class="w-full max-w-md glass-card rounded-3xl p-5 sm:p-8 relative shadow-2xl border border-purple-500/30 my-auto max-h-[90dvh] overflow-y-auto">
       <button type="button" onclick="closePasswordChangeModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-white cursor-pointer" title="Close">
         <i class="fa-solid fa-xmark"></i>
       </button>
@@ -5089,7 +5300,7 @@
   <!-- MODAL 2: EDIT PROFILE MODAL (With Username Uniqueness)     -->
   <!-- ========================================================== -->
   <div id="edit-profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-xl overflow-y-auto">
-    <div class="w-full max-w-2xl glass-card rounded-3xl p-6 sm:p-8 relative shadow-2xl border border-glassBorder my-auto max-h-[92vh] overflow-y-auto">
+    <div class="w-full max-w-2xl glass-card rounded-3xl p-5 sm:p-8 relative shadow-2xl border border-glassBorder my-auto max-h-[92dvh] overflow-y-auto">
       
       <!-- Modal Header -->
       <div class="flex items-center justify-between pb-4 border-b border-glassBorder mb-6">
@@ -5298,8 +5509,8 @@
   <!-- ========================================================== -->
   <!-- MODAL 3: BUG REPORT MODAL                                  -->
   <!-- ========================================================== -->
-  <div id="bug-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xl">
-    <div class="w-full max-w-md glass-card rounded-3xl p-6 relative shadow-2xl border border-glassBorder">
+  <div id="bug-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xl overflow-y-auto">
+    <div class="w-full max-w-md glass-card rounded-3xl p-5 sm:p-6 relative shadow-2xl border border-glassBorder my-auto max-h-[90dvh] overflow-y-auto">
       <button onclick="closeBugReportModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-white transition-colors cursor-pointer">
         <i class="fa-solid fa-xmark text-sm"></i>
       </button>
@@ -5310,7 +5521,7 @@
         </div>
         <div>
           <h3 class="text-base font-display font-bold text-white">Report System Issue</h3>
-          <p class="text-xs text-slate-400">Stream, audio, or subtitle feedback</p>
+          <p class="text-xs text-slate-400">Stream, audio, UI, or account feedback</p>
         </div>
       </div>
 
@@ -5321,7 +5532,8 @@
             <option>Video Buffering / Playback Glitch</option>
             <option>Subtitle Sync or Missing Language</option>
             <option>Audio Track Desynchronization</option>
-            <option>Watch-Time XP Reward Issue</option>
+            <option>Watch-Time XP / Currency Issue</option>
+            <option>Mobile / Screen Layout Issue</option>
             <option>Other Galactic Anomaly</option>
           </select>
         </div>
@@ -5335,6 +5547,31 @@
           Transmit Bug Report
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- MODAL: SORANIX CONFIRMATION DIALOG                         -->
+  <!-- ========================================================== -->
+  <div id="soranix-confirm-modal" class="fixed inset-0 z-[110] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-xl overflow-y-auto">
+    <div class="w-full max-w-md glass-card rounded-3xl p-5 sm:p-6 relative shadow-2xl border border-red-500/40 space-y-4 my-auto max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-red-950/70 border border-red-500/40 flex items-center justify-center text-red-400 text-lg shrink-0">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 id="soranix-confirm-title" class="text-base font-display font-bold text-white">Confirm Action</h3>
+          <p id="soranix-confirm-message" class="text-xs text-slate-300 mt-1 leading-relaxed">Are you sure you want to proceed?</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+        <button id="soranix-confirm-cancel" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-slate-200 transition-all cursor-pointer">
+          Cancel
+        </button>
+        <button id="soranix-confirm-ok" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-md transition-all cursor-pointer">
+          Confirm
+        </button>
+      </div>
     </div>
   </div>
 
@@ -5383,7 +5620,12 @@
       subscribeToFriendships,
       deleteFirestoreFriendship,
       subscribeToAdminConfig,
-      saveAdminConfigToFirestore
+      saveAdminConfigToFirestore,
+      submitFirestoreBugReport,
+      fetchBugReportsFromFirestore,
+      subscribeToBugReports,
+      updateFirestoreBugReportStatus,
+      deleteFirestoreBugReport
     } from '/src/firebase.ts';
     import { onAuthStateChanged } from 'firebase/auth';
     import { mountVideoPlayer, unmountVideoPlayer, getActiveHlsVideoElement } from '/src/mountVideoPlayer.tsx';
@@ -5666,10 +5908,10 @@
         id,
         title: { english: titleText, romaji: titleText, native: '' },
         coverImage: {
-          extraLarge: item.coverImage || 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80',
-          large: item.coverImage || 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=400&q=80'
+          extraLarge: item.coverImage || '/soranix-hero.jpg',
+          large: item.coverImage || '/soranix-hero.jpg'
         },
-        bannerImage: item.bannerImage || item.coverImage || 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1600&q=80',
+        bannerImage: item.bannerImage || item.coverImage || '/soranix-hero.jpg',
         episodes: Number(item.totalEpisodes) || 12,
         averageScore: Number(item.averageScore) || 85,
         status: 'AIRING',
@@ -5829,7 +6071,7 @@
             class="w-full p-3 flex items-center gap-3.5 text-left cursor-pointer rounded-2xl focus:outline-none focus:ring-2 focus:ring-purple-500/50"
           >
             <div class="w-16 h-20 rounded-xl bg-black/60 overflow-hidden relative shrink-0">
-              <img src="${escapeSoranixText(item.coverImage)}" class="w-full h-full object-cover" alt="${escapeSoranixText(item.title)}" onerror="this.src='https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80';" />
+              <img src="${escapeSoranixText(item.coverImage)}" class="w-full h-full object-cover" alt="${escapeSoranixText(item.title)}" onerror="this.onerror=null; this.src='/soranix-hero.jpg';" />
               <span class="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-purple-600/90 text-white flex items-center justify-center text-[10px] shadow-md">
                 <i class="fa-solid fa-play ml-0.5"></i>
               </span>
@@ -5932,7 +6174,7 @@
         equippedBanner: null,
         equippedNameGlow: null,
         equippedChatBadge: null,
-        inventory: ['frame_galaxy', 'audio_coin'],
+        inventory: ['frame_galaxy', 'theme_violet'],
         avatarDataUrl: null,
         bannerDataUrl: null,
         watchSecondsTotal: 0,
@@ -6082,6 +6324,59 @@
       }
     }
 
+    function triggerSplashEntrance() {
+      const splash = $('view-splash');
+      if (!splash) return;
+      splash.classList.remove('splash-waiting');
+      splash.classList.remove('splash-entered');
+      void splash.offsetWidth;
+      splash.classList.add('splash-entered');
+    }
+
+    let openingIntroTimer = null;
+    let openingIntroDoneTimer = null;
+
+    function dismissOpeningIntro(immediate = false) {
+      const intro = $('soranix-opening-intro');
+      if (openingIntroTimer) {
+        clearTimeout(openingIntroTimer);
+        openingIntroTimer = null;
+      }
+      if (openingIntroDoneTimer) {
+        clearTimeout(openingIntroDoneTimer);
+        openingIntroDoneTimer = null;
+      }
+      if (!intro || intro.classList.contains('is-done')) {
+        triggerSplashEntrance();
+        return;
+      }
+      if (immediate) {
+        intro.classList.add('is-exiting', 'is-done');
+        triggerSplashEntrance();
+        return;
+      }
+      if (!intro.classList.contains('is-exiting')) {
+        intro.classList.add('is-exiting');
+        triggerSplashEntrance();
+      }
+      openingIntroDoneTimer = setTimeout(() => {
+        intro.classList.add('is-done');
+      }, 620);
+    }
+
+    function initOpeningAnimation() {
+      const intro = $('soranix-opening-intro');
+      const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!intro || prefersReducedMotion) {
+        dismissOpeningIntro(true);
+        return;
+      }
+      if (openingIntroTimer) clearTimeout(openingIntroTimer);
+      openingIntroTimer = setTimeout(() => {
+        dismissOpeningIntro(false);
+      }, 1550);
+    }
+
     function returnToSplash() {
       const splash = $('view-splash');
       const dash = $('view-dashboard');
@@ -6093,6 +6388,10 @@
         splash.classList.add('flex');
         AppState.currentView = 'splash';
         closeGearMenu();
+        const intro = $('soranix-opening-intro');
+        if (!intro || intro.classList.contains('is-exiting') || intro.classList.contains('is-done')) {
+          triggerSplashEntrance();
+        }
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
     }
@@ -6186,6 +6485,11 @@
         }
       });
 
+      const dashFooter = $('dashboard-footer');
+      if (dashFooter) {
+        dashFooter.classList.toggle('hidden', tabName === 'home');
+      }
+
       const breadcrumb = $('header-breadcrumb');
       if (breadcrumb) {
         const labels = {
@@ -6216,7 +6520,7 @@
         if (!btn) return;
         if (k === 'admin') {
           if (!hasAdminClearance) {
-            btn.className = 'sidebar-tab-btn hidden';
+            btn.className = 'sidebar-tab-btn hidden w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl shrink-0';
             btn.style.setProperty('display', 'none', 'important');
             return;
           } else {
@@ -6226,15 +6530,15 @@
         }
         if (k === tabName) {
           if (k === 'admin') {
-            btn.className = 'sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-white bg-red-600 shadow-[0_0_20px_rgba(239,68,68,0.4)] transition-all cursor-pointer relative';
+            btn.className = 'sidebar-tab-btn w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center text-white bg-red-600 shadow-[0_0_20px_rgba(239,68,68,0.4)] transition-all cursor-pointer relative shrink-0';
           } else {
-            btn.className = 'sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-white bg-purple-600 shadow-accent-glow transition-all cursor-pointer relative';
+            btn.className = 'sidebar-tab-btn w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center text-white bg-purple-600 shadow-accent-glow transition-all cursor-pointer relative shrink-0';
           }
         } else {
           if (k === 'admin') {
-            btn.className = 'sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-red-400/70 hover:text-red-300 hover:bg-red-500/10 border border-transparent hover:border-red-500/30 transition-all cursor-pointer relative';
+            btn.className = 'sidebar-tab-btn w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center text-red-400/70 hover:text-red-300 hover:bg-red-500/10 border border-transparent hover:border-red-500/30 transition-all cursor-pointer relative shrink-0';
           } else {
-            btn.className = 'sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer relative';
+            btn.className = 'sidebar-tab-btn w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all cursor-pointer relative shrink-0';
           }
         }
       });
@@ -6258,7 +6562,7 @@
       } else if (tabName === 'shop') {
         renderShopCatalog();
       } else if (tabName === 'admin') {
-        renderAdminDashboard();
+        renderAdminDashboard(false);
       }
 
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -6872,7 +7176,7 @@
       if (bannerImg) {
         bannerImg.src = (!AppState.isGuest && u.bannerDataUrl)
           ? u.bannerDataUrl
-          : 'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1600&q=80';
+          : '/soranix-hero.jpg';
       }
 
       // 4. Equipped Frame
@@ -7967,13 +8271,117 @@
       }
     }
 
+    const DELETED_BUG_REPORTS_KEY = 'soranix_deleted_bug_reports';
+    let isSyncingBugReports = false;
+    let bugReportsUnsubscribe = null;
+    let bugReportsSubscribedRole = null;
+
+    function getNumericBugTime(report) {
+      if (!report) return 0;
+      if (typeof report.time === 'number' && Number.isFinite(report.time)) return report.time;
+      if (typeof report.timestamp === 'number' && Number.isFinite(report.timestamp)) return report.timestamp;
+      const parsed = Date.parse(String(report.updatedAt || ''));
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function getDisplayBugTime(report) {
+      if (!report) return 'Just now';
+      if (typeof report.timestamp === 'string' && report.timestamp.trim()) return report.timestamp;
+      if (typeof report.time === 'string' && report.time.trim()) return report.time;
+      const num = getNumericBugTime(report);
+      if (num > 0) {
+        return new Date(num).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+      return 'Just now';
+    }
+
+    function getDeletedBugReportIds() {
+      try {
+        const raw = localStorage.getItem(DELETED_BUG_REPORTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function addDeletedBugReportId(bugId) {
+      if (!bugId) return;
+      try {
+        const ids = getDeletedBugReportIds();
+        if (!ids.includes(bugId)) {
+          ids.push(bugId);
+          localStorage.setItem(DELETED_BUG_REPORTS_KEY, JSON.stringify(ids.slice(-200)));
+        }
+      } catch (e) {}
+    }
+
     function saveBugReportsList(list) {
       try {
         localStorage.setItem('soranix_bug_reports', JSON.stringify(list));
       } catch (e) {}
     }
 
-    function handleBugSubmit(e) {
+    function mergeBugReports(cloudList = [], localList = []) {
+      const deletedIds = new Set(getDeletedBugReportIds());
+      const byId = new Map();
+
+      (Array.isArray(localList) ? localList : []).forEach(item => {
+        if (!item || !item.id || deletedIds.has(item.id)) return;
+        // Skip stale previously-cloudSynced items only when authoritative cloudList is provided
+        if (Array.isArray(cloudList) && item.cloudSynced) return;
+        byId.set(item.id, {
+          ...item,
+          time: getNumericBugTime(item) || Date.now(),
+          timestamp: getDisplayBugTime(item),
+          category: item.category || 'General Glitch',
+          status: item.status === 'Resolved' ? 'Resolved' : 'Pending'
+        });
+      });
+
+      (Array.isArray(cloudList) ? cloudList : []).forEach(item => {
+        if (!item || !item.id || deletedIds.has(item.id)) return;
+        const prev = byId.get(item.id) || {};
+        byId.set(item.id, {
+          ...prev,
+          ...item,
+          cloudSynced: true,
+          time: getNumericBugTime(item) || getNumericBugTime(prev) || Date.now(),
+          timestamp: getDisplayBugTime(item),
+          category: item.category || prev.category || 'General Glitch',
+          status: item.status === 'Resolved' ? 'Resolved' : 'Pending'
+        });
+      });
+
+      return Array.from(byId.values()).sort((a, b) => getNumericBugTime(b) - getNumericBugTime(a));
+    }
+
+    async function syncAdminBugReports(showFeedback = false) {
+      if (isSyncingBugReports) return;
+      if (!auth.currentUser || auth.currentUser.isAnonymous) {
+        renderAdminBugReportsList(false);
+        return;
+      }
+      isSyncingBugReports = true;
+      try {
+        const cloudReports = await fetchBugReportsFromFirestore();
+        const merged = mergeBugReports(cloudReports, getBugReportsList());
+        saveBugReportsList(merged);
+        renderAdminBugReportsList(false);
+        if (showFeedback) {
+          showToast(`Synced ${merged.length} bug report(s) from Cloud Station.`, 'success');
+        }
+      } catch (error) {
+        console.warn('Bug reports sync error:', error);
+        if (showFeedback) {
+          showToast('Could not sync cloud bug reports. Showing local records.', 'error');
+        }
+      } finally {
+        isSyncingBugReports = false;
+      }
+    }
+
+    async function handleBugSubmit(e) {
       e.preventDefault();
       if (AppState.isGuest) {
         showToast('Please log in or sign up to submit a bug report.', 'info');
@@ -7981,39 +8389,67 @@
         return;
       }
       const textarea = $('bug-report-textarea');
+      const categoryEl = $('bug-report-category');
       const msg = textarea ? textarea.value.trim() : '';
+      const category = categoryEl ? categoryEl.value : 'General Glitch';
       if (!msg) {
         showToast('Please describe the issue or bug in detail.', 'error');
         return;
       }
+      const now = Date.now();
+      const displayTime = new Date(now).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const report = {
-        id: 'bug_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
+        id: 'bug_' + now + '_' + Math.random().toString(36).slice(2, 7),
+        reporterUid: auth.currentUser?.uid || '',
         username: AppState.user.username || 'Voyager',
         email: AppState.user.email || '',
-        role: AppState.user.staffRole || (isOwner(AppState.user) ? 'owner' : 'member'),
+        role: isOwner(AppState.user) ? 'owner' : (AppState.user.staffRole || 'member'),
+        category,
         message: msg,
         status: 'Pending',
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        timestamp: Date.now()
+        time: now,
+        timestamp: displayTime,
+        cloudSynced: false
       };
+
       const list = getBugReportsList();
       list.unshift(report);
       saveBugReportsList(list);
 
       closeBugReportModal();
       if (textarea) textarea.value = '';
-      showToast('Transmission received! Bug report successfully filed to Admin Station.', 'success');
-      renderAdminBugReportsList();
+      if (categoryEl) categoryEl.selectedIndex = 0;
+      renderAdminBugReportsList(false);
+
+      if (auth.currentUser && !auth.currentUser.isAnonymous) {
+        try {
+          const saved = await submitFirestoreBugReport(report);
+          const updated = getBugReportsList().map(item =>
+            item.id === report.id ? { ...item, ...saved, cloudSynced: true } : item
+          );
+          saveBugReportsList(updated);
+          renderAdminBugReportsList(false);
+          showToast('Bug report transmitted to Admin Station & Cloud!', 'success');
+        } catch (error) {
+          console.warn('Bug report cloud upload failed:', error);
+          showToast('Bug report saved locally, but cloud sync failed.', 'error');
+        }
+      } else {
+        showToast('Transmission received! Bug report filed to Admin Station.', 'success');
+      }
     }
 
-    function renderAdminBugReportsList() {
+    function renderAdminBugReportsList(pullCloud = false) {
+      if (pullCloud === true) {
+        syncAdminBugReports(true);
+        return;
+      }
       const container = $('admin-bugs-list-container');
       const badge = $('admin-bugs-badge');
-      if (!container) return;
-
       const list = getBugReportsList();
       const pendingCount = list.filter(b => b.status === 'Pending').length;
       if (badge) badge.textContent = pendingCount;
+      if (!container) return;
 
       if (list.length === 0) {
         container.innerHTML = `
@@ -8027,34 +8463,41 @@
       }
 
       container.innerHTML = list.map(b => {
-        const isPending = b.status === 'Pending';
+        const isPending = b.status !== 'Resolved';
+        const safeId = escapeSoranixText(String(b.id || '').replace(/[^a-zA-Z0-9_-]/g, '_'));
+        const categoryLabel = b.category || 'General Glitch';
         return `
           <div class="glass-card rounded-2xl p-4 border ${isPending ? 'border-red-500/40 bg-red-950/10' : 'border-white/5'} transition-all space-y-3">
             <div class="flex items-center justify-between gap-3 flex-wrap">
-              <div class="flex items-center gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-full bg-red-950 border border-red-500/50 flex items-center justify-center text-red-400 font-bold text-xs shrink-0">
-                  ${(b.username || 'U')[0].toUpperCase()}
+                  ${escapeSoranixText((b.username || 'U')[0].toUpperCase())}
                 </div>
-                <div>
-                  <h4 class="text-xs font-bold text-white">${escapeSoranixText(b.username)} <span class="text-slate-400 font-mono">(${escapeSoranixText(b.email || b.role || 'Member')})</span></h4>
-                  <p class="text-[10px] text-slate-400 font-mono">Reported at: ${b.time || 'Just now'}</p>
+                <div class="min-w-0">
+                  <h4 class="text-xs font-bold text-white truncate">${escapeSoranixText(b.username || 'Voyager')} <span class="text-slate-400 font-mono">(${escapeSoranixText(b.role || 'member')})</span></h4>
+                  <p class="text-[10px] text-slate-400 font-mono truncate">Reported: ${escapeSoranixText(getDisplayBugTime(b))}</p>
                 </div>
               </div>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${isPending ? 'bg-amber-950 text-amber-300 border border-amber-500/40' : 'bg-emerald-950 text-emerald-400 border border-emerald-500/40'}">
-                ${b.status}
-              </span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-purple-950/80 text-purple-200 border border-purple-500/30">
+                  ${escapeSoranixText(categoryLabel)}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${isPending ? 'bg-amber-950 text-amber-300 border border-amber-500/40' : 'bg-emerald-950 text-emerald-400 border border-emerald-500/40'}">
+                  ${escapeSoranixText(b.status || 'Pending')}
+                </span>
+              </div>
             </div>
 
-            <div class="p-3 rounded-xl bg-black/40 border border-white/5 text-xs text-slate-200 leading-relaxed font-sans">
-              <i class="fa-solid fa-bug text-red-400 mr-1.5"></i> ${escapeSoranixText(b.message)}
+            <div class="p-3 rounded-xl bg-black/40 border border-white/5 text-xs text-slate-200 leading-relaxed font-sans break-words">
+              <i class="fa-solid fa-bug text-red-400 mr-1.5"></i> ${escapeSoranixText(b.message || '')}
             </div>
 
-            <div class="flex items-center justify-end gap-2 pt-1">
-              <button onclick="adminDeleteBugReport('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-all cursor-pointer">
+            <div class="flex items-center justify-end gap-2 pt-1 flex-wrap">
+              <button onclick="adminDeleteBugReport('${safeId}')" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-all cursor-pointer">
                 Delete
               </button>
               ${isPending ? `
-                <button onclick="adminResolveBugReport('${b.id}')" class="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-md transition-all cursor-pointer flex items-center gap-1.5">
+                <button onclick="adminResolveBugReport('${safeId}')" class="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-md transition-all cursor-pointer flex items-center gap-1.5">
                   <i class="fa-solid fa-check text-xs"></i>
                   <span>Mark Resolved</span>
                 </button>
@@ -8065,24 +8508,48 @@
       }).join('');
     }
 
-    function adminResolveBugReport(bugId) {
+    async function adminResolveBugReport(bugId) {
       if (!checkStaffActionPermission('moderator')) return;
       const list = getBugReportsList();
       const item = list.find(b => b.id === bugId);
       if (item) {
         item.status = 'Resolved';
+        item.updatedAt = new Date().toISOString();
         saveBugReportsList(list);
       }
-      showToast('Bug report marked as resolved.', 'success');
-      renderAdminBugReportsList();
+      renderAdminBugReportsList(false);
+
+      if (auth.currentUser && !auth.currentUser.isAnonymous) {
+        try {
+          await updateFirestoreBugReportStatus(bugId, 'Resolved');
+          showToast('Bug report marked as resolved.', 'success');
+        } catch (error) {
+          console.warn('Bug report resolve Firestore sync notice:', error);
+          showToast('Marked resolved locally, but cloud update failed.', 'error');
+        }
+      } else {
+        showToast('Bug report marked as resolved.', 'success');
+      }
     }
 
-    function adminDeleteBugReport(bugId) {
+    async function adminDeleteBugReport(bugId) {
       if (!checkStaffActionPermission('moderator')) return;
+      addDeletedBugReportId(bugId);
       const list = getBugReportsList().filter(b => b.id !== bugId);
       saveBugReportsList(list);
-      showToast('Bug report removed.', 'info');
-      renderAdminBugReportsList();
+      renderAdminBugReportsList(false);
+
+      if (auth.currentUser && !auth.currentUser.isAnonymous) {
+        try {
+          await deleteFirestoreBugReport(bugId);
+          showToast('Bug report deleted.', 'info');
+        } catch (error) {
+          console.warn('Bug report delete Firestore sync notice:', error);
+          showToast('Removed locally, but cloud deletion failed.', 'error');
+        }
+      } else {
+        showToast('Bug report removed.', 'info');
+      }
     }
 
     // ----------------------------------------------------
@@ -8117,9 +8584,37 @@
       socialSyncUid = '';
     }
 
+    function stopBugReportsSync() {
+      if (bugReportsUnsubscribe) {
+        try { bugReportsUnsubscribe(); } catch (e) {}
+        bugReportsUnsubscribe = null;
+      }
+      bugReportsSubscribedRole = null;
+    }
+
+    function refreshBugReportsSubscription() {
+      const firebaseUser = auth.currentUser;
+      if (!firebaseUser || firebaseUser.isAnonymous) {
+        stopBugReportsSync();
+        return;
+      }
+      const canViewAll = canAccessAdminPanel(AppState.user);
+      if (bugReportsUnsubscribe && bugReportsSubscribedRole === canViewAll) return;
+      stopBugReportsSync();
+      bugReportsSubscribedRole = canViewAll;
+      bugReportsUnsubscribe = subscribeToBugReports(canViewAll, cloudReports => {
+        const merged = mergeBugReports(cloudReports, getBugReportsList());
+        saveBugReportsList(merged);
+        renderAdminBugReportsList(false);
+      }, error => {
+        console.warn('Bug reports listener notice:', error);
+      });
+    }
+
     function stopCloudSync() {
       stopUnsubscribers(cloudSyncUnsubscribers);
       cloudSyncUid = '';
+      stopBugReportsSync();
       stopSocialCloudSync();
     }
 
@@ -8322,6 +8817,7 @@
           }
           updateViewableProfileUI();
           updateStatsCounters();
+          refreshBugReportsSubscription();
           if (AppState.currentTab === 'rewards') renderDailyRewardsUI();
           if (wasAdmin && !canAccessAdminPanel(AppState.user) && AppState.currentTab === 'admin') {
             switchDashboardTab('home');
@@ -8342,6 +8838,7 @@
         updateMaintenanceGuardUI();
         if (AppState.currentTab === 'admin' && canAccessAdminPanel(AppState.user)) initAdminPlatformUI();
       }));
+      refreshBugReportsSubscription();
       startSocialCloudSync(firebaseUser);
     }
 
@@ -8849,9 +9346,13 @@
       if (AppState.isGuest) return;
       const grid = $('shop-catalog-grid');
       const ownedCountEl = $('shop-owned-count');
+      const totalBadge = $('shop-total-badge');
+      const catAllCount = $('shop-cat-all-count');
+      if (totalBadge) totalBadge.textContent = `${COSMIC_SHOP_CATALOG.length} Items`;
+      if (catAllCount) catAllCount.textContent = String(COSMIC_SHOP_CATALOG.length);
       if (!grid) return;
 
-      const userInventory = AppState.user.inventory || ['frame_galaxy', 'theme_violet', 'audio_coin'];
+      const userInventory = (AppState.user.inventory || ['frame_galaxy', 'theme_violet']).filter(id => id !== 'audio_coin');
       if (ownedCountEl) ownedCountEl.textContent = userInventory.length;
 
       const filterCat = AppState.shopCategory || 'all';
@@ -8981,10 +9482,7 @@
                   <i class="${item.icon} text-base text-accent"></i>
                 </div>
                 <div class="flex flex-wrap gap-1">
-                  ${item.category === 'sticker'
-                    ? `<span class="px-2 py-0.5 rounded-md bg-purple-950/70 border border-purple-500/30 text-[10px] font-bold text-purple-200">CHAT EMOTE</span>`
-                    : `<span class="px-2 py-0.5 rounded-md bg-amber-950/50 border border-amber-500/30 text-[10px] font-mono font-bold text-amber-300">SFX READY</span>`
-                  }
+                  <span class="px-2 py-0.5 rounded-md bg-purple-950/70 border border-purple-500/30 text-[10px] font-bold text-purple-200">CHAT EMOTE</span>
                 </div>
               </div>
               <div class="flex flex-col items-end gap-1 shrink-0">
@@ -9015,14 +9513,14 @@
               </div>
 
               <div class="flex items-center gap-1.5">
-                ${(item.category === 'frame' || item.category === 'banner' || item.category === 'name_glow' || item.category === 'badge' || item.category === 'theme' || item.category === 'audio') ? `
+                ${(item.category === 'frame' || item.category === 'banner' || item.category === 'name_glow' || item.category === 'badge' || item.category === 'theme') ? `
                   <button 
                     type="button"
                     onclick="openShopItemPreview('${item.id}')" 
                     class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white border border-white/10 text-xs font-semibold cursor-pointer transition-all flex items-center gap-1.5 shadow-sm" 
                     title="Live Preview Item"
                   >
-                    <i class="${item.category === 'audio' ? 'fa-solid fa-volume-high text-amber-400' : 'fa-solid fa-eye text-cyan-400'} text-[10px]"></i>
+                    <i class="fa-solid fa-eye text-cyan-400 text-[10px]"></i>
                     <span>Preview</span>
                   </button>
                 ` : ''}
@@ -9050,7 +9548,7 @@
 
     function filterShopCategory(cat) {
       AppState.shopCategory = cat;
-      const cats = ['all', 'frame', 'banner', 'name_glow', 'badge', 'sticker', 'theme', 'audio'];
+      const cats = ['all', 'frame', 'banner', 'name_glow', 'badge', 'sticker', 'theme'];
       cats.forEach(c => {
         const btn = $(`shop-cat-${c}`);
         if (!btn) return;
@@ -9095,7 +9593,7 @@
       if (!item) return;
 
       if (!AppState.user.inventory) {
-        AppState.user.inventory = ['frame_galaxy', 'theme_violet', 'audio_coin'];
+        AppState.user.inventory = ['frame_galaxy', 'theme_violet'];
       }
 
       if (AppState.user.inventory.includes(itemId)) {
@@ -9158,10 +9656,6 @@
         showToast(`Equipped [${item.badgeTitle}] Chat Badge!`, 'info');
       } else if (item.category === 'theme') {
         setCosmicTheme(item.themeId, true);
-      } else if (item.category === 'audio') {
-        SoranixAudio.play(item.sfxType);
-        showToast(`Previewed audio effect: ${item.name}`, 'info');
-        return;
       } else if (item.category === 'sticker') {
         showToast(`Sticker pack ${item.name} active in Global & DM chat!`, 'info');
         return;
@@ -9185,13 +9679,6 @@
       const item = COSMIC_SHOP_CATALOG.find(i => i.id === itemId);
       if (!item) return;
 
-      // Audio SFX items play sound effect directly
-      if (item.category === 'audio') {
-        SoranixAudio.play(item.sfxType);
-        showToast(`Sound Preview: Playing "${item.name}" effect`, 'info');
-        return;
-      }
-
       const modal = $('shop-item-preview-modal');
       const nameEl = $('shop-preview-item-name');
       const catEl = $('shop-preview-item-category');
@@ -9210,7 +9697,7 @@
       const rankTitle = u.title || 'Level 1 Novice Voyager';
 
       // Computed preview styles
-      let previewBanner = u.bannerDataUrl || 'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1600&q=80';
+      let previewBanner = u.bannerDataUrl || '/soranix-hero.jpg';
       let previewFrame = u.equippedFrame || 'galaxy';
       let previewGlowClass = u.equippedNameGlow || '';
       let previewBadge = u.equippedChatBadge || rankTitle;
@@ -9283,7 +9770,7 @@
       // 3. Dynamic Action Button Inside Preview Modal
       const btnContainer = $('shop-preview-action-btn-container');
       if (btnContainer) {
-        const userInventory = u.inventory || ['frame_galaxy', 'theme_violet', 'audio_coin'];
+        const userInventory = u.inventory || ['frame_galaxy', 'theme_violet'];
         const isOwned = userInventory.includes(item.id);
         const canAfford = !AppState.isGuest && (u.stardust || 0) >= item.cost;
         
@@ -9588,7 +10075,7 @@
     // 18. MEMBER PROFILE PREVIEW MODAL
     // ====================================================
     function renderUserProfilePreviewFields(targetUser, isSelf) {
-      const DEFAULT_BANNER = 'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1600&q=80';
+      const DEFAULT_BANNER = '/soranix-hero.jpg';
       const bannerEl = $('preview-modal-banner');
       const nameEl = $('preview-modal-username');
       const rolePillEl = $('preview-modal-role-pill');
@@ -10587,7 +11074,7 @@
       const bell = $('header-notification-bell');
       if (dropdown && !dropdown.classList.contains('hidden')) {
         if (!dropdown.contains(event.target) && !bell?.contains(event.target)) {
-          dropdown.classList.add('hidden');
+          closeNotificationDropdown();
         }
       }
       const recMenu = $('dm-recommend-menu');
@@ -10656,7 +11143,36 @@
       }
     }
 
-    function renderAdminDashboard() {
+    function resolveUserEntry(users, identifier) {
+      if (!users || !identifier) return null;
+      const raw = String(identifier).trim();
+      const lower = raw.toLowerCase();
+      const sanitized = lower.replace(/[^a-zA-Z0-9_-]/g, '_');
+      if (users[raw]) return { key: raw, user: users[raw] };
+      if (users[lower]) return { key: lower, user: users[lower] };
+      if (users[sanitized]) return { key: sanitized, user: users[sanitized] };
+      for (const [k, u] of Object.entries(users)) {
+        if (!u) continue;
+        const uname = String(u.username || '').trim().toLowerCase();
+        const uemail = String(u.email || '').trim().toLowerCase();
+        const uid = String(u.authUid || u.id || '');
+        if (uname === lower || uemail === lower || (uid && uid === raw)) {
+          return { key: k, user: u };
+        }
+      }
+      return null;
+    }
+
+    function isMatchingActiveAppUser(targetUser, targetKey) {
+      if (AppState.isGuest || !targetUser) return false;
+      if (targetUser.authUid && AppState.user?.authUid && targetUser.authUid === AppState.user.authUid) return true;
+      if (AppState.currentUserKey && AppState.currentUserKey === targetKey) return true;
+      const uLower = String(targetUser.username || '').trim().toLowerCase();
+      const activeLower = String(AppState.user?.username || '').trim().toLowerCase();
+      return Boolean(uLower && activeLower && uLower === activeLower);
+    }
+
+    function renderAdminDashboard(showFeedback = false) {
       const users = getUsersDB();
       const msgs = getGlobalChatMessages();
       const cfg = getAdminConfig();
@@ -10737,8 +11253,13 @@
 
       renderAdminAssignedStaffList();
       renderAdminBanAppealsList();
+      if (showFeedback) {
+        syncAdminBugReports(false);
+      } else {
+        renderAdminBugReportsList(false);
+      }
       switchAdminSubTab(AppState.adminSubTab || 'users');
-      syncAdminFirestoreUsers(false);
+      syncAdminFirestoreUsers(Boolean(showFeedback));
     }
 
     function renderAdminAssignedStaffList() {
@@ -10750,11 +11271,11 @@
       }
 
       const users = getUsersDB();
-      const staffUsers = Object.values(users).filter(u =>
+      const staffEntries = Object.entries(users).filter(([, u]) =>
         u && !isOwner(u) && STAFF_PANEL_ROLES.includes(String(u.staffRole || '').toLowerCase())
       );
 
-      if (staffUsers.length === 0) {
+      if (staffEntries.length === 0) {
         container.innerHTML = `
           <div class="col-span-full px-3 py-3 rounded-xl bg-black/30 border border-white/5 text-xs text-slate-400">
             No delegated staff roles currently assigned.
@@ -10763,21 +11284,21 @@
         return;
       }
 
-      container.innerHTML = staffUsers.map(u => {
+      container.innerHTML = staffEntries.map(([dbKey, u]) => {
         const roleLabel = String(u.staffRole || 'staff').toUpperCase();
         const titleLabel = u.title || u.role || 'Staff Member';
-        const safeName = (u.username || 'User').replace(/'/g, "\\'");
+        const safeKey = dbKey.replace(/'/g, "\\'");
         return `
           <div class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-black/40 border border-white/10">
             <div class="min-w-0">
               <div class="flex items-center gap-2">
-                <span class="text-xs font-bold text-white truncate">${u.username}</span>
-                <span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-purple-950 text-purple-200 border border-purple-500/40">${roleLabel}</span>
+                <span class="text-xs font-bold text-white truncate">${escapeSoranixText(u.username || dbKey)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-purple-950 text-purple-200 border border-purple-500/40">${escapeSoranixText(roleLabel)}</span>
               </div>
-              <p class="text-[10px] text-slate-400 truncate">${titleLabel} &bull; ${u.email || 'No email'}</p>
+              <p class="text-[10px] text-slate-400 truncate">${escapeSoranixText(titleLabel)} &bull; ${escapeSoranixText(u.email || 'No email')}</p>
             </div>
             <button
-              onclick="adminRevokeUserRole('${safeName}')"
+              onclick="adminRevokeUserRole('${safeKey}')"
               class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-950/70 hover:bg-red-700 text-red-200 hover:text-white border border-red-500/40 transition-all cursor-pointer shrink-0"
               title="Remove Staff Role &amp; Admin Panel"
             >
@@ -10801,24 +11322,24 @@
         return;
       }
       const users = getUsersDB();
-      const targetUser = users[targetKey];
-      if (!targetUser) {
+      const resolved = resolveUserEntry(users, targetKey);
+      if (!resolved) {
         showToast('Selected user account could not be found.', 'error');
         return;
       }
-      adminRevokeUserRole(targetUser.username);
+      adminRevokeUserRole(resolved.key);
     }
     window.adminRevokeSelectedStaffRole = adminRevokeSelectedStaffRole;
 
-    function adminRevokeUserRole(username) {
+    function adminRevokeUserRole(identifier) {
       if (!isOwner(AppState.user)) {
         showToast('Permission Denied: Only the Platform Owner can revoke staff roles.', 'error');
         return;
       }
       const users = getUsersDB();
-      const key = username.toLowerCase();
-      const targetUser = users[key] || Object.values(users).find(u => u.username.toLowerCase() === key);
-      if (!targetUser) return;
+      const resolved = resolveUserEntry(users, identifier);
+      if (!resolved) return;
+      const { key: resolvedKey, user: targetUser } = resolved;
 
       // Only the verified platform owner can remove a staff assignment.
       // Keep the protected owner identity untouched and clear every delegated flag.
@@ -10831,7 +11352,7 @@
       targetUser.title = 'Novice Voyager';
       targetUser.isAdmin = false;
       targetUser.isOwner = false;
-      users[targetUser.username.toLowerCase()] = targetUser;
+      users[resolvedKey] = targetUser;
       saveUsersDB(users);
       saveUserToFirestore(targetUser).catch(error => {
         console.warn('Role revoke Firestore sync notice:', error);
@@ -10840,7 +11361,7 @@
 
       // If the affected staff member is signed in on this device, remove panel
       // access immediately rather than waiting for the next login.
-      if (auth.currentUser && (targetUser.authUid || targetUser.id) === auth.currentUser.uid) {
+      if (isMatchingActiveAppUser(targetUser, resolvedKey)) {
         AppState.user = { ...AppState.user, ...targetUser, isAdmin: false, isOwner: false };
         if (AppState.currentTab === 'admin') switchDashboardTab('home');
         updateViewableProfileUI();
@@ -10933,10 +11454,10 @@
       const viewerIsOwner = isOwner(AppState.user);
       const staffSelect = $('admin-staff-user-select');
       if (staffSelect) {
-        staffSelect.innerHTML = Object.values(users)
-          .filter(u => !isOwner(u))
-          .map(u => {
-            return `<option value="${u.username.toLowerCase()}">${u.username} (${u.email || 'No email'}) - Current: ${u.staffRole || (checkIsAdmin(u) ? 'Admin' : 'Member')}</option>`;
+        staffSelect.innerHTML = Object.entries(users)
+          .filter(([, u]) => u && !isOwner(u))
+          .map(([dbKey, u]) => {
+            return `<option value="${escapeSoranixText(dbKey)}">${escapeSoranixText(u.username || dbKey)} (${escapeSoranixText(u.email || 'No email')}) - Current: ${escapeSoranixText(u.staffRole || (checkIsAdmin(u) ? 'Admin' : 'Member'))}</option>`;
           }).join('');
       }
 
@@ -10944,10 +11465,10 @@
       const query = (searchInput?.value || '').toLowerCase().trim();
       const filterStatus = AppState.adminUsersStatusFilter || 'all';
 
-      let userList = Object.values(users);
+      let userEntries = Object.entries(users).filter(([, u]) => Boolean(u));
 
       if (query) {
-        userList = userList.filter(u => {
+        userEntries = userEntries.filter(([, u]) => {
           const uname = (u.username || '').toLowerCase();
           const uemail = (u.email || '').toLowerCase();
           const utitle = (u.title || '').toLowerCase();
@@ -10956,14 +11477,14 @@
       }
 
       if (filterStatus === 'active') {
-        userList = userList.filter(u => !u.isBanned && (!u.mutedUntil || u.mutedUntil <= Date.now()));
+        userEntries = userEntries.filter(([, u]) => !u.isBanned && (!u.mutedUntil || u.mutedUntil <= Date.now()));
       } else if (filterStatus === 'muted') {
-        userList = userList.filter(u => u.mutedUntil && u.mutedUntil > Date.now());
+        userEntries = userEntries.filter(([, u]) => u.mutedUntil && u.mutedUntil > Date.now());
       } else if (filterStatus === 'banned') {
-        userList = userList.filter(u => u.isBanned);
+        userEntries = userEntries.filter(([, u]) => u.isBanned);
       }
 
-      if (userList.length === 0) {
+      if (userEntries.length === 0) {
         container.innerHTML = `
           <div class="glass-card rounded-2xl p-8 text-center text-slate-400 space-y-2">
             <i class="fa-solid fa-user-slash text-2xl text-slate-500"></i>
@@ -10976,13 +11497,14 @@
 
       const currentUsernameLower = String(AppState.user?.username || '').toLowerCase();
 
-      container.innerHTML = userList.map(u => {
+      container.innerHTML = userEntries.map(([dbKey, u]) => {
         const targetIsStaffOrOwner = checkIsAdmin(u);
         const isPrimaryOwner = isOwner(u);
         const isSelfTarget = currentUsernameLower && (u.username || '').toLowerCase() === currentUsernameLower;
         const isMuted = u.mutedUntil && u.mutedUntil > Date.now();
         const remainingMins = isMuted ? Math.ceil((u.mutedUntil - Date.now()) / 60000) : 0;
         const isBanned = !!u.isBanned;
+        const safeDbKey = dbKey.replace(/'/g, "\\'");
 
         let statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-950 text-emerald-400 border border-emerald-500/40">Active</span>`;
         if (isBanned) {
@@ -11002,27 +11524,27 @@
             <div class="flex items-center gap-3.5 min-w-0">
               <div class="pfp-frame-container frame-${normalizeSoranixFrameName(u.equippedFrame)} p-0.5 shrink-0 rounded-full">
                 <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-purple-800 to-indigo-600 flex items-center justify-center text-white font-black text-sm overflow-hidden">
-                  ${u.avatarDataUrl ? `<img src="${u.avatarDataUrl}" class="w-full h-full object-cover rounded-full" alt="Avatar" />` : `<span>${(u.username || 'U')[0].toUpperCase()}</span>`}
+                  ${u.avatarDataUrl ? `<img src="${escapeSoranixText(u.avatarDataUrl)}" class="w-full h-full object-cover rounded-full" alt="Avatar" />` : `<span>${escapeSoranixText((u.username || 'U')[0].toUpperCase())}</span>`}
                 </div>
               </div>
 
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <h4 class="text-sm font-bold text-white truncate ${u.equippedNameGlow || ''}">${u.username}</h4>
-                  ${isPrimaryOwner ? `<span class="px-2 py-0.2 rounded-full text-[9px] font-mono font-extrabold bg-red-950 text-red-300 border border-red-500/40">OWNER</span>` : (hasStaffRole ? `<span class="px-2 py-0.2 rounded-full text-[9px] font-mono font-bold bg-purple-950 text-purple-300 border border-purple-500/40">${displayRole}</span>` : '')}
+                  <h4 class="text-sm font-bold text-white truncate ${u.equippedNameGlow || ''}">${escapeSoranixText(u.username || dbKey)}</h4>
+                  ${isPrimaryOwner ? `<span class="px-2 py-0.2 rounded-full text-[9px] font-mono font-extrabold bg-red-950 text-red-300 border border-red-500/40">OWNER</span>` : (hasStaffRole ? `<span class="px-2 py-0.2 rounded-full text-[9px] font-mono font-bold bg-purple-950 text-purple-300 border border-purple-500/40">${escapeSoranixText(displayRole)}</span>` : '')}
                   ${statusPill}
                 </div>
                 <div class="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5 flex-wrap">
-                  <span class="text-slate-300">${u.email || 'No email attached'}</span>
+                  <span class="text-slate-300">${escapeSoranixText(u.email || 'No email attached')}</span>
                   <span>&bull;</span>
                   <span class="text-purple-300 font-mono">Lv ${u.level || 1}</span>
                   <span>&bull;</span>
                   <span class="text-amber-300 font-mono">${(u.stardust || 0).toLocaleString()} Stardust</span>
                   <span>&bull;</span>
-                  <span class="text-cyan-300 font-medium">${u.title || 'Novice Voyager'}</span>
+                  <span class="text-cyan-300 font-medium">${escapeSoranixText(u.title || 'Novice Voyager')}</span>
                 </div>
                 <div class="text-[10px] text-slate-500 font-mono mt-1">
-                  <i class="fa-solid fa-network-wired text-[9px] mr-1"></i> ${u.ipSessionLog || '192.168.1.104 &bull; Active Session'}
+                  <i class="fa-solid fa-network-wired text-[9px] mr-1"></i> ${escapeSoranixText(u.ipSessionLog || 'Active Session')}
                 </div>
               </div>
             </div>
@@ -11030,7 +11552,7 @@
             <div class="flex items-center gap-2 flex-wrap w-full md:w-auto justify-end">
               ${canEditTarget ? `
                 <button 
-                  onclick="adminSelectUserForEditor('${u.username}')" 
+                  onclick="adminSelectUserForEditor('${safeDbKey}')" 
                   class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-200 hover:text-white border border-white/10 transition-all cursor-pointer flex items-center gap-1.5"
                   title="Edit Coins, XP & Level"
                 >
@@ -11041,7 +11563,7 @@
 
               ${u.staffRole && viewerIsOwner && !isPrimaryOwner ? `
                 <button 
-                  onclick="adminRevokeUserRole('${u.username}')" 
+                  onclick="adminRevokeUserRole('${safeDbKey}')" 
                   class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-950/60 hover:bg-amber-900 text-amber-300 border border-amber-500/40 transition-all cursor-pointer flex items-center gap-1.5"
                   title="Revoke Staff Role"
                 >
@@ -11054,7 +11576,7 @@
                 <!-- Chat Ban / Timeout Actions (Capped at 5 hours / 300 mins for delegated staff) -->
                 ${isMuted ? `
                   <button 
-                    onclick="adminUnmuteUser('${u.username}')" 
+                    onclick="adminUnmuteUser('${safeDbKey}')" 
                     class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-950/60 hover:bg-amber-950 text-amber-300 border border-amber-500/40 transition-all cursor-pointer flex items-center gap-1.5"
                   >
                     <i class="fa-solid fa-volume-high text-[11px]"></i>
@@ -11062,7 +11584,7 @@
                   </button>
                 ` : `
                   <select 
-                    onchange="if(this.value) { adminMuteUser('${u.username}', parseInt(this.value, 10)); this.value=''; }" 
+                    onchange="if(this.value) { adminMuteUser('${safeDbKey}', parseInt(this.value, 10)); this.value=''; }" 
                     class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#07050e] border border-amber-500/30 text-amber-300 focus:outline-none cursor-pointer"
                   >
                     <option value="" selected disabled>Chat Ban...</option>
@@ -11077,7 +11599,7 @@
 
                 <!-- Ban / Unban Action -->
                 <button 
-                  onclick="adminToggleBanUser('${u.username}')" 
+                  onclick="adminToggleBanUser('${safeDbKey}')" 
                   class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${isBanned ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-red-950/60 hover:bg-red-900/60 text-red-300 border border-red-500/40'}"
                 >
                   <i class="fa-solid ${isBanned ? 'fa-user-check' : 'fa-ban'} text-[11px]"></i>
@@ -11107,13 +11629,16 @@
       renderAdminUsersList();
     }
 
-    function adminToggleBanUser(username) {
+    function adminToggleBanUser(identifier) {
       if (!checkStaffActionPermission('moderator')) return;
 
       const users = getUsersDB();
-      const key = username.toLowerCase();
-      const u = users[key];
-      if (!u) return;
+      const resolved = resolveUserEntry(users, identifier);
+      if (!resolved) {
+        showToast('Account not found in registry.', 'error');
+        return;
+      }
+      const { key, user: u } = resolved;
 
       if (isOwner(u)) {
         showToast('Platform Owner account cannot be banned.', 'error');
@@ -11152,16 +11677,19 @@
 
       renderAdminUsersList();
       SoranixAudio.play('sword');
-      showToast(`${username} is now ${u.isBanned ? 'BANNED from Soranix' : 'UNBANNED'}.`, u.isBanned ? 'error' : 'success');
+      showToast(`${u.username} is now ${u.isBanned ? 'BANNED from Soranix' : 'UNBANNED'}.`, u.isBanned ? 'error' : 'success');
     }
 
-    function adminMuteUser(username, minutes) {
+    function adminMuteUser(identifier, minutes) {
       if (!checkStaffActionPermission('moderator')) return;
 
       const users = getUsersDB();
-      const key = username.toLowerCase();
-      const u = users[key];
-      if (!u) return;
+      const resolved = resolveUserEntry(users, identifier);
+      if (!resolved) {
+        showToast('Account not found in registry.', 'error');
+        return;
+      }
+      const { key, user: u } = resolved;
 
       if (checkIsAdmin(u)) {
         showToast('Platform Owner and staff accounts cannot be chat banned.', 'error');
@@ -11191,34 +11719,42 @@
 
       renderAdminUsersList();
       SoranixAudio.play('laser');
-      showToast(`${username} chat banned for ${clampedMinutes} minute(s). Chat & DMs suppressed.`, 'info');
+      showToast(`${u.username} chat banned for ${clampedMinutes} minute(s). Chat & DMs suppressed.`, 'info');
     }
 
-    function adminUnmuteUser(username) {
+    function adminUnmuteUser(identifier) {
       if (!checkStaffActionPermission('moderator')) return;
 
       const users = getUsersDB();
-      const key = username.toLowerCase();
-      const u = users[key];
-      if (!u) return;
+      const resolved = resolveUserEntry(users, identifier);
+      if (!resolved) {
+        showToast('Account not found in registry.', 'error');
+        return;
+      }
+      const { key, user: u } = resolved;
 
       u.mutedUntil = 0;
       users[key] = u;
       saveUsersDB(users);
       saveUserToFirestore(u).catch(error => console.warn('Unmute Firestore sync notice:', error));
       renderAdminUsersList();
-      showToast(`${username} chat ban cleared. Transmission restored.`, 'success');
+      showToast(`${u.username} chat ban cleared. Transmission restored.`, 'success');
     }
 
     function getSelfTargetEditorKey() {
-      return (AppState.currentUserKey || AppState.user?.username || '').toLowerCase();
+      const users = getUsersDB();
+      const direct = AppState.currentUserKey || AppState.user?.username || '';
+      const resolved = resolveUserEntry(users, direct);
+      return resolved ? resolved.key : direct.toLowerCase();
     }
 
-    function adminSelectUserForEditor(username) {
+    function adminSelectUserForEditor(identifier) {
       if (!isOwner(AppState.user)) {
         AppState.adminSelectedEditorUserKey = getSelfTargetEditorKey();
       } else {
-        AppState.adminSelectedEditorUserKey = username.toLowerCase();
+        const users = getUsersDB();
+        const resolved = resolveUserEntry(users, identifier);
+        AppState.adminSelectedEditorUserKey = resolved ? resolved.key : String(identifier || '').toLowerCase();
       }
       switchAdminSubTab('currency');
     }
@@ -11235,16 +11771,19 @@
       }
 
       if (select) {
-        const list = viewerIsOwner ? Object.values(users) : (users[selfKey] ? [users[selfKey]] : []);
-        select.innerHTML = list.map(u => {
-          const isSelected = (AppState.adminSelectedEditorUserKey || selfKey) === u.username.toLowerCase();
-          return `<option value="${u.username.toLowerCase()}" ${isSelected ? 'selected' : ''}>${u.username} (${u.email || 'No email'}) - Lv ${u.level || 1} &bull; ${(u.stardust || 0).toLocaleString()} Coins</option>`;
+        const entries = viewerIsOwner
+          ? Object.entries(users).filter(([, u]) => Boolean(u))
+          : (users[selfKey] ? [[selfKey, users[selfKey]]] : []);
+        const activeTarget = AppState.adminSelectedEditorUserKey || selfKey;
+        select.innerHTML = entries.map(([dbKey, u]) => {
+          const isSelected = activeTarget === dbKey || activeTarget === (u.username || '').toLowerCase();
+          return `<option value="${escapeSoranixText(dbKey)}" ${isSelected ? 'selected' : ''}>${escapeSoranixText(u.username || dbKey)} (${escapeSoranixText(u.email || 'No email')}) - Lv ${u.level || 1} &bull; ${(u.stardust || 0).toLocaleString()} Coins</option>`;
         }).join('');
       }
 
       if (itemSelect && viewerIsOwner) {
         itemSelect.innerHTML = SHOP_CATALOG.map(item => {
-          return `<option value="${item.id}">[${item.category.toUpperCase()}] ${item.name} (${item.cost === 0 ? 'FREE' : `${item.cost} Coins`})</option>`;
+          return `<option value="${item.id}">[${item.category.toUpperCase()}] ${escapeSoranixText(item.name)} (${item.cost === 0 ? 'FREE' : `${item.cost} Coins`})</option>`;
         }).join('');
       }
 
@@ -11255,12 +11794,14 @@
       const select = $('admin-editor-user-select');
       const viewerIsOwner = isOwner(AppState.user);
       const selfKey = getSelfTargetEditorKey();
-      const targetKey = viewerIsOwner
+      const rawKey = viewerIsOwner
         ? (select?.value || AppState.adminSelectedEditorUserKey || selfKey)
         : selfKey;
-      AppState.adminSelectedEditorUserKey = targetKey;
       const users = getUsersDB();
-      const targetUser = users[targetKey] || AppState.user;
+      const resolved = resolveUserEntry(users, rawKey);
+      const resolvedKey = resolved ? resolved.key : rawKey;
+      AppState.adminSelectedEditorUserKey = resolvedKey;
+      const targetUser = resolved ? resolved.user : AppState.user;
       renderAdminEditorTargetCard(targetUser);
     }
 
@@ -11269,7 +11810,7 @@
         showToast('Guest mode has no persistent account.', 'info');
         return;
       }
-      AppState.adminSelectedEditorUserKey = AppState.user.username.toLowerCase();
+      AppState.adminSelectedEditorUserKey = getSelfTargetEditorKey();
       initAdminCurrencyEditor();
     }
 
@@ -11286,22 +11827,22 @@
           <div class="flex items-center gap-3.5">
             <div class="pfp-frame-container frame-${normalizeSoranixFrameName(u.equippedFrame)} p-0.5 shrink-0 rounded-full">
               <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-purple-800 to-indigo-600 flex items-center justify-center text-white font-black text-base overflow-hidden">
-                ${u.avatarDataUrl ? `<img src="${u.avatarDataUrl}" class="w-full h-full object-cover rounded-full" alt="Avatar" />` : `<span>${(u.username || 'U')[0].toUpperCase()}</span>`}
+                ${u.avatarDataUrl ? `<img src="${escapeSoranixText(u.avatarDataUrl)}" class="w-full h-full object-cover rounded-full" alt="Avatar" />` : `<span>${escapeSoranixText((u.username || 'U')[0].toUpperCase())}</span>`}
               </div>
             </div>
             <div>
               <div class="flex items-center gap-2">
-                <h3 class="text-base font-bold text-white ${u.equippedNameGlow || ''}">${u.username}</h3>
+                <h3 class="text-base font-bold text-white ${u.equippedNameGlow || ''}">${escapeSoranixText(u.username || 'Voyager')}</h3>
                 ${targetIsPrimaryOwner
                   ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-red-950 text-red-300 border border-red-500/40">OWNER</span>`
-                  : (targetStaffRole ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-purple-950 text-purple-200 border border-purple-500/40">${targetStaffRole}</span>` : '')}
+                  : (targetStaffRole ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-purple-950 text-purple-200 border border-purple-500/40">${escapeSoranixText(targetStaffRole)}</span>` : '')}
               </div>
-              <p class="text-xs text-accent font-semibold mt-0.5">${u.title || 'Novice Voyager'}</p>
-              <p class="text-[11px] text-slate-400">${u.email || 'No email attached'}</p>
+              <p class="text-xs text-accent font-semibold mt-0.5">${escapeSoranixText(u.title || 'Novice Voyager')}</p>
+              <p class="text-[11px] text-slate-400">${escapeSoranixText(u.email || 'No email attached')}</p>
             </div>
           </div>
 
-          <div class="flex items-center gap-3 text-center w-full sm:w-auto justify-end">
+          <div class="flex items-center gap-3 text-center w-full sm:w-auto justify-end flex-wrap">
             <div class="px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/5">
               <span class="text-[10px] uppercase font-mono text-slate-400 block">Stardust</span>
               <span class="text-sm font-bold text-amber-300">${(u.stardust || 0).toLocaleString()}</span>
@@ -11323,14 +11864,16 @@
       if (!checkStaffActionPermission('self_currency')) return;
       const viewerIsOwner = isOwner(AppState.user);
       const select = $('admin-editor-user-select');
-      const targetKey = viewerIsOwner
+      const rawKey = viewerIsOwner
         ? (select?.value || AppState.adminSelectedEditorUserKey || getSelfTargetEditorKey())
         : getSelfTargetEditorKey();
       const amountInput = $('admin-coin-amount-input');
       const amount = parseInt(amountInput?.value, 10) || 0;
 
       const users = getUsersDB();
-      const targetUser = users[targetKey] || (!viewerIsOwner ? AppState.user : null);
+      const resolved = resolveUserEntry(users, rawKey);
+      const targetKey = resolved ? resolved.key : rawKey;
+      const targetUser = resolved ? resolved.user : (!viewerIsOwner ? AppState.user : null);
       if (!targetUser) {
         showToast('Please select a valid user.', 'error');
         return;
@@ -11357,8 +11900,9 @@
         saveUserToFirestore(targetUser).catch(e => console.warn('Coin override Firestore sync notice:', e));
       } catch (e) {}
 
-      if (!AppState.isGuest && AppState.currentUserKey === targetKey) {
+      if (isMatchingActiveAppUser(targetUser, targetKey)) {
         AppState.user.stardust = targetUser.stardust;
+        saveUserToLocalStorage();
         updateViewableProfileUI();
       }
 
@@ -11372,14 +11916,16 @@
       if (!checkStaffActionPermission('self_currency')) return;
       const viewerIsOwner = isOwner(AppState.user);
       const select = $('admin-editor-user-select');
-      const targetKey = viewerIsOwner
+      const rawKey = viewerIsOwner
         ? (select?.value || AppState.adminSelectedEditorUserKey || getSelfTargetEditorKey())
         : getSelfTargetEditorKey();
       const lvlInput = $('admin-level-override-input');
       const newLvl = Math.max(1, Math.min(999, parseInt(lvlInput?.value, 10) || 1));
 
       const users = getUsersDB();
-      const targetUser = users[targetKey] || (!viewerIsOwner ? AppState.user : null);
+      const resolved = resolveUserEntry(users, rawKey);
+      const targetKey = resolved ? resolved.key : rawKey;
+      const targetUser = resolved ? resolved.user : (!viewerIsOwner ? AppState.user : null);
       if (!targetUser) return;
 
       targetUser.level = newLvl;
@@ -11403,10 +11949,11 @@
         saveUserToFirestore(targetUser).catch(e => console.warn('Level override Firestore sync notice:', e));
       } catch (e) {}
 
-      if (!AppState.isGuest && AppState.currentUserKey === targetKey) {
+      if (isMatchingActiveAppUser(targetUser, targetKey)) {
         AppState.user.level = targetUser.level;
         AppState.user.xp = targetUser.xp;
         AppState.user.title = targetUser.title;
+        saveUserToLocalStorage();
         updateViewableProfileUI();
       }
 
@@ -11420,14 +11967,16 @@
       if (!checkStaffActionPermission('self_currency')) return;
       const viewerIsOwner = isOwner(AppState.user);
       const select = $('admin-editor-user-select');
-      const targetKey = viewerIsOwner
+      const rawKey = viewerIsOwner
         ? (select?.value || AppState.adminSelectedEditorUserKey || getSelfTargetEditorKey())
         : getSelfTargetEditorKey();
       const xpInput = $('admin-xp-add-input');
       const addAmount = Math.max(1, parseInt(xpInput?.value, 10) || 0);
 
       const users = getUsersDB();
-      const targetUser = users[targetKey] || (!viewerIsOwner ? AppState.user : null);
+      const resolved = resolveUserEntry(users, rawKey);
+      const targetKey = resolved ? resolved.key : rawKey;
+      const targetUser = resolved ? resolved.user : (!viewerIsOwner ? AppState.user : null);
       if (!targetUser) return;
 
       targetUser.xp = (targetUser.xp || 0) + addAmount;
@@ -11452,10 +12001,11 @@
         saveUserToFirestore(targetUser).catch(e => console.warn('XP add Firestore sync notice:', e));
       } catch (e) {}
 
-      if (!AppState.isGuest && AppState.currentUserKey === targetKey) {
+      if (isMatchingActiveAppUser(targetUser, targetKey)) {
         AppState.user.level = targetUser.level;
         AppState.user.xp = targetUser.xp;
         AppState.user.title = targetUser.title;
+        saveUserToLocalStorage();
         updateViewableProfileUI();
       }
 
@@ -11468,7 +12018,7 @@
     function adminGrantSelectedItem() {
       if (!checkStaffActionPermission('owner')) return;
       const select = $('admin-editor-user-select');
-      const targetKey = select?.value || AppState.adminSelectedEditorUserKey || getSelfTargetEditorKey();
+      const rawKey = select?.value || AppState.adminSelectedEditorUserKey || getSelfTargetEditorKey();
       const itemSelect = $('admin-grant-item-select');
       const itemId = itemSelect?.value;
       if (!itemId) {
@@ -11477,8 +12027,12 @@
       }
 
       const users = getUsersDB();
-      const targetUser = users[targetKey];
-      if (!targetUser) return;
+      const resolved = resolveUserEntry(users, rawKey);
+      if (!resolved) {
+        showToast('Selected user account could not be found.', 'error');
+        return;
+      }
+      const { key: targetKey, user: targetUser } = resolved;
 
       if (!targetUser.inventory) targetUser.inventory = [];
       if (targetUser.inventory.includes(itemId)) {
@@ -11491,9 +12045,11 @@
       saveUsersDB(users);
       saveUserToFirestore(targetUser).catch(error => console.warn('Item grant Firestore sync notice:', error));
 
-      if (!AppState.isGuest && AppState.currentUserKey === targetKey) {
+      if (isMatchingActiveAppUser(targetUser, targetKey)) {
         AppState.user.inventory = targetUser.inventory;
+        saveUserToLocalStorage();
         updateViewableProfileUI();
+        renderShopCatalog();
       }
 
       renderAdminEditorTargetCard(targetUser);
@@ -11637,6 +12193,42 @@
       if (countEl) countEl.textContent = msgs.length;
     }
 
+    function soranixConfirm(title = 'Confirm Action', message = 'Are you sure you want to proceed?', confirmLabel = 'Confirm') {
+      return new Promise((resolve) => {
+        const modal = $('soranix-confirm-modal');
+        const titleEl = $('soranix-confirm-title');
+        const msgEl = $('soranix-confirm-message');
+        const okBtn = $('soranix-confirm-ok');
+        const cancelBtn = $('soranix-confirm-cancel');
+        if (!modal || !okBtn || !cancelBtn) {
+          resolve(false);
+          return;
+        }
+        if (titleEl) titleEl.textContent = title;
+        if (msgEl) msgEl.textContent = message;
+        okBtn.textContent = confirmLabel;
+
+        const finish = (result) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          okBtn.removeEventListener('click', onOk);
+          cancelBtn.removeEventListener('click', onCancel);
+          modal.removeEventListener('click', onBackdrop);
+          resolve(result);
+        };
+        const onOk = () => finish(true);
+        const onCancel = () => finish(false);
+        const onBackdrop = (ev) => {
+          if (ev.target === modal) finish(false);
+        };
+        okBtn.addEventListener('click', onOk);
+        cancelBtn.addEventListener('click', onCancel);
+        modal.addEventListener('click', onBackdrop);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+    }
+
     function initAdminPlatformUI() {
       const cfg = getAdminConfig();
       const label = $('admin-maintenance-switch-label');
@@ -11661,15 +12253,25 @@
         reasonInput.value = cfg.maintenanceReason;
       }
 
+      const resetUserSelect = $('admin-reset-user-select');
+      if (resetUserSelect) {
+        const users = getUsersDB();
+        const prevVal = resetUserSelect.value;
+        resetUserSelect.innerHTML = Object.entries(users)
+          .filter(([, u]) => Boolean(u))
+          .map(([dbKey, u]) => `<option value="${escapeSoranixText(dbKey)}" ${prevVal === dbKey ? 'selected' : ''}>${escapeSoranixText(u.username || dbKey)} (Lv ${u.level || 1} &bull; ${(u.stardust || 0).toLocaleString()} Stardust)</option>`)
+          .join('');
+      }
+
       // Highlight active multiplier button
       const activeMult = cfg.watchMultiplier || 1.0;
       [1, 2, 3, 5].forEach(m => {
         const multBtn = $(`admin-mult-${m}x`);
         if (!multBtn) return;
         if (m === activeMult) {
-          multBtn.className = 'flex-1 py-3 px-4 rounded-2xl text-xs font-bold border transition-all cursor-pointer text-center bg-purple-600 border-purple-400 text-white shadow-md';
+          multBtn.className = 'py-3 px-4 rounded-2xl text-xs font-bold border transition-all cursor-pointer text-center bg-purple-600 border-purple-400 text-white shadow-md';
         } else {
-          multBtn.className = 'flex-1 py-3 px-4 rounded-2xl text-xs font-bold border transition-all cursor-pointer text-center bg-white/5 border-white/10 text-slate-300 hover:text-white';
+          multBtn.className = 'py-3 px-4 rounded-2xl text-xs font-bold border transition-all cursor-pointer text-center bg-white/5 border-white/10 text-slate-300 hover:text-white';
         }
       });
     }
@@ -11709,24 +12311,160 @@
       SoranixAudio.play('coin');
     }
 
-    function adminPurgeGlobalChat() {
+    async function adminPurgeGlobalChat() {
       if (!checkStaffActionPermission('owner')) return;
-      if (!confirm('Are you sure you want to permanently purge all Global Chat history? This will clear the chatroom for everyone immediately.')) {
-        return;
-      }
+      const confirmed = await soranixConfirm(
+        'Purge Global Chat',
+        'Are you sure you want to permanently purge all Global Chat history? This will clear the chatroom for everyone immediately.',
+        'Purge All Chat'
+      );
+      if (!confirmed) return;
+
       saveGlobalChatMessages([]);
       renderGlobalChatMessages();
       const countEl = $('admin-stat-total-msgs');
       if (countEl) countEl.textContent = '0';
 
       try {
-        purgeFirestoreChat().catch(e => console.warn('purgeFirestoreChat notice:', e));
+        await purgeFirestoreChat();
+        showToast('Global chat wiped clean across cloud and local sessions.', 'success');
       } catch (e) {
-        console.warn('purgeFirestoreChat trigger notice:', e);
+        console.warn('purgeFirestoreChat notice:', e);
+        showToast('Local chat cleared, but cloud purge failed. Check permissions.', 'error');
+      }
+      SoranixAudio.play('sword');
+    }
+
+    async function adminResetPlatformData() {
+      if (!checkStaffActionPermission('owner')) return;
+      const confirmed = await soranixConfirm(
+        'Reset Platform Defaults',
+        'Restore Watch Multiplier to 1.0x, disable Maintenance Mode, and clear any active global announcement banner?',
+        'Reset Platform Data'
+      );
+      if (!confirmed) return;
+
+      const defaultReason = 'Soranix engineers are conducting scheduled upgrades across galactic relay nodes. Access will be restored shortly.';
+      const cfg = {
+        ...getAdminConfig(),
+        maintenanceMode: false,
+        maintenanceReason: defaultReason,
+        watchMultiplier: 1.0,
+        announcementBanner: null
+      };
+      saveAdminConfig(cfg);
+      AppState.watch.multiplier = 1.0;
+
+      try {
+        await saveAdminConfigToFirestore(cfg);
+      } catch (e) {
+        console.warn('Reset platform config cloud sync notice:', e);
       }
 
-      showToast('Global chat wiped clean by Administrator.', 'success');
+      renderAnnouncementBannerUI();
+      updateMaintenanceGuardUI();
+      initAdminBroadcastsUI();
+      initAdminPlatformUI();
+
+      const multDisplay = $('admin-stat-multiplier');
+      if (multDisplay) multDisplay.textContent = '1x';
+      const maintEl = $('admin-stat-maintenance');
+      if (maintEl) {
+        maintEl.textContent = 'Online';
+        maintEl.className = 'text-lg font-display font-black text-emerald-400 mt-0.5';
+      }
+
+      showToast('Platform settings reset to defaults (1.0x multiplier, Online, no banner).', 'success');
+      SoranixAudio.play('level_up');
+    }
+
+    async function adminResetSelectedUserProgress() {
+      if (!checkStaffActionPermission('owner')) return;
+      const select = $('admin-reset-user-select');
+      const rawKey = select?.value || AppState.adminSelectedEditorUserKey || getSelfTargetEditorKey();
+      const users = getUsersDB();
+      const resolved = resolveUserEntry(users, rawKey);
+      if (!resolved) {
+        showToast('Please select a valid user account to reset.', 'error');
+        return;
+      }
+      const { key: targetKey, user: targetUser } = resolved;
+
+      const confirmed = await soranixConfirm(
+        'Reset User Progress',
+        `Reset ${targetUser.username}'s Stardust (0), Level (1), XP (0), streak (0), and watched counters? Staff role and account credentials remain intact.`,
+        'Reset Account Data'
+      );
+      if (!confirmed) return;
+
+      targetUser.stardust = 0;
+      targetUser.level = 1;
+      targetUser.xp = 0;
+      targetUser.streakDays = 0;
+      targetUser.streak = 0;
+      targetUser.day1Claimed = false;
+      targetUser.lastClaimedDate = '';
+      targetUser.animeWatched = 0;
+      targetUser.episodesWatched = 0;
+      targetUser.watchSecondsTotal = 0;
+      targetUser.currentCycleSeconds = 0;
+      if (!isOwner(targetUser) && !checkIsAdmin(targetUser)) {
+        targetUser.title = 'Level 1 Novice Voyager';
+      }
+
+      users[targetKey] = targetUser;
+      saveUsersDB(users);
+
+      try {
+        await saveUserToFirestore(targetUser);
+      } catch (e) {
+        console.warn('Reset user progress Firestore sync notice:', e);
+      }
+
+      if (isMatchingActiveAppUser(targetUser, targetKey)) {
+        AppState.user = { ...AppState.user, ...targetUser };
+        saveUserToLocalStorage();
+        updateViewableProfileUI();
+      }
+
+      initAdminPlatformUI();
+      initAdminCurrencyEditor();
+      renderAdminUsersList();
+      showToast(`Progress & Stardust reset for ${targetUser.username}.`, 'success');
       SoranixAudio.play('sword');
+    }
+
+    async function adminResetLocalCacheData() {
+      if (!checkStaffActionPermission('owner')) return;
+      const confirmed = await soranixConfirm(
+        'Reset Local Cache Data',
+        'Clear local search history, continue watching queue, watched episode markers, and cached anime metadata on this device?',
+        'Reset Local Data'
+      );
+      if (!confirmed) return;
+
+      try {
+        Object.keys(localStorage).forEach(k => {
+          if (
+            k === 'soranix_anime_search_history' ||
+            k === 'soranix_watched_episodes' ||
+            k.startsWith('soranix_continue_watching') ||
+            k.startsWith('soranix_jikan_mal_') ||
+            k.startsWith('soranix_ep_meta_')
+          ) {
+            localStorage.removeItem(k);
+          }
+        });
+      } catch (e) {
+        console.warn('Local cache reset notice:', e);
+      }
+
+      if (typeof renderContinueWatchingUI === 'function') renderContinueWatchingUI();
+      if (typeof renderAnimeSearchHistoryDropdown === 'function') renderAnimeSearchHistoryDropdown();
+      AppState.catalogInitialised = false;
+      if (typeof fetchAniListCatalog === 'function') fetchAniListCatalog();
+      showToast('Local watch history, search history, and metadata cache cleared.', 'success');
+      SoranixAudio.play('click');
     }
 
     // ====================================================
@@ -12140,10 +12878,10 @@
                   native: item.title?.native || ''
                 },
                 coverImage: {
-                  extraLarge: item.coverImage?.extraLarge || item.coverImage?.large || 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80',
-                  large: item.coverImage?.large || 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=400&q=80'
+                  extraLarge: item.coverImage?.extraLarge || item.coverImage?.large || '/soranix-hero.jpg',
+                  large: item.coverImage?.large || '/soranix-hero.jpg'
                 },
-                bannerImage: item.bannerImage || item.coverImage?.extraLarge || 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=1600&q=80',
+                bannerImage: item.bannerImage || item.coverImage?.extraLarge || '/soranix-hero.jpg',
                 episodes: calcEp,
                 averageScore: item.averageScore || 85,
                 status: item.status || 'AIRING',
@@ -12198,7 +12936,7 @@
 
       grid.innerHTML = list.map(anime => {
         const title = anime.title.english || anime.title.romaji || 'Anime Series';
-        const poster = anime.coverImage?.extraLarge || anime.coverImage?.large || 'https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80';
+        const poster = anime.coverImage?.extraLarge || anime.coverImage?.large || '/soranix-hero.jpg';
         const score = (anime.averageScore ? (anime.averageScore / 10).toFixed(1) : '8.5');
         const studio = anime.studios?.nodes?.[0]?.name || (anime.genres && anime.genres[0]) || 'TV';
 
@@ -12214,7 +12952,7 @@
                 alt="${title}" 
                 loading="lazy"
                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=600&q=80';"
+                onerror="this.onerror=null; this.src='/soranix-hero.jpg';"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-80 group-hover:opacity-90 transition-opacity"></div>
               
@@ -13522,7 +14260,7 @@
 
       const total = anime?.episodes || 12;
       const watchedList = getWatchedEpisodes(anime);
-      const poster = anime?.bannerImage || anime?.coverImage?.large || 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=600&q=80';
+      const poster = anime?.bannerImage || anime?.coverImage?.large || '/soranix-hero.jpg';
 
       const cleanQ = (filterQuery || '').trim().toLowerCase();
       if (cleanQ) {
@@ -13618,7 +14356,7 @@
                 src="${poster}" 
                 alt="Episode ${n}" 
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                onerror="this.src='https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80';"
+                onerror="this.onerror=null; this.src='/soranix-hero.jpg';"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20"></div>
               
@@ -13807,7 +14545,7 @@
       const nextCard = $('player-quick-next-card');
       const nextTitle = $('player-quick-next-title');
       const nextThumb = $('player-quick-next-thumb');
-      const coverUrl = anime.bannerImage || anime.coverImage?.extraLarge || 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80';
+      const coverUrl = anime.bannerImage || anime.coverImage?.extraLarge || '/soranix-hero.jpg';
 
       if (episode > 1) {
         if (prevCard) {
@@ -14106,8 +14844,8 @@
       const isNowWatched = toggleEpisodeWatched(anime, episode);
       
       try {
-        if (window.SoranixAudio && typeof window.SoranixAudio.playCoin === 'function') {
-          window.SoranixAudio.playCoin();
+        if (window.SoranixAudio && typeof window.SoranixAudio.play === 'function') {
+          window.SoranixAudio.play('coin');
         }
       } catch (e) {}
 
@@ -14434,7 +15172,7 @@
         nextEpCountdownSeconds = 5;
 
         if (badgeEl) badgeEl.textContent = `Up Next • S1 E${nextEp}`;
-        if (thumbEl) thumbEl.src = anime?.bannerImage || anime?.coverImage?.extraLarge || 'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=400&q=80';
+        if (thumbEl) thumbEl.src = anime?.bannerImage || anime?.coverImage?.extraLarge || '/soranix-hero.jpg';
         if (titleEl) titleEl.textContent = `Ep ${nextEp} • ${nextMeta.title}`;
         if (descEl) descEl.textContent = nextMeta.desc || 'Next episode starting automatically...';
         if (countdownEl) countdownEl.textContent = `${nextEpCountdownSeconds}s`;
@@ -15229,10 +15967,13 @@
       const icon = $('notifications-fullscreen-icon');
       if (!dropdown) return;
 
-      const isFullscreen = dropdown.classList.contains('fixed');
+      const isFullscreen = dropdown.classList.contains('soranix-notif-fullscreen');
+      const popoverClasses = ['fixed', 'inset-x-3', 'top-[4.25rem]', 'sm:inset-x-auto', 'sm:absolute', 'sm:right-0', 'sm:top-12', 'w-auto', 'sm:w-96', 'max-w-[calc(100vw-1.5rem)]', 'max-h-[80dvh]', 'overflow-y-auto', 'z-50'];
+      const fullscreenClasses = ['soranix-notif-fullscreen', 'fixed', 'inset-3', 'sm:inset-10', 'max-w-4xl', 'mx-auto', 'h-[85dvh]', 'max-h-[85dvh]', 'overflow-y-auto', 'z-[100]'];
+
       if (isFullscreen) {
-        dropdown.classList.remove('fixed', 'inset-4', 'sm:inset-10', 'max-w-4xl', 'mx-auto', 'h-[85vh]', 'z-[100]');
-        dropdown.classList.add('absolute', 'right-0', 'top-12', 'w-80', 'sm:w-96');
+        dropdown.classList.remove(...fullscreenClasses);
+        dropdown.classList.add(...popoverClasses);
         const list = $('notification-items-list');
         if (list) {
           list.classList.remove('max-h-[65vh]');
@@ -15241,8 +15982,8 @@
         if (icon) icon.className = 'fa-solid fa-expand';
         showToast('Notifications restored to popover', 'info');
       } else {
-        dropdown.classList.remove('absolute', 'right-0', 'top-12', 'w-80', 'sm:w-96');
-        dropdown.classList.add('fixed', 'inset-4', 'sm:inset-10', 'max-w-4xl', 'mx-auto', 'h-[85vh]', 'z-[100]');
+        dropdown.classList.remove(...popoverClasses);
+        dropdown.classList.add(...fullscreenClasses);
         const list = $('notification-items-list');
         if (list) {
           list.classList.remove('max-h-80');
@@ -15258,8 +15999,8 @@
       const icon = $('notifications-fullscreen-icon');
       if (!dropdown) return;
       dropdown.classList.add('hidden');
-      dropdown.classList.remove('fixed', 'inset-4', 'sm:inset-10', 'max-w-4xl', 'mx-auto', 'h-[85vh]', 'z-[100]');
-      dropdown.classList.add('absolute', 'right-0', 'top-12', 'w-80', 'sm:w-96');
+      dropdown.classList.remove('soranix-notif-fullscreen', 'inset-3', 'sm:inset-10', 'max-w-4xl', 'mx-auto', 'h-[85dvh]', 'max-h-[85dvh]', 'z-[100]');
+      dropdown.classList.add('fixed', 'inset-x-3', 'top-[4.25rem]', 'sm:inset-x-auto', 'sm:absolute', 'sm:right-0', 'sm:top-12', 'w-auto', 'sm:w-96', 'max-w-[calc(100vw-1.5rem)]', 'max-h-[80dvh]', 'overflow-y-auto', 'z-50');
       if (icon) icon.className = 'fa-solid fa-expand';
     }
 
@@ -15494,14 +16235,15 @@
       if (!checkStaffActionPermission('moderator')) return;
 
       const users = getUsersDB();
-      const userKey = Object.keys(users).find(k => k === username.toLowerCase() || (users[k].username && users[k].username.toLowerCase() === username.toLowerCase()));
+      const resolved = resolveUserEntry(users, username);
 
-      if (userKey && users[userKey]) {
-        users[userKey].isBanned = false;
-        users[userKey].bannedReason = '';
-        users[userKey].mutedUntil = 0;
+      if (resolved) {
+        resolved.user.isBanned = false;
+        resolved.user.bannedReason = '';
+        resolved.user.mutedUntil = 0;
+        users[resolved.key] = resolved.user;
         saveUsersDB(users);
-        saveUserToFirestore(users[userKey]).catch(error => console.warn('Appeal unban cloud sync notice:', error));
+        saveUserToFirestore(resolved.user).catch(error => console.warn('Appeal unban cloud sync notice:', error));
       }
 
       const appeals = getBanAppealsList();
@@ -15511,13 +16253,13 @@
         saveBanAppealsList(appeals);
       }
 
-      addNotification(username, {
+      addNotification(resolved ? resolved.user.username : username, {
         title: 'Ban Appeal Approved!',
         body: 'Your unban appeal was approved by System Administrator! Your account is now fully active.',
         type: 'level_up'
       });
 
-      showToast(`Approved appeal and unbanned ${username}!`, 'success');
+      showToast(`Approved appeal and unbanned ${resolved ? resolved.user.username : username}!`, 'success');
       renderAdminBanAppealsList();
       renderAdminUsersList();
     }
@@ -15560,17 +16302,21 @@
       const select = $('admin-staff-user-select');
       const roleSelect = $('admin-staff-role-select');
       const customTitleInput = $('admin-staff-custom-title');
-      const targetKey = select?.value;
+      const rawKey = select?.value;
       const role = roleSelect?.value || 'moderator';
 
-      if (!targetKey) {
+      if (!rawKey) {
         showToast('Please select a user to assign or remove role.', 'error');
         return;
       }
 
       const users = getUsersDB();
-      const targetUser = users[targetKey];
-      if (!targetUser) return;
+      const resolved = resolveUserEntry(users, rawKey);
+      if (!resolved) {
+        showToast('Selected account could not be found.', 'error');
+        return;
+      }
+      const { key: targetKey, user: targetUser } = resolved;
 
       if (isOwner(targetUser)) {
         showToast('Platform Owner privileges cannot be altered.', 'error');
@@ -15620,6 +16366,17 @@
       renderAdminAssignedStaffList();
       initAdminCurrencyEditor();
     }
+
+    initOpeningAnimation();
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const intro = $('soranix-opening-intro');
+        if (intro && !intro.classList.contains('is-done') && !intro.classList.contains('is-exiting')) {
+          dismissOpeningIntro(false);
+        }
+      }
+    });
 
     // Initialize initial state on load
     setTimeout(() => {
@@ -15703,6 +16460,10 @@
     window.openBugReportModal = openBugReportModal;
     window.closeBugReportModal = closeBugReportModal;
     window.handleBugSubmit = handleBugSubmit;
+    window.renderAdminBugReportsList = renderAdminBugReportsList;
+    window.adminResolveBugReport = adminResolveBugReport;
+    window.adminDeleteBugReport = adminDeleteBugReport;
+    window.soranixConfirm = soranixConfirm;
     window.toggleAnimeWatchSession = toggleAnimeWatchSession;
     window.showToast = showToast;
     // Cosmic Shop
@@ -15779,6 +16540,9 @@
     window.adminToggleMaintenanceMode = adminToggleMaintenanceMode;
     window.adminSetMultiplier = adminSetMultiplier;
     window.adminPurgeGlobalChat = adminPurgeGlobalChat;
+    window.adminResetPlatformData = adminResetPlatformData;
+    window.adminResetSelectedUserProgress = adminResetSelectedUserProgress;
+    window.adminResetLocalCacheData = adminResetLocalCacheData;
     window.handleStaffRolePresetChange = handleStaffRolePresetChange;
     window.adminAssignStaffRole = adminAssignStaffRole;
     // Anime Catalog & Player
@@ -15902,6 +16666,8 @@
     window.hidePlayerScrubberTooltip = hidePlayerScrubberTooltip;
     window.togglePlayerOverlayMenu = togglePlayerOverlayMenu;
     window.skipCurrentEpisodeIntro = skipCurrentEpisodeIntro;
+    window.dismissOpeningIntro = dismissOpeningIntro;
+    window.triggerSplashEntrance = triggerSplashEntrance;
   </script>
 </body>
 </html>

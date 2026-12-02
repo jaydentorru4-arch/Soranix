@@ -359,7 +359,7 @@ export async function syncUserProfile(user: User): Promise<UserProfileData> {
       episodesWatched: Number(legacyProfile.episodesWatched) || 0,
       favorites: sanitizePublicFavorites(legacyProfile.favorites),
       lastClaimedDate: legacyProfile.lastClaimedDate || '',
-      inventory: Array.isArray(legacyProfile.inventory) ? legacyProfile.inventory : ['frame_galaxy', 'audio_coin'],
+      inventory: Array.isArray(legacyProfile.inventory) ? legacyProfile.inventory : ['frame_galaxy', 'theme_violet'],
       friends: Array.isArray(legacyProfile.friends) ? legacyProfile.friends : [],
       incomingRequests: [],
       outgoingRequests: [],
@@ -469,7 +469,7 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
       equippedFrame: userData.equippedFrame || 'galaxy',
       equippedNameGlow: userData.equippedNameGlow || null,
       equippedChatBadge: userData.equippedChatBadge || null,
-      inventory: Array.isArray(userData.inventory) ? userData.inventory : ['frame_galaxy', 'audio_coin'],
+      inventory: Array.isArray(userData.inventory) ? userData.inventory : ['frame_galaxy', 'theme_violet'],
       bio: String(userData.bio || '').slice(0, 500),
       animeWatched: Math.max(0, Number(userData.animeWatched) || 0),
       episodesWatched: Math.max(0, Number(userData.episodesWatched) || 0),
@@ -635,7 +635,7 @@ export async function purgeFirestoreChat(): Promise<void> {
     const promises = snap.docs.map(d => deleteDoc(d.ref));
     await Promise.all(promises);
   } catch (error) {
-    console.warn('purgeFirestoreChat notice:', error);
+    handleFirestoreError(error, OperationType.DELETE, 'globalChat');
   }
 }
 
@@ -801,6 +801,111 @@ export async function saveAdminConfigToFirestore(cfg: any): Promise<void> {
   } catch (error) {
     console.error('saveAdminConfigToFirestore failed:', error);
     throw error;
+  }
+}
+
+export interface BugReportRecord {
+  id: string;
+  reporterUid: string;
+  username: string;
+  role: string;
+  category: string;
+  message: string;
+  status: 'Pending' | 'Resolved';
+  time: number;
+  timestamp: string;
+  updatedAt: string;
+}
+
+export async function submitFirestoreBugReport(report: Partial<BugReportRecord>): Promise<BugReportRecord> {
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.isAnonymous) {
+    throw new Error('Sign in with an account to sync bug reports to the cloud.');
+  }
+  const now = Date.now();
+  const reportId = String(report.id || `bug_${now}_${Math.random().toString(36).slice(2, 8)}`).replace(/[^a-zA-Z0-9_-]/g, '_');
+  const payload: BugReportRecord = {
+    id: reportId,
+    reporterUid: currentUser.uid,
+    username: String(report.username || 'Voyager').trim().slice(0, 64) || 'Voyager',
+    role: String(report.role || 'Member').trim().slice(0, 64) || 'Member',
+    category: String(report.category || 'General Glitch').trim().slice(0, 64) || 'General Glitch',
+    message: String(report.message || '').trim().slice(0, 2000),
+    status: 'Pending',
+    time: Number(report.time) || now,
+    timestamp: String(report.timestamp || new Date(now).toLocaleString()).slice(0, 64),
+    updatedAt: new Date(now).toISOString()
+  };
+  try {
+    await setDoc(doc(db, 'bugReports', reportId), payload);
+    return payload;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `bugReports/${reportId}`);
+  }
+}
+
+export async function fetchBugReportsFromFirestore(): Promise<BugReportRecord[]> {
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.isAnonymous) return [];
+  try {
+    const isOwner = !!currentUser.emailVerified &&
+      (currentUser.email || '').trim().toLowerCase() === 'jaydentorru4@gmail.com';
+    let staffRole = '';
+    if (!isOwner) {
+      const ownSnap = await getDoc(doc(db, 'users', currentUser.uid));
+      staffRole = String(ownSnap.data()?.staffRole || '').toLowerCase();
+    }
+    const canViewAll = isOwner || ['admin', 'developer', 'tester', 'moderator', 'custom', 'staff'].includes(staffRole);
+    const reportsQuery = canViewAll
+      ? query(collection(db, 'bugReports'), orderBy('time', 'desc'), limit(200))
+      : query(collection(db, 'bugReports'), where('reporterUid', '==', currentUser.uid), limit(50));
+    const snap = await getDocs(reportsQuery);
+    return snap.docs
+      .map(d => ({ ...(d.data() as BugReportRecord), id: d.id }))
+      .sort((a, b) => (b.time || 0) - (a.time || 0));
+  } catch (error) {
+    console.warn('fetchBugReportsFromFirestore notice:', error);
+    return [];
+  }
+}
+
+export function subscribeToBugReports(
+  canViewAll: boolean,
+  onUpdate: (reports: BugReportRecord[]) => void,
+  onError?: (error: unknown) => void
+): Unsubscribe {
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.isAnonymous) return () => undefined;
+  const reportsQuery = canViewAll
+    ? query(collection(db, 'bugReports'), orderBy('time', 'desc'), limit(200))
+    : query(collection(db, 'bugReports'), where('reporterUid', '==', currentUser.uid), limit(50));
+  return onSnapshot(reportsQuery, (snap) => {
+    const reports = snap.docs
+      .map(d => ({ ...(d.data() as BugReportRecord), id: d.id }))
+      .sort((a, b) => (b.time || 0) - (a.time || 0));
+    onUpdate(reports);
+  }, (error) => {
+    console.warn('subscribeToBugReports notice:', error);
+    onError?.(error);
+  });
+}
+
+export async function updateFirestoreBugReportStatus(reportId: string, status: 'Pending' | 'Resolved'): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'bugReports', reportId), {
+      status,
+      updatedAt: new Date().toISOString()
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `bugReports/${reportId}`);
+  }
+}
+
+export async function deleteFirestoreBugReport(reportId: string): Promise<void> {
+  try {
+    await deleteDoc(doc(db, 'bugReports', reportId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `bugReports/${reportId}`);
   }
 }
 
