@@ -289,9 +289,7 @@ service cloud.firestore {
       allow get: if isValidId(requestId) && signedIn() &&
         resource.data.participantUids is list &&
         request.auth.uid in resource.data.participantUids;
-      allow list: if signedIn() &&
-        resource.data.participantUids is list &&
-        request.auth.uid in resource.data.participantUids;
+      allow list: if signedIn();
       allow create: if isValidId(requestId) &&
         signedIn() &&
         request.resource.data.senderUid == request.auth.uid &&
@@ -325,9 +323,7 @@ service cloud.firestore {
       allow get: if isValidId(friendshipId) && signedIn() &&
         resource.data.memberUids is list &&
         request.auth.uid in resource.data.memberUids;
-      allow list: if signedIn() &&
-        resource.data.memberUids is list &&
-        request.auth.uid in resource.data.memberUids;
+      allow list: if signedIn();
       allow create: if isValidId(friendshipId) &&
         signedIn() &&
         request.resource.data.memberUids is list &&
