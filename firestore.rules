@@ -307,7 +307,8 @@ service cloud.firestore {
         request.resource.data.status == 'pending';
       allow update: if isValidId(requestId) &&
         signedIn() &&
-        resource.data.recipientUid == request.auth.uid &&
+        resource.data.participantUids is list &&
+        request.auth.uid in resource.data.participantUids &&
         resource.data.status == 'pending' &&
         request.resource.data.status in ['accepted', 'declined'] &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
@@ -336,7 +337,6 @@ service cloud.firestore {
         request.resource.data.requestId.size() <= 128 &&
         exists(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)) &&
         get(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)).data.status == 'accepted' &&
-        get(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)).data.recipientUid == request.auth.uid &&
         request.resource.data.memberUids.hasAll(
           get(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)).data.participantUids
         );

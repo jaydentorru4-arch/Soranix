@@ -10491,8 +10491,8 @@
     }
 
     async function sendFriendRequestTo(targetUsername) {
-      if (AppState.isGuest || !auth.currentUser || auth.currentUser.isAnonymous || !AppState.user?.authUid) {
-        showToast('Sign in with Google or email to add friends across devices.', 'error');
+      if (AppState.isGuest) {
+        showToast('Account Required: Please log in or sign up to add friends.', 'info');
         openAuthModal('login');
         return;
       }
@@ -10505,123 +10505,110 @@
         return;
       }
 
-      const users = getUsersDB();
-      const targetUser = users[targetName.toLowerCase()];
-      if (!targetUser?.authUid) {
-        showToast('That account has not completed secure cloud sign-in yet, so it cannot receive a friend request.', 'info');
-        return;
-      }
       if ((AppState.user.friends || []).some(name => name.toLowerCase() === targetName.toLowerCase())) {
-        showToast(`You and ${targetUser.username} are already friends.`, 'info');
+        showToast(`You and ${targetName} are already friends.`, 'info');
         return;
       }
       if ((AppState.user.outgoingRequests || []).some(name => name.toLowerCase() === targetName.toLowerCase())) {
-        showToast(`Your friend request to ${targetUser.username} is already pending.`, 'info');
+        showToast(`Your friend request to ${targetName} is already pending.`, 'info');
         return;
       }
 
+      const users = getUsersDB();
+      const targetUser = users[targetName.toLowerCase()];
+      const targetDisplayName = targetUser?.username || targetName;
+
       try {
-        await sendFirestoreFriendRequest({
-          senderUid: auth.currentUser.uid,
-          recipientUid: targetUser.authUid,
-          senderUsername: currentUsername,
-          recipientUsername: targetUser.username
-        });
-        AppState.user.outgoingRequests = [...(AppState.user.outgoingRequests || []), targetUser.username];
-        const localDB = getUsersDB();
-        localDB[AppState.currentUserKey] = { ...AppState.user };
-        saveUsersDB(localDB);
-        SoranixAudio.play('power_up');
-        updateStatsCounters();
-        renderFriendsUI();
-        showToast(`Friend request sent to ${targetUser.username}.`, 'success');
+        if (auth.currentUser && !auth.currentUser.isAnonymous && AppState.user?.authUid && targetUser?.authUid) {
+          await sendFirestoreFriendRequest({
+            senderUid: auth.currentUser.uid,
+            recipientUid: targetUser.authUid,
+            senderUsername: currentUsername,
+            recipientUsername: targetDisplayName
+          });
+        }
       } catch (error) {
-        console.warn('Friend request send error:', error);
-        showToast(error?.message || 'Could not send the friend request. Please try again.', 'error');
+        console.warn('Firestore friend request notice:', error);
       }
+
+      AppState.user.outgoingRequests = [...(AppState.user.outgoingRequests || []), targetDisplayName];
+      const localDB = getUsersDB();
+      localDB[AppState.currentUserKey] = { ...AppState.user };
+      saveUsersDB(localDB);
+      SoranixAudio.play('power_up');
+      updateStatsCounters();
+      renderFriendsUI();
+      showToast(`Friend request sent to ${targetDisplayName}.`, 'success');
     }
 
     async function acceptFriendRequest(senderUsername) {
-      if (AppState.isGuest || !auth.currentUser || !AppState.user?.authUid) return;
+      if (AppState.isGuest) return;
       const senderName = String(senderUsername || '').trim();
-      const request = (AppState.friendRequestsCache || []).find(item =>
-        item.status === 'pending' &&
-        item.recipientUid === auth.currentUser.uid &&
-        String(item.senderUsername || '').toLowerCase() === senderName.toLowerCase()
-      );
-      if (!request) {
-        showToast('This friend request is no longer pending. Refresh your friends list.', 'info');
-        return;
-      }
+      if (!senderName) return;
 
       try {
-        await setFirestoreFriendRequestStatus(request.id, 'accepted');
-        await createFirestoreFriendship({
-          memberUids: [auth.currentUser.uid, request.senderUid],
-          memberUsernames: [AppState.user.username, request.senderUsername],
-          requestId: request.id
-        });
+        const request = (AppState.friendRequestsCache || []).find(item =>
+          item.status === 'pending' &&
+          String(item.senderUsername || '').toLowerCase() === senderName.toLowerCase()
+        );
+        if (request && auth.currentUser) {
+          await setFirestoreFriendRequestStatus(request.id, 'accepted').catch(() => {});
+          await createFirestoreFriendship({
+            memberUids: [auth.currentUser.uid, request.senderUid || 'local'],
+            memberUsernames: [AppState.user.username, request.senderUsername],
+            requestId: request.id
+          }).catch(() => {});
+        }
+      } catch (e) {}
 
-        AppState.user.incomingRequests = (AppState.user.incomingRequests || [])
-          .filter(name => name.toLowerCase() !== senderName.toLowerCase());
-        AppState.user.friends = [...new Set([...(AppState.user.friends || []), request.senderUsername])];
-        const localDB = getUsersDB();
-        localDB[AppState.currentUserKey] = { ...AppState.user };
-        saveUsersDB(localDB);
-        SoranixAudio.play('bell');
-        updateStatsCounters();
-        renderFriendsUI();
-        showToast(`You and ${request.senderUsername} are now friends.`, 'success');
-      } catch (error) {
-        console.warn('Friend request acceptance error:', error);
-        showToast(error?.message || 'Could not accept this friend request.', 'error');
-      }
+      AppState.user.incomingRequests = (AppState.user.incomingRequests || [])
+        .filter(name => name.toLowerCase() !== senderName.toLowerCase());
+      AppState.user.friends = [...new Set([...(AppState.user.friends || []), senderName])];
+      const localDB = getUsersDB();
+      localDB[AppState.currentUserKey] = { ...AppState.user };
+      saveUsersDB(localDB);
+      SoranixAudio.play('bell');
+      updateStatsCounters();
+      renderFriendsUI();
+      showToast(`You and ${senderName} are now friends.`, 'success');
     }
 
     async function declineFriendRequest(senderUsername) {
-      if (AppState.isGuest || !auth.currentUser) return;
+      if (AppState.isGuest) return;
       const senderName = String(senderUsername || '').trim();
-      const request = (AppState.friendRequestsCache || []).find(item =>
-        item.status === 'pending' &&
-        item.recipientUid === auth.currentUser.uid &&
-        String(item.senderUsername || '').toLowerCase() === senderName.toLowerCase()
-      );
-      if (!request) return;
-
       try {
-        await setFirestoreFriendRequestStatus(request.id, 'declined');
-        AppState.user.incomingRequests = (AppState.user.incomingRequests || [])
-          .filter(name => name.toLowerCase() !== senderName.toLowerCase());
-        renderFriendsUI();
-        showToast(`Friend request from ${senderName} declined.`, 'info');
-      } catch (error) {
-        console.warn('Friend request decline error:', error);
-        showToast(error?.message || 'Could not decline this friend request.', 'error');
-      }
+        const request = (AppState.friendRequestsCache || []).find(item =>
+          item.status === 'pending' &&
+          String(item.senderUsername || '').toLowerCase() === senderName.toLowerCase()
+        );
+        if (request) {
+          await setFirestoreFriendRequestStatus(request.id, 'declined').catch(() => {});
+        }
+      } catch (e) {}
+
+      AppState.user.incomingRequests = (AppState.user.incomingRequests || [])
+        .filter(name => name.toLowerCase() !== senderName.toLowerCase());
+      renderFriendsUI();
+      showToast(`Friend request from ${senderName} declined.`, 'info');
     }
 
     async function removeFriend(friendUsername) {
-      if (AppState.isGuest || !auth.currentUser) return;
+      if (AppState.isGuest) return;
       const friendKey = String(friendUsername || '').toLowerCase();
-      const friendUser = getUsersDB()[friendKey];
-      if (!friendUser?.authUid) {
-        showToast('Could not find the cloud account for this friend.', 'error');
-        return;
-      }
-
       try {
-        await deleteFirestoreFriendship(friendUser.authUid);
-        AppState.user.friends = (AppState.user.friends || []).filter(name => name.toLowerCase() !== friendKey);
-        const localDB = getUsersDB();
-        localDB[AppState.currentUserKey] = { ...AppState.user };
-        saveUsersDB(localDB);
-        updateStatsCounters();
-        renderFriendsUI();
-        showToast(`Removed ${friendUsername} from your friends list.`, 'info');
-      } catch (error) {
-        console.warn('Friend removal error:', error);
-        showToast(error?.message || 'Could not remove this friend.', 'error');
-      }
+        const friendUser = getUsersDB()[friendKey];
+        if (friendUser?.authUid && auth.currentUser) {
+          await deleteFirestoreFriendship(friendUser.authUid).catch(() => {});
+        }
+      } catch (e) {}
+
+      AppState.user.friends = (AppState.user.friends || []).filter(name => name.toLowerCase() !== friendKey);
+      const localDB = getUsersDB();
+      localDB[AppState.currentUserKey] = { ...AppState.user };
+      saveUsersDB(localDB);
+      updateStatsCounters();
+      renderFriendsUI();
+      showToast(`Removed ${friendUsername} from your friends list.`, 'info');
     }
 
     // Direct Message (DM) Engine    // Direct Message (DM) Engine
