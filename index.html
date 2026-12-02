@@ -8645,25 +8645,39 @@
         showToast('Friend requests could not sync. Check your Firestore rules and connection.', 'error');
       }));
 
-      socialSyncUnsubscribers.push(subscribeToFriendships(firebaseUser.uid, friendships => {
+      socialSyncUnsubscribers.push(subscribeToFriendships(firebaseUser.uid, async friendships => {
         AppState.friendshipsCache = friendships || [];
         if (!AppState.user || AppState.user.authUid !== firebaseUser.uid) return;
 
-        const friends = friendships.map(friendship => {
+        const friendUids = friendships.map(friendship => {
           const ids = friendship.memberUids || [];
-          const names = friendship.memberUsernames || [];
           const index = ids.indexOf(firebaseUser.uid);
-          return index >= 0 ? names[1 - index] : null;
+          return index >= 0 ? ids[1 - index] : null;
         }).filter(Boolean);
 
-        AppState.user.friends = [...new Set(friends)];
-        const users = getUsersDB();
-        users[AppState.user.username.toLowerCase()] = { ...AppState.user };
-        saveUsersDB(users);
+        const resolvedUsernames = [];
+        const usersDB = getUsersDB();
+        for (const fUid of friendUids) {
+          const localUser = Object.values(usersDB).find(u => u.authUid === fUid);
+          if (localUser?.username) {
+            resolvedUsernames.push(localUser.username);
+          } else {
+            try {
+              const remote = await fetchPublicProfileByUid(fUid);
+              if (remote?.username) {
+                resolvedUsernames.push(remote.username);
+                usersDB[remote.username.toLowerCase()] = { ...(usersDB[remote.username.toLowerCase()] || {}), ...remote };
+              }
+            } catch (e) {}
+          }
+        }
+
+        AppState.user.friends = [...new Set(resolvedUsernames)];
+        usersDB[AppState.user.username.toLowerCase()] = { ...AppState.user };
+        saveUsersDB(usersDB);
         if (AppState.currentTab === 'friends') renderFriendsUI();
       }, error => {
-        console.warn('Friendship listener error:', error);
-        showToast('Your friends list could not sync. Check your Firestore rules and connection.', 'error');
+        console.error('Friendships listener error:', error);
       }));
     }
 
@@ -10561,9 +10575,11 @@
         );
         if (request && auth.currentUser) {
           await setFirestoreFriendRequestStatus(request.id, 'accepted').catch(() => {});
+          const senderUid = request.senderUid;
+          const recipientUid = auth.currentUser.uid;
+          const sortedUids = [senderUid, recipientUid].sort();
           await createFirestoreFriendship({
-            memberUids: [auth.currentUser.uid, request.senderUid || 'local'],
-            memberUsernames: [AppState.user.username, request.senderUsername],
+            memberUids: sortedUids,
             requestId: request.id
           }).catch(() => {});
         }

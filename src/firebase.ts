@@ -645,18 +645,17 @@ export function subscribeToDirectMessages(threadKey: string, onUpdate: (messages
   if (!currentUser || currentUser.isAnonymous || !threadKey) return () => undefined;
   const messagesQuery = query(
     collection(db, 'directMessages'),
-    where('threadKey', '==', threadKey),
-    where('participantUids', 'array-contains', currentUser.uid),
-    limit(100)
+    where('participantUids', 'array-contains', currentUser.uid)
   );
   return onSnapshot(messagesQuery, (snap) => {
     const messages = snap.docs
       .map((item) => ({ id: item.id, ...item.data() }))
-      .sort((a: any, b: any) => (a.time || 0) - (b.time || 0));
+      .filter((msg: any) => msg.threadKey === threadKey)
+      .sort((a: any, b: any) => (a.time || a.timestamp || 0) - (b.time || b.timestamp || 0));
     onUpdate(messages);
-  }, (error) => {
-    console.warn('subscribeToDirectMessages notice:', error);
-    onError?.(error);
+  }, (err) => {
+    console.error('DirectMessages listener error:', err);
+    onError?.(err);
   });
 }
 
@@ -669,12 +668,15 @@ export async function sendFirestoreDirectMessage(dmData: any): Promise<void> {
   if (!participants.includes(currentUser.uid) || participants.length !== 2) {
     throw new Error('This direct-message thread does not belong to the signed-in account.');
   }
+  const threadKey = dmData.threadKey || [...participants].sort().join('_');
   const msgId = dmData.id || `dm_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
   await setDoc(doc(db, 'directMessages', msgId), {
     ...dmData,
     id: msgId,
     senderUid: currentUser.uid,
     participantUids: participants,
+    threadKey,
+    text: dmData.text,
     timestamp: Date.now(),
     time: Date.now()
   });
@@ -685,19 +687,6 @@ export async function sendFirestoreFriendRequest(requestData: any): Promise<stri
   if (!currentUser) throw new Error('Sign in is required to add friends.');
   if (requestData.senderUid !== currentUser.uid || !requestData.recipientUid ||
       requestData.recipientUid === currentUser.uid) throw new Error('Invalid friend-request participants.');
-
-  const participantQuery = query(
-    collection(db, 'friendRequests'),
-    where('participantUids', 'array-contains', currentUser.uid),
-    limit(100)
-  );
-  const existingRequests = await getDocs(participantQuery);
-  const hasPendingRequest = existingRequests.docs.some(item =>
-    item.data().senderUid === currentUser.uid &&
-    item.data().recipientUid === requestData.recipientUid &&
-    item.data().status === 'pending'
-  );
-  if (hasPendingRequest) throw new Error('A friend request is already pending.');
 
   const requestId = `fr_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
   await setDoc(doc(db, 'friendRequests', requestId), {
@@ -739,21 +728,16 @@ export async function createFirestoreFriendship(friendshipData: any): Promise<vo
   const currentUser = auth.currentUser;
   const memberUids = Array.isArray(friendshipData.memberUids) ? friendshipData.memberUids : [];
   if (!currentUser || currentUser.isAnonymous) throw new Error('Sign in with an account to manage friendships.');
-  const memberUsernames = Array.isArray(friendshipData.memberUsernames) ? friendshipData.memberUsernames : [];
-  if (!currentUser || !memberUids.includes(currentUser.uid) || memberUids.length !== 2 || !friendshipData.requestId) {
+  if (!memberUids.includes(currentUser.uid) || memberUids.length !== 2 || !friendshipData.requestId) {
     throw new Error('Invalid friendship participants or accepted request.');
   }
 
-  const orderedMembers = memberUids
-    .map((uid: string, index: number) => ({ uid, username: String(memberUsernames[index] || '') }))
-    .sort((a: any, b: any) => a.uid.localeCompare(b.uid));
-  const sortedUids = orderedMembers.map((member: any) => member.uid);
+  const sortedUids = [...memberUids].sort();
   const friendshipId = sortedUids.join('_');
 
   await setDoc(doc(db, 'friendships', friendshipId), {
     id: friendshipId,
     memberUids: sortedUids,
-    memberUsernames: orderedMembers.map((member: any) => member.username),
     requestId: friendshipData.requestId,
     createdAt: Date.now()
   });
@@ -763,14 +747,13 @@ export function subscribeToFriendships(uid: string, onUpdate: (friendships: any[
   if (!auth.currentUser || auth.currentUser.isAnonymous || auth.currentUser.uid !== uid) return () => undefined;
   const friendshipsQuery = query(
     collection(db, 'friendships'),
-    where('memberUids', 'array-contains', uid),
-    limit(100)
+    where('memberUids', 'array-contains', uid)
   );
   return onSnapshot(friendshipsQuery, (snap) => {
     onUpdate(snap.docs.map(item => ({ id: item.id, ...item.data() })));
-  }, (error) => {
-    console.warn('subscribeToFriendships notice:', error);
-    onError?.(error);
+  }, (err) => {
+    console.error('Friendships listener error:', err);
+    onError?.(err);
   });
 }
 
