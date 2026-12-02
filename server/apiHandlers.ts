@@ -1,9 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { AVAILABLE_PROVIDERS, extractEpisodeStream } from '../server/streamService.ts';
-
-export const config = {
-  maxDuration: 30,
-};
+import { AVAILABLE_PROVIDERS, extractEpisodeStream } from './streamService.ts';
+import { handleProxyRequest } from './proxyService.ts';
 
 function sendJson(res: ServerResponse, statusCode: number, body: unknown): void {
   res.statusCode = statusCode;
@@ -14,7 +11,15 @@ function sendJson(res: ServerResponse, statusCode: number, body: unknown): void 
   res.end(JSON.stringify(body));
 }
 
-export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+export function healthHandler(_req: IncomingMessage, res: ServerResponse): void {
+  sendJson(res, 200, { ok: true, providers: AVAILABLE_PROVIDERS });
+}
+
+export async function proxyHandler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  await handleProxyRequest(req, res);
+}
+
+export async function streamHandler(req: IncomingMessage, res: ServerResponse): Promise<void> {
   if (req.method === 'OPTIONS') {
     res.statusCode = 204;
     res.setHeader('Access-Control-Allow-Origin', '*');

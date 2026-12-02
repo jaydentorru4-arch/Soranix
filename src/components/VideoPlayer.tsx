@@ -268,11 +268,17 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         const res = await fetch(`/api/stream?${query.toString()}`, {
           signal: controller.signal,
         });
-        const data = (await res.json()) as StreamApiResponse;
+        const rawText = await res.text();
+        let data: StreamApiResponse | null = null;
+        try {
+          data = rawText ? (JSON.parse(rawText) as StreamApiResponse) : null;
+        } catch {
+          data = null;
+        }
         if (cancelled) return;
 
         if (!res.ok || !Array.isArray(data?.sources) || data.sources.length === 0) {
-          throw new Error(data?.error || 'Unable to load this episode right now.');
+          throw new Error(data?.error || `Unable to load this episode right now (${res.status}).`);
         }
 
         if (data.providerUsed) {

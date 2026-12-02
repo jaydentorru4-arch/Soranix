@@ -20,9 +20,10 @@
   <link rel="shortcut icon" type="image/svg+xml" href="/soranix-dashboard-logo.svg" />
   <link rel="apple-touch-icon" href="/soranix-dashboard-logo.svg" />
 
-  <!-- Google Fonts: Plus Jakarta Sans & Space Grotesk -->
+  <!-- Google Fonts: Outfit, Plus Jakarta Sans & Noto Sans JP -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Outfit:wght@500;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <!-- Tailwind CSS v4 Stylesheet -->
   <link rel="stylesheet" href="/src/index.css" />
 
@@ -51,8 +52,7 @@
     }, true);
   </script>
 
-  <!-- FontAwesome 6 Icons CDN -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <!-- Icons bundled locally via @fortawesome/fontawesome-free -->
 
   <style>
     :root {
@@ -173,7 +173,7 @@
       box-sizing: border-box;
       background-color: #05030B;
       color: #FFFFFF;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans JP', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
       min-height: 100dvh;
     }
@@ -201,7 +201,131 @@
     }
 
     .font-display {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Outfit', 'Noto Sans JP', sans-serif;
+    }
+    .font-jp {
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+
+    /* Anime Opening Sequence Overlay (GPU compositor-only animations) */
+    @keyframes animeKatanaFlash {
+      0% { transform: scaleX(0); opacity: 0; }
+      28% { transform: scaleX(1); opacity: 1; }
+      72% { transform: scaleX(1.06); opacity: 0.9; }
+      100% { transform: scaleX(1.15); opacity: 0; }
+    }
+    @keyframes animeCrestReveal {
+      0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.95); filter: blur(6px); }
+      26% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0px); }
+      76% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.02); filter: blur(0px); }
+      100% { opacity: 0; transform: translate3d(0, -10px, 0) scale(1.05); filter: blur(4px); }
+    }
+    @keyframes animeShutterTop {
+      0%, 66% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(0, -104%, 0); }
+    }
+    @keyframes animeShutterBottom {
+      0%, 66% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(0, 104%, 0); }
+    }
+    @keyframes animeSlashStreak {
+      0% { opacity: 0; transform: translate3d(-40%, 0, 0) rotate(-18deg); }
+      35% { opacity: 0.55; }
+      100% { opacity: 0; transform: translate3d(45%, 0, 0) rotate(-18deg); }
+    }
+    @keyframes animeSakuraDrift {
+      0% { transform: translate3d(0, -8vh, 0) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.72; }
+      85% { opacity: 0.55; }
+      100% { transform: translate3d(48px, 95vh, 0) rotate(220deg); opacity: 0; }
+    }
+    @keyframes animeHeroEntrance {
+      0% { opacity: 0; transform: translate3d(0, 18px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    #soranix-opening-curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #soranix-opening-curtain.is-exiting {
+      opacity: 0;
+      pointer-events: none !important;
+    }
+    .opening-shutter-top {
+      position: absolute;
+      inset: 0 0 50% 0;
+      background: linear-gradient(180deg, #05030B 0%, #0D071A 100%);
+      border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+      animation: animeShutterTop 1.85s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+      will-change: transform;
+    }
+    .opening-shutter-bottom {
+      position: absolute;
+      inset: 50% 0 0 0;
+      background: linear-gradient(0deg, #05030B 0%, #0D071A 100%);
+      border-top: 1px solid rgba(225, 29, 72, 0.25);
+      animation: animeShutterBottom 1.85s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+      will-change: transform;
+    }
+    .opening-katana-line {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      height: 2px;
+      top: 50%;
+      margin-top: -1px;
+      background: linear-gradient(90deg, transparent 0%, #C084FC 20%, #FFFFFF 50%, #FB7185 80%, transparent 100%);
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.9), 0 0 36px rgba(244, 63, 94, 0.65);
+      transform-origin: center;
+      animation: animeKatanaFlash 1.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
+      z-index: 3;
+    }
+    .opening-slash-beam {
+      position: absolute;
+      width: 140%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(192, 132, 252, 0.45), transparent);
+      animation: animeSlashStreak 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .opening-crest {
+      position: relative;
+      z-index: 4;
+      text-align: center;
+      animation: animeCrestReveal 1.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
+    }
+    .anime-sakura-petal {
+      position: absolute;
+      top: -6vh;
+      width: 10px;
+      height: 6px;
+      border-radius: 100% 0 100% 0;
+      background: linear-gradient(135deg, rgba(251, 207, 232, 0.85), rgba(244, 114, 182, 0.45));
+      pointer-events: none;
+      animation: animeSakuraDrift var(--petal-dur, 11s) linear var(--petal-delay, 0s) infinite;
+      will-change: transform, opacity;
+    }
+    .splash-hero-enter {
+      animation: animeHeroEntrance 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .anime-vertical-kanji {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      letter-spacing: 0.22em;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #soranix-opening-curtain { display: none !important; }
+      .anime-sakura-petal { display: none !important; }
     }
 
     .bg-accent { background-color: var(--accent-color); }
@@ -334,7 +458,7 @@
     }
     .frame-crown::before {
       content: '\f521';
-      font-family: "Font Awesome 6 Free";
+      font-family: "Font Awesome 7 Free", "Font Awesome 6 Free";
       font-weight: 900;
       position: absolute;
       top: -12px;
@@ -457,7 +581,7 @@
     }
     .frame-sakura::before {
       content: '\f4d8';
-      font-family: "Font Awesome 6 Free";
+      font-family: "Font Awesome 7 Free", "Font Awesome 6 Free";
       font-weight: 900;
       position: absolute;
       top: -10px;
@@ -506,7 +630,7 @@
     }
     .frame-iceempress::before {
       content: '\f2dc';
-      font-family: "Font Awesome 6 Free";
+      font-family: "Font Awesome 7 Free", "Font Awesome 6 Free";
       font-weight: 900;
       position: absolute;
       top: -11px;
@@ -559,7 +683,7 @@
     }
     .frame-phoenix::before {
       content: '\f06d';
-      font-family: "Font Awesome 6 Free";
+      font-family: "Font Awesome 7 Free", "Font Awesome 6 Free";
       font-weight: 900;
       position: absolute;
       top: -12px;
@@ -604,7 +728,7 @@
     }
     .frame-moonlight::before {
       content: '\f186';
-      font-family: "Font Awesome 6 Free";
+      font-family: "Font Awesome 7 Free", "Font Awesome 6 Free";
       font-weight: 900;
       position: absolute;
       top: -10px;
@@ -659,7 +783,7 @@
     }
     .frame-dragonslayer::before {
       content: '\f6d5';
-      font-family: "Font Awesome 6 Free";
+      font-family: "Font Awesome 7 Free", "Font Awesome 6 Free";
       font-weight: 900;
       position: absolute;
       top: -12px;
@@ -681,7 +805,7 @@
     }
     .frame-titanarmor::before {
       content: '\f3ed';
-      font-family: "Font Awesome 6 Free";
+      font-family: "Font Awesome 7 Free", "Font Awesome 6 Free";
       font-weight: 900;
       position: absolute;
       bottom: -9px;
@@ -869,9 +993,9 @@
       #player-left-column { min-width: 0 !important; }
       #player-viewport-container { border-radius: .65rem !important; }
       #tab-view-home, #tab-view-profile, #tab-view-favorites, #tab-view-friends, #tab-view-rewards, #tab-view-shop, #tab-view-admin { padding-left: .75rem !important; padding-right: .75rem !important; }
-      #anime-cards-grid, #home-favourites-grid, #home-watchlist-grid, #profile-favourites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .65rem !important; }
+      #anime-cards-grid, #home-favourites-grid, #home-watchlist-grid, #profile-favourites-grid, #favorites-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .65rem !important; }
       #continue-watching-grid { display: flex !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
-      #anime-hero-banner { min-height: 250px !important; }
+      #anime-hero-banner { min-height: 235px !important; }
       input, select, textarea { max-width: 100%; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -888,9 +1012,9 @@
       transform: translateZ(0);
     }
     @media (max-width: 768px) {
-      .container, .max-w-7xl, .max-w-4xl, .max-w-6xl {
-        padding-left: 0.85rem !important;
-        padding-right: 0.85rem !important;
+      #view-dashboard .max-w-7xl, #view-dashboard .max-w-4xl {
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
       }
       input, select, textarea {
         font-size: 16px !important;
@@ -910,23 +1034,23 @@
   <!-- ========================================================== -->
   <!-- MODAL 4: ANIME DETAIL & TRAILER PREVIEW MODAL              -->
   <!-- ========================================================== -->
-  <div id="anime-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-2xl overflow-y-auto">
-    <div class="w-full max-w-4xl glass-card rounded-3xl overflow-hidden relative shadow-2xl border border-glassBorder my-auto transition-all duration-300">
+  <div id="anime-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-6 bg-black/85 backdrop-blur-2xl overflow-y-auto">
+    <div class="w-full max-w-4xl glass-card rounded-3xl overflow-y-auto overflow-x-hidden relative shadow-2xl border border-glassBorder my-auto max-h-[92dvh] transition-all duration-300">
       
       <!-- Close Button -->
-      <button onclick="closeAnimeDetailModal()" class="absolute top-4 right-4 z-30 w-10 h-10 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-md" title="Close Details">
+      <button onclick="closeAnimeDetailModal()" class="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-md" title="Close Details">
         <i class="fa-solid fa-xmark text-sm"></i>
       </button>
 
       <!-- Banner Header Backdrop -->
-      <div class="relative h-48 sm:h-64 w-full bg-[#0d0a1a] overflow-hidden">
+      <div class="relative h-40 sm:h-64 w-full bg-[#0d0a1a] overflow-hidden shrink-0">
         <img id="detail-banner-img" src="" alt="Anime Banner" class="w-full h-full object-cover object-center filter brightness-[0.7] transition-all duration-500" onerror="this.onerror=null; this.src='/soranix-hero.jpg';" />
         <div class="absolute inset-0 bg-gradient-to-t from-[#07050e] via-[#07050e]/60 to-transparent"></div>
         <div class="absolute inset-0 bg-gradient-to-r from-[#07050e]/80 via-transparent to-transparent"></div>
       </div>
 
       <!-- Main Body Content -->
-      <div class="p-6 sm:p-8 -mt-20 relative z-10 space-y-6">
+      <div class="p-4 sm:p-8 -mt-16 sm:-mt-20 relative z-10 space-y-5 sm:space-y-6">
         <div class="flex flex-col md:flex-row gap-6 items-start">
           
           <!-- Poster Column with Fallback Handler -->
@@ -1793,14 +1917,14 @@
   <!-- ========================================================== -->
   <!-- GLOBAL ANNOUNCEMENT BANNER (Across All Views)             -->
   <!-- ========================================================== -->
-  <div id="global-admin-announcement-banner" class="hidden relative z-40 w-full py-2.5 px-4 bg-gradient-to-r from-red-950/90 via-purple-950/90 to-indigo-950/90 border-b border-red-500/40 text-xs shadow-lg backdrop-blur-xl">
-    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <span id="global-announcement-pill" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-red-500/20 text-red-400 border border-red-500/40 shrink-0 animate-pulse flex items-center gap-1.5">
-          <i class="fa-solid fa-bullhorn text-[10px]"></i>
+  <div id="global-admin-announcement-banner" class="hidden relative z-40 w-full py-2 px-3 sm:px-4 bg-gradient-to-r from-red-950/90 via-purple-950/90 to-indigo-950/90 border-b border-red-500/40 text-xs shadow-lg backdrop-blur-xl overflow-hidden">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3 min-w-0">
+      <div class="flex items-center gap-2 min-w-0 flex-1">
+        <span id="global-announcement-pill" class="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase bg-red-500/20 text-red-400 border border-red-500/40 shrink-0 animate-pulse flex items-center gap-1">
+          <i class="fa-solid fa-bullhorn text-[9px] sm:text-[10px]"></i>
           <span id="global-announcement-badge-text">System Alert</span>
         </span>
-        <span id="global-announcement-text" class="font-semibold text-slate-100 truncate"></span>
+        <span id="global-announcement-text" class="font-semibold text-slate-100 truncate min-w-0"></span>
       </div>
       <button onclick="dismissAnnouncementBanner()" class="text-slate-400 hover:text-white p-1 text-xs shrink-0 cursor-pointer" title="Dismiss Banner">
         <i class="fa-solid fa-xmark"></i>
@@ -1937,127 +2061,139 @@
   </div>
 
   <!-- ========================================================== -->
-  <!-- VIEW 1: CINEMATIC HOMEPAGE & HERO (STRICT PURPLE & BLACK) -->
+  <!-- CINEMATIC ANIME OPENING SEQUENCE OVERLAY                   -->
   <!-- ========================================================== -->
-  <div id="view-splash" class="relative z-20 min-h-[100dvh] w-full flex flex-col justify-between overflow-x-hidden bg-[#05030B] select-none transition-all duration-500">
-    
-    <!-- 1. CINEMATIC HERO ANIME BACKGROUND -->
-    <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none" style="background: radial-gradient(circle at 75% 35%, rgba(133, 0, 255, 0.28), #05030B 72%);">
-      <img 
-        src="/soranix-hero.jpg" 
-        alt="Soranix Cosmic Observatory" 
-        class="w-full h-full object-cover object-[72%_center] md:object-center filter brightness-[0.84] contrast-[1.06] select-none transition-all duration-700"
-        onerror="this.style.display='none';"
-      />
-      <div class="absolute inset-0 bg-[#05030B]/40"></div>
-      <div class="absolute inset-0 bg-gradient-to-r from-[#05030B] via-[#05030B]/88 md:via-[#05030B]/70 to-transparent w-full md:w-[75%] lg:w-[62%]"></div>
-      <div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#05030B]/95 via-[#05030B]/55 to-transparent"></div>
-      <div class="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#05030B] via-[#05030B]/85 to-transparent"></div>
+  <div id="soranix-opening-curtain" role="presentation" aria-hidden="true">
+    <div class="opening-shutter-top"></div>
+    <div class="opening-shutter-bottom"></div>
+    <div class="opening-slash-beam" style="top: 34%;"></div>
+    <div class="opening-slash-beam" style="top: 66%; animation-delay: 0.14s;"></div>
+    <div class="opening-katana-line"></div>
+
+    <div class="opening-crest px-6 select-none">
+      <p class="font-jp text-xs sm:text-sm font-bold tracking-[0.42em] text-rose-300/90 mb-2">
+        ソラニクス
+      </p>
+      <div class="font-display font-black tracking-[0.22em] text-white text-3xl sm:text-5xl md:text-6xl leading-none">
+        SORANIX
+      </div>
+      <p class="mt-3 text-[11px] sm:text-xs font-medium tracking-[0.2em] text-slate-300/85">
+        Anime Streaming Studio · Season Showcase
+      </p>
     </div>
 
-    <!-- 2. MINIMAL HEADER BAR -->
-    <header class="relative z-30 w-full px-4 sm:px-10 lg:px-16 py-4 flex items-center justify-between gap-3 border-b border-white/[0.06] bg-[#05030B]/55 backdrop-blur-md">
-      <a href="#" onclick="returnToSplash(); return false;" class="text-lg sm:text-2xl font-black font-display tracking-wider select-none flex items-center cursor-pointer shrink-0">
-        <span class="text-white">SORANIX</span>
+    <button
+      type="button"
+      id="btn-skip-opening"
+      onclick="skipOpeningAnimation()"
+      class="absolute bottom-5 right-5 z-10 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-slate-200 hover:text-white transition-colors cursor-pointer backdrop-blur-md"
+    >
+      Skip Intro
+    </button>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- VIEW 1: ANIME KEY-VISUAL HOMEPAGE                          -->
+  <!-- ========================================================== -->
+  <div id="view-splash" class="relative z-20 min-h-[100dvh] w-full flex flex-col justify-between overflow-x-hidden bg-[#05030B] select-none transition-all duration-500">
+
+    <!-- 1. ANIME KEY-VISUAL BACKDROP & FLOATING SAKURA -->
+    <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none" style="background: radial-gradient(circle at 75% 32%, rgba(109, 40, 217, 0.25), #05030B 72%);">
+      <img
+        src="/src/assets/images/anime_hero_keyvisual_1796208539646.jpg"
+        alt="Twilight Tokyo shrine rooftop overlooking a violet comet across the night sky"
+        referrerpolicy="no-referrer"
+        class="w-full h-full object-cover object-[72%_center] md:object-center brightness-[0.82] contrast-[1.06] select-none transition-transform duration-700"
+        onerror="this.onerror=null; this.src='/soranix-hero.jpg';"
+      />
+      <div class="absolute inset-0 bg-gradient-to-r from-[#05030B] via-[#05030B]/88 lg:via-[#05030B]/74 to-[#05030B]/25"></div>
+      <div class="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#05030B]/90 to-transparent"></div>
+      <div class="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#05030B] via-[#05030B]/85 to-transparent"></div>
+
+      <!-- Subtle floating sakura petals (compositor-only, auto-disabled in reduced motion) -->
+      <span class="anime-sakura-petal" style="left: 14%; --petal-dur: 12s; --petal-delay: 0s;"></span>
+      <span class="anime-sakura-petal" style="left: 36%; --petal-dur: 14s; --petal-delay: 2.5s; width: 8px; height: 5px;"></span>
+      <span class="anime-sakura-petal" style="left: 62%; --petal-dur: 10.5s; --petal-delay: 1.2s;"></span>
+      <span class="anime-sakura-petal" style="left: 84%; --petal-dur: 13s; --petal-delay: 4s; width: 9px; height: 5px;"></span>
+    </div>
+
+    <!-- 2. MINIMAL ANIME STUDIO HEADER (NO HOME/MOVIES/ANIME/ABOUT LINKS) -->
+    <header class="relative z-30 w-full px-4 sm:px-8 lg:px-14 py-4 flex items-center justify-between gap-4 border-b border-white/[0.08] bg-[#05030B]/60 backdrop-blur-md">
+      <a href="#" onclick="returnToSplash(); return false;" class="flex items-baseline gap-2.5 cursor-pointer whitespace-nowrap shrink-0">
+        <span class="text-lg sm:text-xl font-display font-black tracking-[0.14em] text-white">SORANIX</span>
+        <span class="font-jp text-[11px] font-bold text-rose-300/85 tracking-widest hidden min-[360px]:inline">ソラニクス</span>
       </a>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button 
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <button
           id="nav-btn-login"
-          type="button" 
-          onclick="openAuthModal('login')" 
-          class="px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-white bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 hover:border-[#8500FF]/50 transition-all cursor-pointer whitespace-nowrap"
+          type="button"
+          onclick="openAuthModal('login')"
+          class="min-h-[40px] px-4 py-2 text-xs sm:text-sm font-semibold text-slate-200 hover:text-white border border-white/15 hover:border-white/35 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
           Log In
         </button>
 
-        <button 
+        <button
           id="nav-btn-signup"
-          type="button" 
-          onclick="openAuthModal('signup')" 
-          class="px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#8500FF] hover:bg-[#5700C9] shadow-[0_0_20px_rgba(133,0,255,0.4)] hover:shadow-[0_0_25px_rgba(133,0,255,0.65)] transition-all cursor-pointer whitespace-nowrap"
+          type="button"
+          onclick="openAuthModal('signup')"
+          class="min-h-[40px] px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#7C3AED] to-[#E11D48] hover:brightness-110 border border-white/15 transition-all cursor-pointer whitespace-nowrap shrink-0"
         >
           Sign Up
         </button>
       </div>
     </header>
 
-    <!-- 3. CINEMATIC HERO SECTION -->
-    <main class="relative z-10 px-4 sm:px-10 lg:px-16 py-8 sm:py-12 my-auto flex-1 flex flex-col justify-center">
-      <div class="max-w-xl lg:max-w-2xl text-left space-y-4 sm:space-y-5">
-        <p class="text-[11px] sm:text-xs font-semibold tracking-[0.26em] text-[#A855F7] uppercase">
-          STREAM &bull; WATCH &bull; DISCOVER
+    <!-- 3. ANIME KEY-VISUAL HERO STAGE -->
+    <main class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-14 py-8 sm:py-12 my-auto flex-1 flex items-center">
+      <div id="splash-hero-content" class="w-full max-w-xl space-y-5 text-left min-w-0">
+
+        <p class="text-xs sm:text-sm font-medium text-rose-200/90 tracking-wide font-jp">
+          ソラニクス &middot; HD Sub &amp; Dub Simulcasts
         </p>
 
-        <h1 class="font-display font-black tracking-tight text-white leading-[0.95] uppercase" style="font-size: clamp(2.65rem, 8.5vw, 5.5rem);">
-          SORANIX
+        <h1 class="font-display font-black tracking-tight text-white leading-[1.02]" style="font-size: clamp(2.4rem, 5.2vw, 4.65rem); text-wrap: balance;">
+          Every Season.<br />
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-purple-200 to-rose-300">One Night Sky.</span>
         </h1>
 
-        <h2 class="text-xs sm:text-sm md:text-base font-bold tracking-[0.18em] text-[#C5C0D0] uppercase">
-          THE ULTIMATE GALAXY OF ANIME
-        </h2>
-
-        <p class="text-sm sm:text-base text-[#C5C0D0] leading-relaxed max-w-lg">
-          Stream classic and seasonal anime in sharp HD with live community chat, watch rewards, and custom cosmic profiles across every device.
-        </p>
-
-        <div class="pt-1 flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-5">
-          <button 
+        <!-- Primary CTA & Guest Link -->
+        <div class="pt-1 flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-6">
+          <button
             id="btn-enter-soranix"
-            onclick="enterDashboard('home')" 
-            class="w-full sm:w-fit py-3.5 px-7 rounded-2xl text-sm font-black uppercase tracking-wider text-white bg-[#8500FF] hover:bg-[#5700C9] shadow-[0_0_30px_rgba(133,0,255,0.45)] hover:shadow-[0_0_45px_rgba(133,0,255,0.7)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 cursor-pointer flex items-center justify-center gap-3 group"
+            type="button"
+            onclick="enterDashboard('home')"
+            class="w-full sm:w-fit min-h-[46px] py-3 px-6 rounded-lg text-sm font-bold text-white bg-gradient-to-r from-[#7C3AED] to-[#E11D48] hover:brightness-110 border border-white/20 shadow-[0_10px_28px_rgba(124,58,237,0.35)] active:scale-[0.98] transition-all duration-150 cursor-pointer inline-flex items-center justify-center gap-2.5 whitespace-nowrap shrink-0 group"
           >
-            <span>ENTER SORANIX</span>
-            <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1.5 transition-transform duration-300"></i>
+            <i class="fa-solid fa-play text-xs"></i>
+            <span>Start Watching</span>
           </button>
 
-          <button 
+          <button
             id="hero-btn-guest"
-            type="button" 
-            onclick="continueAsGuest()" 
-            class="text-xs sm:text-sm text-[#C5C0D0] hover:text-white transition-colors cursor-pointer inline-flex items-center gap-2 group w-fit py-1"
+            type="button"
+            onclick="continueAsGuest()"
+            class="min-h-[44px] py-2 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition-colors cursor-pointer inline-flex items-center gap-2 w-fit group whitespace-nowrap shrink-0"
           >
-            <span>Continue as Guest Explorer</span>
-            <i class="fa-solid fa-arrow-right text-[10px] text-[#8500FF] group-hover:translate-x-1 transition-transform"></i>
+            <span class="underline underline-offset-4 decoration-white/25 group-hover:decoration-rose-300">Browse as Guest</span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-rose-300 group-hover:translate-x-0.5 transition-transform"></i>
           </button>
         </div>
+
+        <!-- Clean Typographic Shelf Shortcuts -->
+        <div class="pt-3 border-t border-white/10 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-300">
+          <button type="button" onclick="enterSplashCollection('trending')" class="hover:text-white transition-colors cursor-pointer whitespace-nowrap py-1">Trending Now</button>
+          <span class="text-white/25" aria-hidden="true">/</span>
+          <button type="button" onclick="enterSplashCollection('top')" class="hover:text-white transition-colors cursor-pointer whitespace-nowrap py-1">Top Rated</button>
+          <span class="text-white/25" aria-hidden="true">/</span>
+          <button type="button" onclick="enterSplashCollection('popular')" class="hover:text-white transition-colors cursor-pointer whitespace-nowrap py-1">All-Time Classics</button>
+        </div>
+
       </div>
     </main>
 
-    <!-- 4. BOTTOM FEATURE STRIP -->
-    <footer class="relative z-20 w-full px-4 sm:px-10 lg:px-16 py-5 sm:py-6 border-t border-white/[0.06] bg-[#05030B]/90 backdrop-blur-md">
-      <div class="max-w-6xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-0">
-        <div class="flex items-center gap-3.5 sm:pr-6 sm:border-r sm:border-white/10">
-          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#0B0615] border border-[#8500FF]/30 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-bolt text-[#8500FF] text-base"></i>
-          </div>
-          <div class="min-w-0">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-white">FAST STREAMING</h3>
-            <p class="text-[11px] sm:text-xs text-[#C5C0D0] mt-0.5 truncate">Instant HD playback everywhere.</p>
-          </div>
-        </div>
 
-        <div class="flex items-center gap-3.5 sm:px-6 sm:border-r sm:border-white/10">
-          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#0B0615] border border-[#8500FF]/30 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-layer-group text-[#8500FF] text-base"></i>
-          </div>
-          <div class="min-w-0">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-white">VAST LIBRARY</h3>
-            <p class="text-[11px] sm:text-xs text-[#C5C0D0] mt-0.5 truncate">Trending, classics &amp; movies.</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-3.5 sm:pl-6">
-          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#0B0615] border border-[#8500FF]/30 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-display text-[#8500FF] text-base"></i>
-          </div>
-          <div class="min-w-0">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-white">SYNCED PROFILE</h3>
-            <p class="text-[11px] sm:text-xs text-[#C5C0D0] mt-0.5 truncate">Cosmetics, rewards &amp; social.</p>
-          </div>
-        </div>
-      </div>
-    </footer>
 
   </div>
 
@@ -2069,7 +2205,7 @@
     <!-- -------------------------------------------------------- -->
     <!-- 1. LEFT SIDEBAR WITH GEAR / PROFILE POP-DOWN MENU        -->
     <!-- -------------------------------------------------------- -->
-    <aside class="fixed bottom-0 inset-x-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom,0px))] pb-[env(safe-area-inset-bottom,0px)] w-full bg-[#0B0615]/95 backdrop-blur-2xl border-t border-glassBorder flex flex-row items-center justify-between gap-1 px-1.5 py-1 md:static md:w-20 lg:w-24 md:h-screen md:min-h-[100dvh] md:border-r md:border-t-0 md:flex-col md:justify-between md:py-6 md:px-0 md:sticky md:top-0 shrink-0 shadow-2xl">
+    <aside class="fixed bottom-0 inset-x-0 z-40 h-[calc(4rem+env(safe-area-inset-bottom,0px))] pb-[env(safe-area-inset-bottom,0px)] w-full bg-[#0B0615]/95 backdrop-blur-2xl border-t border-glassBorder flex flex-row items-center justify-between gap-1 px-2 py-1 md:static md:w-20 lg:w-24 md:h-screen md:min-h-[100dvh] md:border-r md:border-t-0 md:flex-col md:justify-between md:py-6 md:px-0 md:sticky md:top-0 shrink-0 shadow-2xl">
       
       <!-- Top Logo Button (Hidden on mobile bottom bar to maximize space) -->
       <div class="hidden md:flex items-center gap-2">
@@ -2083,7 +2219,7 @@
       </div>
 
       <!-- Navigation Icons Bar -->
-      <nav class="flex flex-row md:flex-col items-center justify-around md:justify-center flex-1 md:flex-initial min-w-0 md:w-auto gap-0.5 sm:gap-2 md:gap-3">
+      <nav class="flex flex-row md:flex-col items-center justify-between sm:justify-around md:justify-center flex-1 md:flex-initial min-w-0 md:w-auto gap-0.5 sm:gap-2 md:gap-3 overflow-x-auto md:overflow-visible no-scrollbar py-1 px-0.5 md:py-0 md:px-0">
         
         <!-- Tab 1: Dashboard Home -->
         <button 
@@ -2174,7 +2310,7 @@
       </nav>
 
       <!-- Bottom Section: Gear Button & Pop-Down Flyout Menu -->
-      <div class="relative shrink-0">
+      <div class="relative shrink-0 pl-1.5 border-l border-white/10 md:pl-0 md:border-l-0">
         
         <!-- Gear / Profile Trigger Button -->
         <button 
@@ -2322,61 +2458,61 @@
     <div class="flex-1 min-w-0 flex flex-col max-w-full overflow-x-hidden">
       
       <!-- Top Bar Header -->
-      <header class="w-full h-16 border-b border-glassBorder glass-panel sticky top-0 z-20 px-2.5 sm:px-6 md:px-8 flex items-center justify-between gap-1.5 sm:gap-2">
+      <header class="w-full min-h-14 md:h-16 border-b border-glassBorder glass-panel sticky top-0 z-20 px-3 sm:px-5 md:px-8 py-2 md:py-0 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-2 gap-y-2">
         
         <!-- Left: Title & Active Breadcrumb -->
-        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-          <div class="font-display font-extrabold text-sm sm:text-lg tracking-wider text-white truncate">
+        <div class="order-1 flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
+          <div class="font-display font-black text-base sm:text-lg tracking-wider text-white whitespace-nowrap">
             SORANIX
           </div>
-          <span class="text-slate-600 hidden md:inline">/</span>
-          <span id="header-breadcrumb" class="hidden md:inline text-xs font-bold uppercase tracking-wider text-accent font-mono truncate max-w-[140px] lg:max-w-none">
+          <span class="text-slate-600 hidden lg:inline">/</span>
+          <span id="header-breadcrumb" class="hidden lg:inline text-xs font-bold uppercase tracking-wider text-accent font-mono truncate max-w-[140px] xl:max-w-none">
             DASHBOARD HOME
           </span>
         </div>
 
-        <!-- Right: Grouped Badges & Action Toolbar -->
-        <div class="flex items-center gap-1 sm:gap-2.5 min-w-0 shrink-0">
-          
-          <!-- User Stats Group (Level, Coins, Streak) -->
-          <div class="flex items-center gap-1 sm:gap-2">
+        <!-- Middle/Bottom on Mobile: User Stats Group (Level, Coins) -->
+        <div class="order-3 md:order-2 w-full md:w-auto md:ml-auto flex items-center gap-1.5 sm:gap-2 min-w-0 overflow-x-auto no-scrollbar">
           
           <!-- Stardust Coins Pill -->
-          <div class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-amber-950/40 border border-amber-500/30 text-[11px] sm:text-xs font-semibold text-amber-300 shadow-sm whitespace-nowrap">
+          <div class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-amber-950/40 border border-amber-500/30 text-[11px] sm:text-xs font-semibold text-amber-300 shadow-sm whitespace-nowrap shrink-0">
             <i class="fa-solid fa-coins text-[10px]"></i>
             <span id="header-stardust">0 Stardust</span>
           </div>
 
           <!-- Login Streak Pill -->
-          <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-950/40 border border-orange-500/30 text-xs font-semibold text-orange-300 shadow-sm whitespace-nowrap">
+          <div class="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-orange-950/40 border border-orange-500/30 text-xs font-semibold text-orange-300 shadow-sm whitespace-nowrap shrink-0">
             <i class="fa-solid fa-fire text-[10px]"></i>
             <span id="header-streak">Streak: 0 Days</span>
           </div>
 
           <!-- User Level Pill -->
-          <div class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-purple-950/60 border border-purple-500/40 text-[11px] sm:text-xs font-bold text-accent shadow-sm whitespace-nowrap">
+          <div class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-xl bg-purple-950/60 border border-purple-500/40 text-[11px] sm:text-xs font-bold text-accent shadow-sm whitespace-nowrap shrink-0">
             <i class="fa-solid fa-shield-halved text-[10px]"></i>
             <span id="header-level">Lv 1</span>
           </div>
 
           <!-- User Mode Badge -->
-          <div id="header-user-status" class="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-semibold text-slate-300">
+          <div id="header-user-status" class="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-semibold text-slate-300 shrink-0">
             <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-            <span id="header-user-display" class="max-w-[120px] truncate">Guest Explorer</span>
+            <span id="header-user-display" class="max-w-[100px] truncate">Guest</span>
           </div>
 
           <!-- Admin Status Indicator Pill (Shown ONLY for Authenticated Owner / Admin) -->
           <div 
             id="header-admin-pill" 
             onclick="openAdminTab()" 
-            class="hidden items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-red-950/70 hover:bg-red-900/60 border border-red-500/40 text-[11px] sm:text-xs font-bold text-red-300 shadow-[0_0_15px_rgba(239,68,68,0.25)] transition-all cursor-pointer whitespace-nowrap"
+            class="hidden items-center gap-1 px-2 py-1 rounded-xl bg-red-950/70 hover:bg-red-900/60 border border-red-500/40 text-[11px] font-bold text-red-300 shadow-[0_0_15px_rgba(239,68,68,0.25)] transition-all cursor-pointer whitespace-nowrap shrink-0"
             style="display: none !important;"
             title="System Administrator / Owner Console"
           >
             <i class="fa-solid fa-shield-halved text-red-400 text-[10px]"></i>
-            <span class="font-mono uppercase tracking-wider text-[10px] sm:text-[11px]">Owner</span>
+            <span class="font-mono uppercase tracking-wider text-[10px]">Owner</span>
           </div>
         </div>
+
+        <!-- Right: Action Toolbar (Always 100% visible on every screen size) -->
+        <div class="order-2 md:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0">
 
           <!-- Account-Only Notification Bell & Pop-Down Tray (Strictly Hidden for Guests) -->
           <div id="header-notification-container" class="relative hidden">
@@ -2393,7 +2529,7 @@
             <!-- Notifications Dropdown Tray -->
             <div 
               id="notification-dropdown" 
-              class="hidden fixed inset-x-3 top-[4.25rem] sm:inset-x-auto sm:absolute sm:right-0 sm:top-12 w-auto sm:w-96 max-w-[calc(100vw-1.5rem)] max-h-[80dvh] overflow-y-auto glass-card rounded-3xl p-4 shadow-2xl border border-glassBorder z-50 transition-all duration-200"
+              class="hidden fixed inset-x-3 top-24 md:inset-x-auto md:absolute md:right-0 md:top-12 w-auto md:w-96 max-w-[calc(100vw-1.5rem)] max-h-[80dvh] overflow-y-auto glass-card rounded-3xl p-4 shadow-2xl border border-glassBorder z-50 transition-all duration-200"
             >
               <div class="flex items-center justify-between pb-3 border-b border-glassBorder mb-3">
                 <div class="flex items-center gap-2">
@@ -2463,17 +2599,17 @@
             <button 
               id="dashboard-theme-btn" 
               onclick="toggleDashboardThemeMenu(event)" 
-              class="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-purple-400/40 text-xs font-semibold text-slate-200 transition-all cursor-pointer"
+              class="flex items-center gap-1.5 h-8 sm:h-9 px-2.5 lg:px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-purple-400/40 text-xs font-semibold text-slate-200 transition-all cursor-pointer"
               title="Customize Dashboard Theme"
             >
               <i class="fa-solid fa-palette text-accent text-xs"></i>
-              <span class="hidden sm:inline">Theme</span>
+              <span class="hidden lg:inline">Theme</span>
             </button>
 
             <!-- Pop-down Theme Menu -->
             <div 
               id="dashboard-theme-dropdown" 
-              class="hidden fixed right-3 top-[4.25rem] sm:absolute sm:right-0 sm:top-11 w-56 max-w-[calc(100vw-1.5rem)] glass-card rounded-2xl p-2.5 shadow-2xl border border-glassBorder z-50 transition-all duration-200"
+              class="hidden fixed right-3 top-24 md:inset-x-auto md:absolute md:right-0 md:top-11 w-56 max-w-[calc(100vw-1.5rem)] glass-card rounded-2xl p-2.5 shadow-2xl border border-glassBorder z-50 transition-all duration-200"
             >
               <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 py-1 mb-1 border-b border-glassBorder flex items-center justify-between">
                 <span>Select Theme</span>
@@ -2586,22 +2722,22 @@
           <button 
             id="header-chat-btn" 
             onclick="toggleGlobalChatPanel()" 
-            class="flex items-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl bg-electricCyan/10 hover:bg-electricCyan/20 border border-electricCyan/30 text-xs font-semibold text-cyan-300 hover:text-white transition-all cursor-pointer"
+            class="flex items-center gap-1.5 h-8 sm:h-9 px-2.5 lg:px-3 rounded-xl bg-electricCyan/10 hover:bg-electricCyan/20 border border-electricCyan/30 text-xs font-semibold text-cyan-300 hover:text-white transition-all cursor-pointer"
             title="Toggle Cosmic Global Chat"
           >
             <i class="fa-solid fa-comments text-xs"></i>
-            <span class="hidden sm:inline">Chat</span>
+            <span class="hidden lg:inline">Chat</span>
             <span id="header-chat-unread-dot" class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_6px_#06b6d4]"></span>
           </button>
 
           <!-- Return to Main Menu Button -->
           <button 
             onclick="returnToSplash()" 
-            class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition-all cursor-pointer"
+            class="hidden md:flex items-center gap-1.5 h-8 sm:h-9 px-2.5 lg:px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-300 hover:text-white transition-all cursor-pointer"
             title="Return to Main Menu"
           >
             <i class="fa-solid fa-house text-accent text-xs"></i>
-            <span>Menu</span>
+            <span class="hidden lg:inline">Menu</span>
           </button>
 
         </div>
@@ -2677,7 +2813,7 @@
           <!-- Daily featured recommendation -->
           <div 
             id="anime-hero-banner" 
-            class="relative rounded-3xl overflow-hidden border border-purple-500/30 glass-card shadow-2xl transition-all duration-500 min-h-[260px] sm:min-h-[340px] flex items-end group"
+            class="relative rounded-3xl overflow-hidden border border-purple-500/30 glass-card shadow-2xl transition-all duration-500 min-h-[240px] sm:min-h-[340px] flex items-end group"
             onmouseenter="stopFeaturedHeroCarousel()"
             onmouseleave="startFeaturedHeroCarousel()"
           >
@@ -2711,7 +2847,7 @@
             </button>
 
             <!-- Top Indicator Bar with Score & 3-Second Countdown Dots -->
-            <div class="absolute top-3.5 left-12 right-12 sm:left-auto sm:top-4 sm:right-6 z-20 flex items-center justify-center sm:justify-end gap-2 sm:gap-3">
+            <div class="absolute top-3.5 right-3.5 sm:top-4 sm:right-6 z-20 flex items-center justify-end gap-2 sm:gap-3">
               <span id="anime-hero-score" class="px-2.5 py-1 rounded-xl bg-black/75 text-purple-200 border border-purple-500/40 text-xs font-mono font-bold flex items-center gap-1 shadow-sm backdrop-blur-md">
                 <i class="fa-solid fa-star text-[10px] text-purple-400"></i>
                 <span>9.1</span>
@@ -2726,7 +2862,7 @@
             </div>
 
             <!-- Hero Banner Content -->
-            <div class="relative z-10 px-4 sm:px-14 pb-5 sm:pb-8 pt-14 space-y-3 max-w-2xl">
+            <div class="relative z-10 px-4 sm:px-10 md:px-14 pb-4 sm:pb-8 pt-12 sm:pt-14 space-y-2.5 sm:space-y-3 max-w-2xl w-full min-w-0">
               
               <!-- Genre Tags -->
               <div id="anime-hero-genres" class="flex items-center gap-1.5 flex-wrap">
@@ -2735,7 +2871,7 @@
                 <span class="px-2 py-0.5 rounded-md bg-purple-950/80 border border-purple-500/30 text-[10px] font-mono text-purple-300">Fantasy</span>
               </div>
 
-              <h3 id="anime-hero-title" class="text-2xl sm:text-3xl lg:text-4xl font-display font-black text-white leading-tight">
+              <h3 id="anime-hero-title" class="text-xl sm:text-3xl lg:text-4xl font-display font-black text-white leading-tight break-words">
                 Frieren: Beyond Journey's End
               </h3>
 
@@ -2743,11 +2879,11 @@
                 An elf mage embarks on a poignant quest across the galaxy to understand the fleeting lives of mortals and the comrades she left behind.
               </p>
 
-              <div class="flex flex-wrap items-center gap-3 pt-2">
+              <div class="flex flex-wrap items-center gap-2 sm:gap-3 pt-1 sm:pt-2">
                 <button 
                   id="anime-hero-btn-play"
                   onclick="playFeaturedHeroAnime()" 
-                  class="px-6 py-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-xs font-extrabold uppercase tracking-wider text-white shadow-accent-strong cursor-pointer hover:scale-105 active:scale-95 transition-all flex items-center gap-2.5"
+                  class="px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-purple-600 hover:bg-purple-500 text-xs font-extrabold uppercase tracking-wider text-white shadow-accent-strong cursor-pointer hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
                 >
                   <i class="fa-solid fa-circle-play text-sm"></i>
                   <span>Stream Series</span>
@@ -2755,7 +2891,7 @@
                 <button 
                   id="anime-hero-btn-info"
                   onclick="openFeaturedHeroAnimeDetail()" 
-                  class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold text-white transition-all cursor-pointer flex items-center gap-2"
+                  class="px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-white/10 hover:bg-white/20 border border-white/10 text-xs font-semibold text-white transition-all cursor-pointer flex items-center gap-2"
                 >
                   <i class="fa-solid fa-circle-info text-accent text-xs"></i>
                   <span>Details &amp; Trailer</span>
@@ -2763,7 +2899,7 @@
                 <button 
                   id="anime-hero-btn-fav"
                   onclick="toggleFeaturedHeroFavorite()" 
-                  class="p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-purple-400 hover:text-purple-300 transition-all cursor-pointer"
+                  class="p-2.5 sm:p-3 rounded-xl sm:rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-purple-400 hover:text-purple-300 transition-all cursor-pointer"
                   title="Bookmark to Favourites"
                 >
                   <i id="anime-hero-fav-icon" class="fa-regular fa-heart text-base"></i>
@@ -2777,20 +2913,19 @@
           <!-- Catalog Search Bar & Category Filter Engine -->
           <div class="space-y-4">
             
-            <!-- Global Catalog Search Bar (300ms Debounce) with Persistent Search History -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-              <div class="relative flex-1" id="anime-search-container">
-                <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+            <!-- Global Catalog Search Bar (350ms Debounce) -->
+            <div class="flex flex-row items-center justify-between gap-2 sm:gap-3">
+              <div class="relative flex-1 min-w-0" id="anime-search-container">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 sm:pl-4 text-slate-400 pointer-events-none">
                   <i class="fa-solid fa-magnifying-glass text-xs"></i>
                 </span>
                 <input 
                   id="anime-catalog-search" 
                   type="text" 
                   autocomplete="off"
-                  placeholder="Search over 10,000+ anime titles across the galaxy (Naruto, Frieren, Bleach, Steins;Gate...)" 
-                  class="w-full pl-10 pr-10 py-3 text-xs bg-[#07050e]/95 border border-purple-500/30 rounded-2xl text-white placeholder-slate-500 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all shadow-inner"
+                  placeholder="Search anime titles (Frieren, Naruto, Bleach...)" 
+                  class="w-full pl-9 sm:pl-10 pr-10 py-2.5 sm:py-3 text-xs bg-[#07050e]/95 border border-purple-500/30 rounded-2xl text-white placeholder-slate-500 focus:outline-none focus:border-purple-400 focus:ring-1 focus:ring-purple-400 transition-all shadow-inner"
                   oninput="handleAnimeCatalogSearchInput(this.value)"
-                  onfocus="showAnimeSearchHistoryDropdown()"
                   onkeydown="handleAnimeSearchKeydown(event)"
                 />
                 <button 
@@ -2801,37 +2936,13 @@
                 >
                   <i class="fa-solid fa-circle-xmark text-sm"></i>
                 </button>
-
-                <!-- Persistent Search History Dropdown -->
-                <div 
-                  id="anime-search-history-dropdown" 
-                  class="hidden absolute top-full left-0 right-0 mt-2 z-40 glass-card rounded-2xl p-2.5 shadow-2xl border border-purple-500/30 backdrop-blur-2xl transition-all"
-                >
-                  <div class="flex items-center justify-between px-2.5 py-1.5 border-b border-white/5 text-[11px] font-bold text-slate-400">
-                    <span class="flex items-center gap-1.5 text-purple-300">
-                      <i class="fa-solid fa-clock-rotate-left text-[10px]"></i>
-                      <span>Recent Searches</span>
-                    </span>
-                    <button 
-                      type="button" 
-                      onclick="clearAllAnimeSearchHistory(event)" 
-                      class="text-[10px] text-red-400 hover:text-red-300 transition-colors cursor-pointer flex items-center gap-1"
-                    >
-                      <i class="fa-solid fa-trash-can text-[9px]"></i>
-                      <span>Clear All</span>
-                    </button>
-                  </div>
-                  <div id="anime-search-history-list" class="mt-1 space-y-0.5 max-h-60 overflow-y-auto custom-scrollbar">
-                    <!-- Populated dynamically via JS -->
-                  </div>
-                </div>
               </div>
 
               <!-- Refresh Catalog Button -->
               <div class="flex items-center gap-2 shrink-0">
                 <button 
                   onclick="refreshAnimeCatalog()" 
-                  class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition-all cursor-pointer text-xs"
+                  class="w-10 h-10 sm:w-auto sm:h-auto sm:p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition-all cursor-pointer text-xs flex items-center justify-center shrink-0"
                   title="Reload Latest Releases"
                 >
                   <i id="btn-refresh-catalog-icon" class="fa-solid fa-arrows-rotate"></i>
@@ -2843,17 +2954,17 @@
 
           <!-- Search / Filter Results Section (Shown only when searching or filtering) -->
           <div id="anime-catalog-results-wrapper" class="hidden space-y-4 pt-2">
-            <div class="flex items-center justify-between gap-3">
-              <div>
-                <h4 id="anime-catalog-heading" class="text-lg font-display font-bold text-white flex items-center gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+              <div class="min-w-0">
+                <h4 id="anime-catalog-heading" class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
                   <span>Search Results</span>
                 </h4>
                 <p id="anime-catalog-subheading" class="text-xs text-slate-400">Showing matching anime titles</p>
               </div>
-              <div class="flex items-center gap-2.5">
+              <div class="flex items-center gap-2 shrink-0">
                 <div id="anime-catalog-loading-indicator" class="hidden items-center gap-2 text-xs text-purple-300 font-mono">
                   <i class="fa-solid fa-circle-notch animate-spin text-purple-400"></i>
-                  <span>Scanning Galaxy...</span>
+                  <span class="hidden sm:inline">Scanning Galaxy...</span>
                 </div>
                 <button
                   type="button"
@@ -3030,7 +3141,7 @@
           </div>
 
           <!-- User Info & Avatar Overlap Zone -->
-          <div class="relative px-6 sm:px-10 pb-8 pt-0 -mt-16 sm:-mt-20 flex flex-col md:flex-row items-center md:items-end justify-between gap-6 text-center md:text-left">
+          <div class="relative px-4 sm:px-10 pb-6 sm:pb-8 pt-0 -mt-14 sm:-mt-20 flex flex-col md:flex-row items-center md:items-end justify-between gap-5 sm:gap-6 text-center md:text-left">
             
             <!-- Left: Avatar & User Identity -->
             <div class="flex flex-col sm:flex-row items-center gap-6">
@@ -3308,12 +3419,12 @@
 
           <!-- Add Friend Input Bar with Live Search Profile Preview -->
           <div class="glass-card rounded-2xl p-5 border border-purple-500/20 space-y-3">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex flex-wrap items-center justify-between gap-1.5">
               <span class="flex items-center gap-2">
                 <i class="fa-solid fa-user-plus text-accent"></i>
                 <span>Add Cosmic Friend</span>
               </span>
-              <span class="text-[10px] text-purple-300 font-mono font-normal">Type a username to view profile preview</span>
+              <span class="text-[10px] text-purple-300 font-mono font-normal">Type a username to preview profile</span>
             </h4>
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <div class="relative flex-1">
@@ -3943,7 +4054,7 @@
                 </div>
 
                 <!-- Actions -->
-                <div class="grid grid-cols-3 gap-2 pt-2">
+                <div class="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 pt-2">
                   <button 
                     onclick="adminModifyCoins('add')" 
                     class="py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-md cursor-pointer transition-all flex items-center justify-center gap-1.5"
@@ -3981,14 +4092,14 @@
               <div class="space-y-3">
                 <div>
                   <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">Set Level (1 to 999)</label>
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
                     <input 
                       id="admin-level-override-input" 
                       type="number" 
                       min="1" 
                       max="999" 
                       value="50" 
-                      class="flex-1 p-2.5 text-xs bg-[#07050e] border border-purple-500/40 rounded-xl text-white focus:outline-none focus:border-purple-400"
+                      class="flex-1 min-w-0 p-2.5 text-xs bg-[#07050e] border border-purple-500/40 rounded-xl text-white focus:outline-none focus:border-purple-400"
                     />
                     <button 
                       onclick="adminOverrideLevel()" 
@@ -4001,13 +4112,13 @@
 
                 <div>
                   <label class="block text-[11px] font-bold uppercase text-slate-300 mb-1">Add XP Amount</label>
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
                     <input 
                       id="admin-xp-add-input" 
                       type="number" 
                       min="1" 
                       value="500" 
-                      class="flex-1 p-2.5 text-xs bg-[#07050e] border border-purple-500/40 rounded-xl text-white focus:outline-none focus:border-purple-400"
+                      class="flex-1 min-w-0 p-2.5 text-xs bg-[#07050e] border border-purple-500/40 rounded-xl text-white focus:outline-none focus:border-purple-400"
                     />
                     <button 
                       onclick="adminAddXP()" 
@@ -4371,7 +4482,7 @@
               <div class="p-4 rounded-2xl bg-black/40 border border-white/10 flex flex-col justify-between gap-3">
                 <div>
                   <h5 class="text-xs font-bold text-white">Reset Local Cache</h5>
-                  <p class="text-[11px] text-slate-400 mt-1">Clears search history, continue watching progress, and temporary catalog cache.</p>
+                  <p class="text-[11px] text-slate-400 mt-1">Clears continue watching progress, watched markers, and temporary catalog cache.</p>
                 </div>
                 <button
                   type="button"
@@ -5853,7 +5964,7 @@
         const pct = Math.min(100, Math.max(2, Number(item.percent) || 10));
         const trackLabel = normalizePlayerTrack(item.track || getSavedPlayerTrack());
         return `
-        <div class="glass-card rounded-2xl border border-white/10 hover:border-purple-500/40 relative shrink-0 w-[270px] sm:w-[290px] group">
+        <div class="glass-card rounded-2xl border border-white/10 hover:border-purple-500/40 relative shrink-0 w-[min(270px,78vw)] sm:w-[290px] group">
           <button
             type="button"
             onclick="openContinueWatchingItem(${animeId}, ${epNum}, ${resumeSec})"
@@ -6096,6 +6207,72 @@
     // ----------------------------------------------------
     // 2. VIEW SWITCHING: SPLASH VS DASHBOARD
     // ----------------------------------------------------
+    let openingCurtainTimer = null;
+
+    function finishOpeningAnimation() {
+      const curtain = $('soranix-opening-curtain');
+      const heroContent = $('splash-hero-content');
+      if (openingCurtainTimer) {
+        clearTimeout(openingCurtainTimer);
+        openingCurtainTimer = null;
+      }
+      if (curtain) {
+        curtain.classList.add('is-exiting');
+        curtain.classList.add('hidden');
+      }
+      if (heroContent) {
+        heroContent.classList.add('splash-hero-enter');
+      }
+    }
+
+    function skipOpeningAnimation() {
+      finishOpeningAnimation();
+    }
+
+    function playOpeningAnimation() {
+      const curtain = $('soranix-opening-curtain');
+      if (!curtain) return;
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced) {
+        finishOpeningAnimation();
+        return;
+      }
+      if (openingCurtainTimer) clearTimeout(openingCurtainTimer);
+      openingCurtainTimer = setTimeout(() => {
+        curtain.classList.add('is-exiting');
+        setTimeout(() => {
+          curtain.classList.add('hidden');
+          const heroContent = $('splash-hero-content');
+          if (heroContent) heroContent.classList.add('splash-hero-enter');
+        }, 280);
+      }, 1720);
+    }
+
+    function enterSplashGenre(genre) {
+      enterDashboard('home');
+      setTimeout(() => {
+        AppState.currentAnimeGenre = genre || '';
+        AppState.catalogBrowseActive = Boolean(genre);
+        updateCatalogResultsVisibility();
+        fetchAniListCatalog({ genre: genre || '' });
+        const catalogSection = $('anime-catalog-section') || $('anime-catalog-heading');
+        if (catalogSection && typeof catalogSection.scrollIntoView === 'function') {
+          catalogSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 80);
+    }
+
+    function enterSplashCollection(category) {
+      enterDashboard('home');
+      setTimeout(() => {
+        setAnimeCatalogCategory(category || 'trending');
+        const catalogSection = $('anime-catalog-section') || $('anime-catalog-heading');
+        if (catalogSection && typeof catalogSection.scrollIntoView === 'function') {
+          catalogSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 80);
+    }
+
     function enterDashboard(tabToOpen = 'home') {
       const splash = $('view-splash');
       const dash = $('view-dashboard');
@@ -11267,7 +11444,7 @@
                   ${statusPill}
                 </div>
                 <div class="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5 flex-wrap">
-                  <span class="text-slate-300">${escapeSoranixText(u.email || 'No email attached')}</span>
+                  <span class="text-slate-300 break-all">${escapeSoranixText(u.email || 'No email attached')}</span>
                   <span>&bull;</span>
                   <span class="text-purple-300 font-mono">Lv ${u.level || 1}</span>
                   <span>&bull;</span>
@@ -11570,11 +11747,11 @@
                   : (targetStaffRole ? `<span class="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-purple-950 text-purple-200 border border-purple-500/40">${escapeSoranixText(targetStaffRole)}</span>` : '')}
               </div>
               <p class="text-xs text-accent font-semibold mt-0.5">${escapeSoranixText(u.title || 'Novice Voyager')}</p>
-              <p class="text-[11px] text-slate-400">${escapeSoranixText(u.email || 'No email attached')}</p>
+              <p class="text-[11px] text-slate-400 break-all">${escapeSoranixText(u.email || 'No email attached')}</p>
             </div>
           </div>
 
-          <div class="flex items-center gap-3 text-center w-full sm:w-auto justify-end flex-wrap">
+          <div class="flex items-center gap-2.5 sm:gap-3 text-center w-full sm:w-auto justify-start sm:justify-end flex-wrap">
             <div class="px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/5">
               <span class="text-[10px] uppercase font-mono text-slate-400 block">Stardust</span>
               <span class="text-sm font-bold text-amber-300">${(u.stardust || 0).toLocaleString()}</span>
@@ -12170,7 +12347,7 @@
       if (!checkStaffActionPermission('owner')) return;
       const confirmed = await soranixConfirm(
         'Reset Local Cache Data',
-        'Clear local search history, continue watching queue, watched episode markers, and cached anime metadata on this device?',
+        'Clear continue watching queue, watched episode markers, and cached anime metadata on this device?',
         'Reset Local Data'
       );
       if (!confirmed) return;
@@ -12192,10 +12369,9 @@
       }
 
       if (typeof renderContinueWatchingUI === 'function') renderContinueWatchingUI();
-      if (typeof renderAnimeSearchHistoryDropdown === 'function') renderAnimeSearchHistoryDropdown();
       AppState.catalogInitialised = false;
       if (typeof fetchAniListCatalog === 'function') fetchAniListCatalog();
-      showToast('Local watch history, search history, and metadata cache cleared.', 'success');
+      showToast('Local watch history and metadata cache cleared.', 'success');
       SoranixAudio.play('click');
     }
 
@@ -12720,144 +12896,21 @@
       }).join('');
     }
 
-    const ANIME_SEARCH_HISTORY_KEY = 'soranix_anime_search_history';
-
-    function getAnimeSearchHistory() {
-      try {
-        const raw = localStorage.getItem(ANIME_SEARCH_HISTORY_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveAnimeSearchHistory(history) {
-      try {
-        localStorage.setItem(ANIME_SEARCH_HISTORY_KEY, JSON.stringify(history.slice(0, 10)));
-      } catch (e) {
-        console.warn('Search history save notice:', e);
-      }
-    }
-
-    function addAnimeSearchTermToHistory(term) {
-      if (!term || !term.trim()) return;
-      const cleanTerm = term.trim();
-      let history = getAnimeSearchHistory();
-      // Remove duplicate if already exists (case-insensitive)
-      history = history.filter(item => item.toLowerCase() !== cleanTerm.toLowerCase());
-      // Prepend to top
-      history.unshift(cleanTerm);
-      saveAnimeSearchHistory(history);
-      renderAnimeSearchHistoryDropdown();
-    }
-
-    function removeAnimeSearchTermFromHistory(event, term) {
-      if (event) event.stopPropagation();
-      let history = getAnimeSearchHistory();
-      history = history.filter(item => item.toLowerCase() !== term.toLowerCase());
-      saveAnimeSearchHistory(history);
-      renderAnimeSearchHistoryDropdown();
-    }
-
-    function clearAllAnimeSearchHistory(event) {
-      if (event) event.stopPropagation();
-      localStorage.removeItem(ANIME_SEARCH_HISTORY_KEY);
-      renderAnimeSearchHistoryDropdown();
-      showToast('Search history cleared.', 'info');
-    }
-
-    function renderAnimeSearchHistoryDropdown() {
-      const dropdown = $('anime-search-history-dropdown');
-      const list = $('anime-search-history-list');
-      if (!dropdown || !list) return;
-
-      const history = getAnimeSearchHistory();
-
-      if (history.length === 0) {
-        list.innerHTML = `
-          <div class="py-4 text-center text-slate-400 text-xs flex flex-col items-center justify-center gap-1.5">
-            <i class="fa-solid fa-clock-rotate-left text-slate-500 text-sm"></i>
-            <span>No recent searches yet</span>
-          </div>
-        `;
-        return;
-      }
-
-      list.innerHTML = history.map((term, idx) => {
-        const escaped = term.replace(/"/g, '&quot;');
-        return `
-          <div 
-            onclick="selectAnimeSearchHistoryItem('${escaped}')"
-            class="group flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-300 hover:text-white hover:bg-purple-950/40 hover:border-purple-500/30 border border-transparent transition-all cursor-pointer"
-          >
-            <div class="flex items-center gap-2.5 truncate flex-1 mr-2">
-              <i class="fa-solid fa-clock text-[10px] text-purple-400/70 group-hover:text-purple-300 shrink-0"></i>
-              <span class="truncate font-medium text-slate-200 group-hover:text-white">${escaped}</span>
-            </div>
-            <button 
-              type="button" 
-              onclick="removeAnimeSearchTermFromHistory(event, '${escaped}')" 
-              class="p-1.5 text-slate-400 hover:text-red-400 transition-colors cursor-pointer shrink-0"
-              title="Remove from history"
-            >
-              <i class="fa-solid fa-xmark text-xs"></i>
-            </button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function showAnimeSearchHistoryDropdown() {
-      const dropdown = $('anime-search-history-dropdown');
-      if (!dropdown) return;
-      renderAnimeSearchHistoryDropdown();
-      dropdown.classList.remove('hidden');
-    }
-
-    function hideAnimeSearchHistoryDropdown() {
-      const dropdown = $('anime-search-history-dropdown');
-      if (dropdown) dropdown.classList.add('hidden');
-    }
-
-    function selectAnimeSearchHistoryItem(term) {
-      const input = $('anime-catalog-search');
-      if (input) {
-        input.value = term;
-      }
-      const clearBtn = $('anime-search-clear-btn');
-      if (clearBtn) clearBtn.classList.remove('hidden');
-
-      hideAnimeSearchHistoryDropdown();
-      AppState.catalogBrowseActive = true;
-      updateCatalogResultsVisibility();
-      fetchAniListCatalog({ search: term });
-      addAnimeSearchTermToHistory(term);
-    }
-
     function handleAnimeSearchKeydown(event) {
       if (event.key === 'Enter') {
         const input = $('anime-catalog-search');
         const val = input ? input.value.trim() : '';
         if (val) {
-          addAnimeSearchTermToHistory(val);
           clearTimeout(catalogSearchDebounceTimer);
           AppState.catalogBrowseActive = true;
           updateCatalogResultsVisibility();
           fetchAniListCatalog({ search: val });
-          hideAnimeSearchHistoryDropdown();
         }
       } else if (event.key === 'Escape') {
-        hideAnimeSearchHistoryDropdown();
+        const input = $('anime-catalog-search');
+        if (input) input.blur();
       }
     }
-
-    // Close search history dropdown when clicking outside
-    document.addEventListener('click', (e) => {
-      const container = $('anime-search-container');
-      if (container && !container.contains(e.target)) {
-        hideAnimeSearchHistoryDropdown();
-      }
-    });
 
     function handleAnimeCatalogSearchInput(val) {
       const clearBtn = $('anime-search-clear-btn');
@@ -12868,19 +12921,14 @@
       }
 
       if (hasQuery) {
-        hideAnimeSearchHistoryDropdown();
         AppState.catalogBrowseActive = true;
       } else {
-        showAnimeSearchHistoryDropdown();
         AppState.catalogBrowseActive = Boolean(AppState.currentAnimeGenre);
       }
       updateCatalogResultsVisibility();
 
       clearTimeout(catalogSearchDebounceTimer);
       catalogSearchDebounceTimer = setTimeout(() => {
-        if (val && val.trim().length >= 2) {
-          addAnimeSearchTermToHistory(val);
-        }
         if (hasQuery || AppState.catalogBrowseActive) {
           fetchAniListCatalog({ search: val });
         }
@@ -12896,7 +12944,6 @@
       AppState.currentAnimeGenre = '';
       AppState.catalogBrowseActive = false;
       updateCatalogResultsVisibility();
-      hideAnimeSearchHistoryDropdown();
     }
 
     function setAnimeCatalogCategory(category) {
@@ -13764,6 +13811,33 @@
       return list.includes(parseInt(epNum));
     }
 
+    function syncUserWatchStats() {
+      if (AppState.isGuest) return;
+      const map = getWatchedEpisodesMap();
+      let totalEpisodes = 0;
+      let uniqueAnime = 0;
+      Object.keys(map).forEach(key => {
+        const arr = map[key];
+        if (Array.isArray(arr) && arr.length > 0) {
+          totalEpisodes += arr.length;
+          uniqueAnime += 1;
+        }
+      });
+      AppState.user.episodesWatched = totalEpisodes;
+      AppState.user.animeWatched = uniqueAnime;
+
+      if (AppState.currentUserKey) {
+        const db = getUsersDB();
+        if (db[AppState.currentUserKey]) {
+          db[AppState.currentUserKey].episodesWatched = totalEpisodes;
+          db[AppState.currentUserKey].animeWatched = uniqueAnime;
+          saveUsersDB(db);
+        }
+      }
+      updateStatsCounters();
+      if (typeof updateViewableProfileUI === 'function') updateViewableProfileUI();
+    }
+
     function toggleEpisodeWatched(anime, epNum) {
       const map = getWatchedEpisodesMap();
       const key = getSeriesKey(anime);
@@ -13779,6 +13853,7 @@
         isNowWatched = true;
       }
       saveWatchedEpisodesMap(map);
+      syncUserWatchStats();
       return isNowWatched;
     }
 
@@ -15700,7 +15775,7 @@
       if (!dropdown) return;
 
       const isFullscreen = dropdown.classList.contains('soranix-notif-fullscreen');
-      const popoverClasses = ['fixed', 'inset-x-3', 'top-[4.25rem]', 'sm:inset-x-auto', 'sm:absolute', 'sm:right-0', 'sm:top-12', 'w-auto', 'sm:w-96', 'max-w-[calc(100vw-1.5rem)]', 'max-h-[80dvh]', 'overflow-y-auto', 'z-50'];
+      const popoverClasses = ['fixed', 'inset-x-3', 'top-24', 'md:inset-x-auto', 'md:absolute', 'md:right-0', 'md:top-12', 'w-auto', 'md:w-96', 'max-w-[calc(100vw-1.5rem)]', 'max-h-[80dvh]', 'overflow-y-auto', 'z-50'];
       const fullscreenClasses = ['soranix-notif-fullscreen', 'fixed', 'inset-3', 'sm:inset-10', 'max-w-4xl', 'mx-auto', 'h-[85dvh]', 'max-h-[85dvh]', 'overflow-y-auto', 'z-[100]'];
 
       if (isFullscreen) {
@@ -15732,7 +15807,7 @@
       if (!dropdown) return;
       dropdown.classList.add('hidden');
       dropdown.classList.remove('soranix-notif-fullscreen', 'inset-3', 'sm:inset-10', 'max-w-4xl', 'mx-auto', 'h-[85dvh]', 'max-h-[85dvh]', 'z-[100]');
-      dropdown.classList.add('fixed', 'inset-x-3', 'top-[4.25rem]', 'sm:inset-x-auto', 'sm:absolute', 'sm:right-0', 'sm:top-12', 'w-auto', 'sm:w-96', 'max-w-[calc(100vw-1.5rem)]', 'max-h-[80dvh]', 'overflow-y-auto', 'z-50');
+      dropdown.classList.add('fixed', 'inset-x-3', 'top-24', 'md:inset-x-auto', 'md:absolute', 'md:right-0', 'md:top-12', 'w-auto', 'md:w-96', 'max-w-[calc(100vw-1.5rem)]', 'max-h-[80dvh]', 'overflow-y-auto', 'z-50');
       if (icon) icon.className = 'fa-solid fa-expand';
     }
 
@@ -16099,6 +16174,9 @@
       initAdminCurrencyEditor();
     }
 
+    // Run anime opening curtain immediately on page open
+    playOpeningAnimation();
+
     // Initialize initial state on load
     setTimeout(() => {
       initAutoLogin();
@@ -16136,6 +16214,9 @@
     }, 50);
 
     // Expose all functions to global window for HTML onclick / oninput bindings
+    window.skipOpeningAnimation = skipOpeningAnimation;
+    window.enterSplashGenre = enterSplashGenre;
+    window.enterSplashCollection = enterSplashCollection;
     window.enterDashboard = enterDashboard;
     window.returnToSplash = returnToSplash;
     window.continueAsGuest = continueAsGuest;
@@ -16271,11 +16352,6 @@
     window.renderAnimeGrid = renderAnimeGrid;
     window.handleAnimeCatalogSearchInput = handleAnimeCatalogSearchInput;
     window.clearAnimeCatalogSearch = clearAnimeCatalogSearch;
-    window.showAnimeSearchHistoryDropdown = showAnimeSearchHistoryDropdown;
-    window.hideAnimeSearchHistoryDropdown = hideAnimeSearchHistoryDropdown;
-    window.selectAnimeSearchHistoryItem = selectAnimeSearchHistoryItem;
-    window.removeAnimeSearchTermFromHistory = removeAnimeSearchTermFromHistory;
-    window.clearAllAnimeSearchHistory = clearAllAnimeSearchHistory;
     window.handleAnimeSearchKeydown = handleAnimeSearchKeydown;
     window.setAnimeCatalogCategory = setAnimeCatalogCategory;
     window.setAnimeCatalogGenre = setAnimeCatalogGenre;

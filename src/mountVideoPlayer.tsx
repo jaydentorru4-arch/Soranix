@@ -1,5 +1,6 @@
 import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import '@fortawesome/fontawesome-free/css/all.min.css';
 import { VideoPlayer, type VideoPlayerProps } from './components/VideoPlayer';
 
 const roots = new WeakMap<HTMLElement, Root>();

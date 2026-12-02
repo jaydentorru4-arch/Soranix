@@ -14,8 +14,8 @@
   --color-accent: #8500FF;
   --color-electricCyan: #06B6D4;
   --color-solarGold: #F59E0B;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-display: "Space Grotesk", sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans JP", system-ui, sans-serif;
+  --font-display: "Outfit", "Noto Sans JP", sans-serif;
 }
 
 @layer utilities {

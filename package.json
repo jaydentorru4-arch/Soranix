@@ -6,13 +6,14 @@
   "scripts": {
     "dev": "tsx server.ts",
     "start": "node server.ts",
-    "build": "vite build",
+    "build": "vite build && node scripts/bundle-backend.mjs",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "rm -rf dist server.js api/*.mjs",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
     "@consumet/extensions": "^1.8.8",
+    "@fortawesome/fontawesome-free": "^7.3.1",
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
