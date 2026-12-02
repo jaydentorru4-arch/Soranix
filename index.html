@@ -10538,7 +10538,15 @@
       SoranixAudio.play('power_up');
       updateStatsCounters();
       renderFriendsUI();
-      showToast(`Friend request sent to ${targetDisplayName}.`, 'success');
+      const searchInput = $('input-friend-search');
+      if (searchInput && typeof handleFriendSearchInput === 'function') {
+        handleFriendSearchInput(searchInput.value);
+      }
+      const previewModal = $('user-profile-preview-modal');
+      if (previewModal && !previewModal.classList.contains('hidden')) {
+        renderUserProfilePreviewFields(targetUser || { username: targetDisplayName }, false);
+      }
+      showToast(`Request pending for ${targetDisplayName}.`, 'success');
     }
 
     async function acceptFriendRequest(senderUsername) {
