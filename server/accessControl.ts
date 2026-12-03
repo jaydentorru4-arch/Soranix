@@ -161,16 +161,15 @@ export async function verifyStreamAccess(
   ]);
 
   if (!userDoc) {
-    // Allow initial request while profile sync finishes on first sign-in
+    // Fail closed: a missing/unreadable profile must never bypass the daily limit.
+    // The client can retry after profile synchronisation has completed.
     return {
-      allowed: true,
+      allowed: false,
+      statusCode: 503,
+      code: 'PROFILE_NOT_READY',
+      error: 'Your account is still being set up. Please try streaming again in a moment.',
       uid,
-      idToken,
       unlimited: false,
-      watchedToday: 0,
-      remainingToday: DAILY_EPISODE_LIMIT,
-      lastEpisodeDate: new Date().toISOString().slice(0, 10),
-      countedEpisodeKeysToday: [],
       episodeKey,
       isGuest: false,
     };
@@ -205,9 +204,10 @@ export async function verifyStreamAccess(
     }
   }
 
+  // Referral redemption and referrer rewards must set the verified reward flag.
+  // A referral relationship by itself is not an entitlement.
   const hasReferralUnlimited =
     userDoc.hasUnlimitedStreaming === true ||
-    Boolean(userDoc.referredBy) ||
     Number(userDoc.successfulReferrals || 0) > 0;
 
   if (hasRoleUnlimited || hasReferralUnlimited) {
@@ -297,7 +297,7 @@ export async function recordEpisodePlaybackUsage(access: StreamAccessCheckResult
         'updateMask.fieldPaths=countedEpisodeKeysToday',
         'updateMask.fieldPaths=updatedAt',
       ].join('&');
-      await fetch(
+      const writeResponse = await fetch(
         `${getFirestoreBaseUrl()}/users/${encodeURIComponent(access.uid)}?${updateMask}`,
         {
           method: 'PATCH',
@@ -319,8 +319,14 @@ export async function recordEpisodePlaybackUsage(access: StreamAccessCheckResult
           }),
         }
       );
+      if (!writeResponse.ok) {
+        const detail = await writeResponse.text().catch(() => '');
+        console.error('[Soranix] Daily usage write rejected:', writeResponse.status, detail.slice(0, 300));
+        throw new Error('Unable to save your daily episode usage. Please try again.');
+      }
     } catch (err) {
       console.warn('[Soranix] Failed to persist backend daily usage count:', err);
+      throw err instanceof Error ? err : new Error('Unable to save your daily episode usage. Please try again.');
     }
   }
 
