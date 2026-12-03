@@ -157,16 +157,6 @@
           "type": "array",
           "description": "Distinct episode identifiers counted toward today's daily allowance"
         },
-        "privacyPolicyVersion": {
-          "type": "string",
-          "description": "Version of the Privacy Policy acknowledged by the user",
-          "maxLength": 32
-        },
-        "privacyAcknowledgedAt": {
-          "type": "string",
-          "description": "ISO timestamp when the user acknowledged the Privacy Policy",
-          "format": "date-time"
-        },
         "createdAt": {
           "type": "string",
           "description": "Timestamp when profile was created",
@@ -456,10 +446,6 @@
         "rolePermissions": {
           "type": "object",
           "description": "Map of role keys to permissions including unlimitedEpisodeAccess"
-        },
-        "privacyPolicy": {
-          "type": "object",
-          "description": "Published Privacy Policy version, last-updated date, optional contact email, and version history"
         }
       }
     },

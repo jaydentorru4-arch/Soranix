@@ -11,8 +11,6 @@ import {
   updateProfile,
   EmailAuthProvider,
   reauthenticateWithCredential,
-  reauthenticateWithPopup,
-  deleteUser,
   updatePassword,
   signInAnonymously,
   signOut as fbSignOut,
@@ -253,8 +251,6 @@ export interface UserProfileData {
   episodesWatchedToday?: number;
   lastEpisodeDate?: string;
   countedEpisodeKeysToday?: string[];
-  privacyPolicyVersion?: string;
-  privacyAcknowledgedAt?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -545,13 +541,6 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
 
     if (typeof userData.referralCode === 'string' && userData.referralCode.trim().length >= 4) {
       payload.referralCode = userData.referralCode.trim().toUpperCase().slice(0, 32);
-    }
-
-    if (typeof userData.privacyPolicyVersion === 'string' && userData.privacyPolicyVersion.trim()) {
-      payload.privacyPolicyVersion = userData.privacyPolicyVersion.trim().slice(0, 32);
-    }
-    if (typeof userData.privacyAcknowledgedAt === 'string' && userData.privacyAcknowledgedAt.trim()) {
-      payload.privacyAcknowledgedAt = userData.privacyAcknowledgedAt.trim().slice(0, 64);
     }
 
     if (isVerifiedOwner) {
@@ -1261,155 +1250,4 @@ export async function sendFirestoreWatchRoomMessage(roomId: string, message: Wat
   const messages = [...(room.messages || []).slice(-40), message];
   await updateFirestoreWatchRoom(roomId, { messages });
 }
-
-export async function recordPrivacyAcknowledgement(version: string, acknowledgedAt?: string): Promise<string> {
-  const currentUser = auth.currentUser;
-  if (!currentUser || currentUser.isAnonymous) {
-    throw new Error('Sign in with an account before recording Privacy Policy acknowledgement.');
-  }
-  const timestamp = acknowledgedAt || new Date().toISOString();
-  await setDoc(
-    doc(db, 'users', currentUser.uid),
-    {
-      privacyPolicyVersion: String(version || '1.0').trim().slice(0, 32),
-      privacyAcknowledgedAt: timestamp,
-      updatedAt: new Date().toISOString()
-    },
-    { merge: true }
-  );
-  return timestamp;
-}
-
-export interface AccountDeletionResult {
-  uid: string;
-  email: string;
-  deletedCollections: string[];
-  partialWarnings: string[];
-}
-
-async function deleteQueryDocsInBatches(q: ReturnType<typeof query>): Promise<number> {
-  const snap = await getDocs(q);
-  if (snap.empty) return 0;
-  let count = 0;
-  for (let i = 0; i < snap.docs.length; i += 400) {
-    const batch = writeBatch(db);
-    for (const d of snap.docs.slice(i, i + 400)) {
-      batch.delete(d.ref);
-      count += 1;
-    }
-    await batch.commit();
-  }
-  return count;
-}
-
-export async function deleteCurrentUserAccountAndData(options?: { password?: string }): Promise<AccountDeletionResult> {
-  const currentUser = auth.currentUser;
-  if (!currentUser || currentUser.isAnonymous) {
-    throw new Error('Sign in to your account before requesting deletion.');
-  }
-
-  const uid = currentUser.uid;
-  const email = String(currentUser.email || '').trim().toLowerCase();
-  const providerIds = currentUser.providerData.map(p => p.providerId);
-  const usesPassword = providerIds.includes('password');
-  const usesGoogle = providerIds.includes('google.com');
-
-  // Enforce fresh authentication before deleting personal data and Firebase Auth credentials
-  if (usesPassword && email) {
-    const password = String(options?.password || '');
-    if (!password) {
-      throw new Error('Enter your current password to verify your identity before deleting your account.');
-    }
-    const credential = EmailAuthProvider.credential(email, password);
-    await reauthenticateWithCredential(currentUser, credential);
-  } else if (usesGoogle) {
-    await reauthenticateWithPopup(currentUser, googleProvider);
-  }
-
-  const deletedCollections: string[] = [];
-  const partialWarnings: string[] = [];
-
-  const cleanupTasks: Array<{ name: string; run: () => Promise<void> }> = [
-    {
-      name: 'favorites',
-      run: async () => {
-        await deleteQueryDocsInBatches(query(collection(db, 'users', uid, 'favorites')));
-      }
-    },
-    {
-      name: 'bugReports',
-      run: async () => {
-        await deleteQueryDocsInBatches(query(collection(db, 'bugReports'), where('reporterUid', '==', uid)));
-      }
-    },
-    {
-      name: 'directMessages',
-      run: async () => {
-        await deleteQueryDocsInBatches(query(collection(db, 'directMessages'), where('participantUids', 'array-contains', uid)));
-      }
-    },
-    {
-      name: 'friendships',
-      run: async () => {
-        await deleteQueryDocsInBatches(query(collection(db, 'friendships'), where('memberUids', 'array-contains', uid)));
-      }
-    },
-    {
-      name: 'friendRequests',
-      run: async () => {
-        await deleteQueryDocsInBatches(query(collection(db, 'friendRequests'), where('participantUids', 'array-contains', uid)));
-      }
-    },
-    {
-      name: 'globalChat',
-      run: async () => {
-        await deleteQueryDocsInBatches(query(collection(db, 'globalChat'), where('senderUid', '==', uid)));
-      }
-    },
-    {
-      name: 'referrals',
-      run: async () => {
-        const refDoc = doc(db, 'referrals', uid);
-        const snap = await getDoc(refDoc);
-        if (snap.exists()) await deleteDoc(refDoc);
-      }
-    },
-    {
-      name: 'publicProfiles',
-      run: async () => {
-        await deleteDoc(doc(db, 'publicProfiles', uid));
-      }
-    },
-    {
-      name: 'users',
-      run: async () => {
-        await deleteDoc(doc(db, 'users', uid));
-      }
-    }
-  ];
-
-  for (const task of cleanupTasks) {
-    try {
-      await task.run();
-      deletedCollections.push(task.name);
-    } catch (err: any) {
-      const msg = err?.message || String(err);
-      console.warn(`Account deletion cleanup notice (${task.name}):`, err);
-      if (task.name === 'users') {
-        throw new Error(`Unable to delete your profile record cleanly (${msg}). Account was not deleted.`);
-      }
-      partialWarnings.push(`${task.name}: ${msg}`);
-    }
-  }
-
-  await deleteUser(currentUser);
-
-  return {
-    uid,
-    email,
-    deletedCollections,
-    partialWarnings
-  };
-}
-
 

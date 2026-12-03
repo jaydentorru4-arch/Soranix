@@ -84,17 +84,6 @@ service cloud.firestore {
       );
     }
 
-    function isValidPrivacyAckFields() {
-      return (!('privacyPolicyVersion' in request.resource.data) || (
-          request.resource.data.privacyPolicyVersion is string &&
-          request.resource.data.privacyPolicyVersion.size() <= 32
-        )) &&
-        (!('privacyAcknowledgedAt' in request.resource.data) || (
-          request.resource.data.privacyAcknowledgedAt is string &&
-          request.resource.data.privacyAcknowledgedAt.size() <= 64
-        ));
-    }
-
     function isOwnProfile(uid) {
       return signedIn() &&
         request.auth.uid == uid &&
@@ -102,7 +91,6 @@ service cloud.firestore {
         request.resource.data.authUid == uid &&
         isValidDailyUsageUpdate() &&
         isValidReferralCodeUpdate() &&
-        isValidPrivacyAckFields() &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'displayName',
           'username',
@@ -129,8 +117,6 @@ service cloud.firestore {
           'episodesWatchedToday',
           'lastEpisodeDate',
           'countedEpisodeKeysToday',
-          'privacyPolicyVersion',
-          'privacyAcknowledgedAt',
           'createdAt',
           'updatedAt'
         ]);
@@ -150,8 +136,7 @@ service cloud.firestore {
         (!('hasUnlimitedStreaming' in request.resource.data) || request.resource.data.hasUnlimitedStreaming == false) &&
         (!('successfulReferrals' in request.resource.data) || request.resource.data.successfulReferrals == 0) &&
         (!('referredBy' in request.resource.data) || request.resource.data.referredBy == null) &&
-        (!('episodesWatchedToday' in request.resource.data) || request.resource.data.episodesWatchedToday == 0) &&
-        isValidPrivacyAckFields();
+        (!('episodesWatchedToday' in request.resource.data) || request.resource.data.episodesWatchedToday == 0);
     }
 
     function adminProfileUpdate() {
@@ -245,7 +230,7 @@ service cloud.firestore {
         redeemOwnReferralUpdate(uid) ||
         referralReferrerGrant(uid)
       );
-      allow delete: if isValidId(uid) && (owner() || (signedIn() && request.auth.uid == uid));
+      allow delete: if isValidId(uid) && owner();
 
       match /favorites/{favoriteId} {
         allow get, create, update, delete: if isValidId(uid) && isValidId(favoriteId) && (
@@ -368,7 +353,7 @@ service cloud.firestore {
         redeemOwnReferralUpdate(uid) ||
         referralReferrerGrant(uid)
       );
-      allow delete: if isValidId(uid) && (owner() || (signedIn() && request.auth.uid == uid));
+      allow delete: if isValidId(uid) && owner();
     }
 
     // Verified referral records (one redemption per account).
@@ -421,7 +406,7 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/publicProfiles/$(request.resource.data.referrerUid)) &&
         get(/databases/$(database)/documents/publicProfiles/$(request.resource.data.referrerUid)).data.referralCode == request.resource.data.referralCode;
       allow update: if false;
-      allow delete: if isValidId(redeemerUid) && (owner() || (signedIn() && request.auth.uid == redeemerUid));
+      allow delete: if isValidId(redeemerUid) && owner();
     }
 
     // Global chat is visible to authenticated members; message authors cannot
@@ -443,7 +428,7 @@ service cloud.firestore {
         (!request.resource.data.get('isSystemAdmin', false) || owner() || hasStaffRole(['admin'])) &&
         (!('broadcastColor' in request.resource.data) || request.resource.data.broadcastColor == null || (request.resource.data.broadcastColor is string && request.resource.data.broadcastColor.matches('^#[0-9a-fA-F]{6}$')));
       allow update: if isValidId(messageId) && (owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator', 'custom', 'staff']));
-      allow delete: if isValidId(messageId) && (owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator', 'custom', 'staff']) || (signedIn() && resource.data.senderUid == request.auth.uid));
+      allow delete: if isValidId(messageId) && (owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator', 'custom', 'staff']));
     }
 
     // Only the sender and the intended recipient can read this thread.

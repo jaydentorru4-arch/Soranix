@@ -1037,269 +1037,7 @@
     <div class="w-full max-w-lg bg-[#0E0E14] rounded-2xl p-6 sm:p-8 border border-white/10 text-center space-y-6">
       <div class="w-14 h-14 rounded-2xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] text-2xl mx-auto">
         <i class="fa-solid fa-gift"></i>
-      <!-- ========================================================== -->
-  <!-- MODAL: PRIVACY CENTRE (ACCOUNT SETTINGS)                   -->
-  <!-- ========================================================== -->
-  <div id="privacy-centre-modal" class="fixed inset-0 z-[105] hidden items-center justify-center p-3 sm:p-6 bg-black/80 overflow-y-auto">
-    <div class="w-full max-w-2xl bg-[#0E0E14] rounded-2xl p-5 sm:p-7 relative shadow-2xl border border-white/10 my-auto max-h-[92dvh] overflow-y-auto space-y-5">
-      <div class="flex items-center justify-between pb-4 border-b border-white/10">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] shrink-0">
-            <i class="fa-solid fa-shield-halved"></i>
-          </div>
-          <div>
-            <h3 class="text-lg font-display font-bold text-white">Privacy Centre</h3>
-            <p class="text-xs text-zinc-400">Manage your Soranix privacy settings, stored data, and account deletion</p>
-          </div>
-        </div>
-        <button type="button" onclick="closePrivacyCentreModal()" class="p-2 text-zinc-400 hover:text-white rounded-lg transition-colors cursor-pointer" title="Close">
-          <i class="fa-solid fa-xmark text-base"></i>
-        </button>
       </div>
-
-      <!-- Published Policy Info -->
-      <div class="bg-[#08080B] border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <h4 class="text-sm font-bold text-white">Soranix Privacy Policy</h4>
-          <p class="text-xs text-zinc-400">
-            Published Version <strong id="pc-policy-version" class="text-white">1.0</strong> &middot;
-            Updated <strong id="pc-policy-date" class="text-white">3 December 2026</strong>
-          </p>
-        </div>
-        <a
-          href="/privacy-policy"
-          onclick="openPrivacyPolicyFromModal(event, 'privacy-centre')"
-          class="px-4 py-2 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white transition-colors cursor-pointer text-center shrink-0"
-        >
-          Read Privacy Policy
-        </a>
-      </div>
-
-      <!-- Stored Information Summary -->
-      <div class="bg-[#08080B] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h4 class="text-sm font-bold text-white">Information Stored for Your Account</h4>
-            <p class="text-xs text-zinc-400 mt-0.5">Live summary of your Cloud Firestore profile and browser preferences</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              onclick="exportUserPrivacyDataJson()"
-              class="px-3.5 py-2 rounded-xl bg-[#161622] hover:bg-[#873EFF] border border-white/15 hover:border-[#873EFF] text-xs font-semibold text-white transition-colors cursor-pointer flex items-center gap-1.5"
-            >
-              <i class="fa-solid fa-download text-[11px]"></i>
-              <span>Download My Data</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div class="p-3 rounded-xl bg-[#0E0E14] border border-white/10">
-            <span class="block text-[11px] uppercase tracking-wider text-zinc-400">Username &amp; Email</span>
-            <p id="pc-summary-identity" class="text-white font-semibold mt-1 break-all">—</p>
-          </div>
-          <div class="p-3 rounded-xl bg-[#0E0E14] border border-white/10">
-            <span class="block text-[11px] uppercase tracking-wider text-zinc-400">Sign-In &amp; Account ID</span>
-            <p id="pc-summary-auth" class="text-white font-semibold mt-1 break-all">—</p>
-          </div>
-          <div class="p-3 rounded-xl bg-[#0E0E14] border border-white/10">
-            <span class="block text-[11px] uppercase tracking-wider text-zinc-400">Policy Acknowledgement</span>
-            <p id="pc-summary-ack" class="text-white font-semibold mt-1">—</p>
-          </div>
-          <div class="p-3 rounded-xl bg-[#0E0E14] border border-white/10">
-            <span class="block text-[11px] uppercase tracking-wider text-zinc-400">Saved Lists &amp; Watch History</span>
-            <p id="pc-summary-lists" class="text-white font-semibold mt-1 tabular-nums">—</p>
-          </div>
-        </div>
-
-        <p class="text-[11px] text-zinc-400 leading-relaxed">
-          Need to correct your username, bio, avatar, or banner? Open
-          <button type="button" onclick="closePrivacyCentreModal(); openEditProfileModal();" class="text-[#873EFF] hover:underline font-semibold cursor-pointer">Customize Profile</button>.
-        </p>
-      </div>
-
-      <!-- Delete My Account -->
-      <div class="bg-[#08080B] border border-white/15 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <h4 class="text-sm font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-user-xmark text-[#873EFF]"></i>
-            <span>Delete My Account</span>
-          </h4>
-          <p class="text-xs text-zinc-400 leading-relaxed">
-            Request the deletion of your Soranix account and associated personal information.
-          </p>
-        </div>
-        <button
-          type="button"
-          onclick="openDeleteAccountModal()"
-          class="px-4 py-2.5 rounded-xl bg-[#161622] hover:bg-[#873EFF] border border-white/20 hover:border-[#873EFF] text-xs font-bold text-white transition-colors cursor-pointer shrink-0"
-        >
-          Delete My Account
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================== -->
-  <!-- MODAL: ACCOUNT DELETION CONFIRMATION & RE-AUTH             -->
-  <!-- ========================================================== -->
-  <div id="delete-account-modal" class="fixed inset-0 z-[115] hidden items-center justify-center p-4 bg-black/85 overflow-y-auto">
-    <div class="w-full max-w-lg bg-[#0E0E14] rounded-2xl p-6 sm:p-7 relative shadow-2xl border border-white/15 my-auto max-h-[92dvh] overflow-y-auto space-y-5">
-      <div class="flex items-start justify-between gap-3 pb-4 border-b border-white/10">
-        <div class="flex items-start gap-3">
-          <div class="w-10 h-10 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] shrink-0">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-          </div>
-          <div>
-            <h3 class="text-lg font-display font-bold text-white">Delete My Account</h3>
-            <p class="text-xs text-zinc-400 mt-0.5">Permanent account &amp; personal data deletion</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeDeleteAccountModal()" class="p-2 text-zinc-400 hover:text-white cursor-pointer" title="Close">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="space-y-3 text-xs text-zinc-300 leading-relaxed">
-        <div class="p-3.5 rounded-xl bg-[#08080B] border border-white/10 space-y-1.5">
-          <p class="font-bold text-white">What will be permanently deleted:</p>
-          <ul class="list-disc pl-4 space-y-1 text-zinc-300">
-            <li>Your Firebase Authentication sign-in account (<span id="delete-account-email-label" class="text-white font-semibold">—</span>)</li>
-            <li>Your private profile (<code class="text-zinc-200">users</code>), public showcase (<code class="text-zinc-200">publicProfiles</code>), and favourites</li>
-            <li>Your referral redemption record, friend requests, friendships, direct messages, your global chat messages, and submitted bug reports</li>
-            <li>Local favourites, watchlist, continue watching progress, and session data on this device</li>
-          </ul>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-[#08080B] border border-white/10 space-y-1">
-          <p class="font-bold text-white">Important retention &amp; scope limits:</p>
-          <p class="text-zinc-400">
-            This action only deletes your own account and data. Other users' profiles and aggregate referral totals already earned on their accounts are not modified, and separate browser caches on other devices are not remotely wiped. This cannot be undone.
-          </p>
-        </div>
-      </div>
-
-      <form onsubmit="handleDeleteAccountSubmit(event)" class="space-y-4">
-        <div id="delete-account-password-group" class="hidden space-y-1.5">
-          <label for="delete-account-password" class="block text-xs font-semibold text-zinc-300">Verify Current Password</label>
-          <input
-            id="delete-account-password"
-            type="password"
-            autocomplete="current-password"
-            placeholder="Enter your current password"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#08080B] border border-white/15 text-xs text-white focus:outline-none focus:border-[#873EFF]"
-          />
-        </div>
-
-        <div id="delete-account-google-note" class="hidden p-3 rounded-xl bg-[#08080B] border border-[#873EFF]/35 text-xs text-zinc-300 leading-relaxed">
-          Your account uses Google sign-in. Submitting deletion will open a Google verification prompt to confirm your identity immediately before erasure.
-        </div>
-
-        <div class="space-y-1.5">
-          <label for="delete-account-confirm-text" class="block text-xs font-semibold text-zinc-300">Type <span class="text-white font-mono">DELETE</span> to confirm</label>
-          <input
-            id="delete-account-confirm-text"
-            type="text"
-            autocomplete="off"
-            placeholder="DELETE"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#08080B] border border-white/15 text-xs text-white font-mono focus:outline-none focus:border-[#873EFF]"
-          />
-        </div>
-
-        <label class="flex items-start gap-2.5 text-xs text-zinc-300 cursor-pointer select-none">
-          <input id="delete-account-checkbox" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-white/25 bg-[#08080B] accent-[#873EFF] shrink-0 cursor-pointer" />
-          <span>I understand my Soranix account and associated personal data will be permanently deleted and cannot be recovered.</span>
-        </label>
-
-        <p id="delete-account-error" class="hidden text-xs text-[#873EFF] font-semibold"></p>
-
-        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-white/10">
-          <button type="button" onclick="closeDeleteAccountModal()" class="px-4 py-2.5 rounded-xl bg-[#161622] hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 cursor-pointer transition-colors">
-            Cancel
-          </button>
-          <button
-            id="delete-account-submit-btn"
-            type="submit"
-            class="px-5 py-2.5 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white cursor-pointer transition-colors"
-          >
-            Permanently Delete Account
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ========================================================== -->
-  <!-- MODAL: ACCOUNT DELETED CONFIRMATION SCREEN                 -->
-  <!-- ========================================================== -->
-  <div id="account-deleted-modal" class="fixed inset-0 z-[120] hidden items-center justify-center p-4 bg-black/85 overflow-y-auto">
-    <div class="w-full max-w-md bg-[#0E0E14] rounded-2xl p-6 sm:p-7 text-center border border-white/15 shadow-2xl space-y-5">
-      <div class="w-12 h-12 rounded-2xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] text-xl mx-auto">
-        <i class="fa-solid fa-circle-check"></i>
-      </div>
-      <div class="space-y-2">
-        <h3 class="text-xl font-display font-bold text-white">Your Account Has Been Deleted</h3>
-        <p id="account-deleted-summary" class="text-xs text-zinc-300 leading-relaxed">
-          Your Soranix authentication credentials, cloud profile data, and local browser records on this device have been permanently removed.
-        </p>
-      </div>
-      <button
-        type="button"
-        onclick="closeAccountDeletedModal()"
-        class="w-full py-3 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white transition-colors cursor-pointer"
-      >
-        Return to Soranix
-      </button>
-    </div>
-  </div>
-
-  <!-- ========================================================== -->
-  <!-- MODAL: PRIVACY POLICY ACKNOWLEDGEMENT PROMPT               -->
-  <!-- ========================================================== -->
-  <div id="privacy-ack-prompt-modal" class="fixed inset-0 z-[118] hidden items-center justify-center p-4 bg-black/85 overflow-y-auto">
-    <div class="w-full max-w-md bg-[#0E0E14] rounded-2xl p-6 sm:p-7 relative border border-[#873EFF]/40 shadow-2xl space-y-4">
-      <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] shrink-0">
-          <i class="fa-solid fa-shield-halved"></i>
-        </div>
-        <div>
-          <h3 id="privacy-ack-prompt-title" class="text-base font-display font-bold text-white">Privacy Policy Acknowledgement</h3>
-          <p id="privacy-ack-prompt-subtitle" class="text-xs text-zinc-400 mt-1 leading-relaxed">
-            Please review and acknowledge Soranix's Privacy Policy before continuing with your account.
-          </p>
-        </div>
-      </div>
-
-      <div class="p-3.5 rounded-xl bg-[#08080B] border border-white/10 text-xs text-zinc-300 leading-relaxed space-y-2">
-        <p>
-          Current Version: <strong id="privacy-ack-prompt-version" class="text-white">1.0</strong> &middot;
-          Updated: <strong id="privacy-ack-prompt-date" class="text-white">3 December 2026</strong>
-        </p>
-        <p>
-          Learn how Soranix uses Firebase Authentication, Cloud Firestore, viewing progress, referrals, and account deletion tools in our
-          <a href="/privacy-policy" onclick="openPrivacyPolicyFromModal(event)" class="text-[#873EFF] hover:underline font-semibold">Privacy Policy</a>.
-        </p>
-      </div>
-
-      <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-white/10">
-        <button
-          type="button"
-          onclick="declinePrivacyPromptAndSignOut()"
-          class="px-4 py-2.5 rounded-xl bg-[#161622] hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-300 cursor-pointer transition-colors"
-        >
-          Sign Out
-        </button>
-        <button
-          type="button"
-          onclick="acceptPrivacyPrompt()"
-          class="px-5 py-2.5 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white cursor-pointer transition-colors"
-        >
-          I Acknowledge &amp; Continue
-        </button>
-      </div>
-    </div>
-  </div>
       <div class="space-y-2">
         <p class="text-[11px] font-mono font-semibold uppercase tracking-widest text-[#873EFF]">Soranix Invitation</p>
         <h2 class="text-2xl sm:text-3xl font-display font-black text-white leading-tight">YOU'VE BEEN INVITED TO SORANIX</h2>
@@ -1329,9 +1067,6 @@
         <button onclick="closeReferralWelcomeModal()" class="text-[11px] text-zinc-400 hover:text-white underline cursor-pointer pt-1">
           Continue to Soranix Homepage
         </button>
-        <p class="text-[11px] text-zinc-500 pt-1">
-          By joining Soranix, you can review how we handle data in our <a href="/privacy-policy" onclick="openPrivacyPolicyFromModal(event)" class="text-[#873EFF] hover:underline font-medium">Privacy Policy</a>.
-        </p>
       </div>
     </div>
   </div>
@@ -2606,273 +2341,8 @@
       </div>
     </main>
 
-    <!-- Minimal Footer Legal Link -->
-    <footer class="relative z-20 w-full px-4 sm:px-8 lg:px-14 py-4 border-t border-white/[0.08] bg-[#05030B]/70 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-400">
-      <span>&copy; 2026 Soranix</span>
-      <div class="flex items-center gap-4">
-        <a href="/privacy-policy" onclick="openPrivacyPolicyPage(event)" class="text-zinc-300 hover:text-white transition-colors underline underline-offset-4 decoration-white/20 hover:decoration-[#873EFF]">
-          Privacy Policy
-        </a>
-      </div>
-    </footer>
 
-  </div>
 
-  <!-- ========================================================== -->
-  <!-- VIEW: DEDICATED PRIVACY POLICY PAGE (/privacy-policy)      -->
-  <!-- ========================================================== -->
-  <div id="view-privacy-policy" class="relative z-20 min-h-[100dvh] w-full hidden flex-col bg-[#08080B] text-white overflow-x-hidden">
-    <!-- Top Header -->
-    <header class="sticky top-0 z-30 w-full bg-[#0B0B10] border-b border-white/10 px-4 sm:px-8 py-3.5">
-      <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <button
-            type="button"
-            onclick="exitPrivacyPolicyView()"
-            class="w-9 h-9 rounded-xl bg-[#161622] hover:bg-white/10 border border-white/10 flex items-center justify-center text-white transition-colors cursor-pointer"
-            title="Back to Soranix"
-          >
-            <i class="fa-solid fa-arrow-left text-xs"></i>
-          </button>
-          <a href="/" onclick="exitPrivacyPolicyView(event)" class="flex items-center gap-2.5 cursor-pointer">
-            <span class="w-8 h-8 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF]">
-              <i class="fa-solid fa-shield-halved text-xs"></i>
-            </span>
-            <span class="font-display font-bold text-sm sm:text-base tracking-wide text-white">SORANIX PRIVACY</span>
-          </a>
-        </div>
-
-        <div class="flex items-center gap-2.5">
-          <button
-            id="privacy-page-centre-btn"
-            type="button"
-            onclick="openPrivacyCentreFromPolicyPage()"
-            class="hidden px-3.5 py-2 rounded-xl bg-[#161622] hover:bg-white/10 border border-white/15 text-xs font-semibold text-white transition-colors cursor-pointer items-center gap-2"
-          >
-            <i class="fa-solid fa-sliders text-[#873EFF]"></i>
-            <span>Privacy Centre</span>
-          </button>
-          <button
-            type="button"
-            onclick="exitPrivacyPolicyView()"
-            class="px-4 py-2 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white transition-colors cursor-pointer"
-          >
-            Back to Soranix
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <!-- Main Article -->
-    <main class="flex-1 w-full px-4 sm:px-8 py-8 sm:py-12">
-      <div class="max-w-4xl mx-auto space-y-8">
-        <!-- Hero Title Block -->
-        <section class="bg-[#0E0E14] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-4">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] shrink-0">
-              <i class="fa-solid fa-shield-halved text-lg"></i>
-            </div>
-            <span class="text-xs font-semibold uppercase tracking-wider text-[#873EFF]">Privacy Policy</span>
-          </div>
-
-          <div class="space-y-2">
-            <h1 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">Your Privacy Matters.</h1>
-            <p class="text-sm sm:text-base text-zinc-300 leading-relaxed">
-              Learn how Soranix collects, uses and protects your information.
-            </p>
-          </div>
-
-          <div class="pt-3 border-t border-white/10 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-zinc-400">
-            <span>Last Updated: <strong id="privacy-page-last-updated" class="text-white font-semibold">3 December 2026</strong></span>
-            <span class="text-zinc-600">&middot;</span>
-            <span>Version: <strong id="privacy-page-version" class="text-white font-semibold">1.0</strong></span>
-          </div>
-
-          <p id="privacy-page-note-wrap" class="hidden text-xs text-zinc-300 bg-[#08080B] border border-white/10 rounded-xl px-4 py-3 leading-relaxed"></p>
-
-          <!-- Prompt if signed in and unacknowledged for current version -->
-          <div id="privacy-page-ack-banner" class="hidden bg-[#08080B] border border-[#873EFF]/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p class="text-xs text-zinc-300 leading-relaxed">
-              You have not yet acknowledged Privacy Policy <span id="privacy-page-ack-version-label" class="font-semibold text-white">v1.0</span> on your account.
-            </p>
-            <button
-              type="button"
-              onclick="acknowledgeCurrentPrivacyPolicyFromPage()"
-              class="px-4 py-2 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white transition-colors cursor-pointer shrink-0"
-            >
-              Acknowledge Policy
-            </button>
-          </div>
-        </section>
-
-        <!-- Section Jump Links -->
-        <nav aria-label="Privacy Policy Sections" class="bg-[#0E0E14] border border-white/10 rounded-2xl p-5 sm:p-6">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">Contents</h2>
-          <ol class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
-            <li><a href="#pp-info-collect" class="block px-3 py-2 rounded-xl bg-[#08080B] border border-white/10 hover:border-[#873EFF]/50 text-zinc-200 hover:text-white transition-colors">1. Information We Collect</a></li>
-            <li><a href="#pp-how-use" class="block px-3 py-2 rounded-xl bg-[#08080B] border border-white/10 hover:border-[#873EFF]/50 text-zinc-200 hover:text-white transition-colors">2. How We Use Your Information</a></li>
-            <li><a href="#pp-firebase-storage" class="block px-3 py-2 rounded-xl bg-[#08080B] border border-white/10 hover:border-[#873EFF]/50 text-zinc-200 hover:text-white transition-colors">3. Firebase and Data Storage</a></li>
-            <li><a href="#pp-watch-history" class="block px-3 py-2 rounded-xl bg-[#08080B] border border-white/10 hover:border-[#873EFF]/50 text-zinc-200 hover:text-white transition-colors">4. Watch History and Favourites</a></li>
-            <li><a href="#pp-referrals" class="block px-3 py-2 rounded-xl bg-[#08080B] border border-white/10 hover:border-[#873EFF]/50 text-zinc-200 hover:text-white transition-colors">5. Referral System</a></li>
-            <li><a href="#pp-cookies-analytics" class="block px-3 py-2 rounded-xl bg-[#08080B] border border-white/10 hover:border-[#873EFF]/50 text-zinc-200 hover:text-white transition-colors">6. Cookies &amp; External Requests</a></li>
-            <li><a href="#pp-account-deletion" class="block px-3 py-2 rounded-xl bg-[#08080B] border border-white/10 hover:border-[#873EFF]/50 text-zinc-200 hover:text-white transition-colors">7. Account Deletion</a></li>
-            <li><a href="#pp-privacy-rights" class="block px-3 py-2 rounded-xl bg-[#08080B] border border-white/10 hover:border-[#873EFF]/50 text-zinc-200 hover:text-white transition-colors">8. Your Privacy Rights</a></li>
-            <li><a href="#pp-contact" class="block px-3 py-2 rounded-xl bg-[#08080B] border border-white/10 hover:border-[#873EFF]/50 text-zinc-200 hover:text-white transition-colors">9. Contact Us</a></li>
-          </ol>
-        </nav>
-
-        <!-- 9 Detailed Sections -->
-        <div class="space-y-5">
-          <!-- 1 -->
-          <article id="pp-info-collect" class="bg-[#0E0E14] border border-white/10 rounded-2xl p-6 sm:p-7 space-y-3 scroll-mt-20">
-            <h2 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
-              <span class="text-[#873EFF]">01.</span>
-              <span>Information We Collect</span>
-            </h2>
-            <p class="text-sm text-zinc-300 leading-relaxed">
-              When you browse or create a Soranix account, we only collect and store the information needed to run the features you use:
-            </p>
-            <ul class="space-y-2 text-sm text-zinc-300 list-disc pl-5 leading-relaxed">
-              <li><strong class="text-white">Account &amp; Authentication Information:</strong> Your Firebase Authentication user ID (UID), email address, chosen username, display name, sign-in method (Email/Password or Google sign-in), assigned roles or moderation status, and the Privacy Policy version and timestamp you acknowledged.</li>
-              <li><strong class="text-white">Profile &amp; Personalisation Data:</strong> Profile bio, avatar or banner images you upload (or Google profile image URL), Stardust Coins, XP, rank level, daily streak dates, and equipped profile cosmetics or inventory items. Profile documents also include a non-tracking session label (for example, <code class="text-xs text-zinc-200">Web Session &bull; Active</code>).</li>
-              <li><strong class="text-white">Watchlists, Favourites &amp; Viewing Progress:</strong> Saved favourite anime, personal watchlist items, Continue Watching episode positions, watched episode markers, and daily episode allowance counters (<code class="text-xs text-zinc-200">episodesWatchedToday</code>, <code class="text-xs text-zinc-200">lastEpisodeDate</code>, and episode keys counted today).</li>
-              <li><strong class="text-white">Referral Activity:</strong> Your generated referral code, who referred your account (<code class="text-xs text-zinc-200">referredBy</code>), count of successful referrals, unlimited streaming entitlement status, and redemption records.</li>
-              <li><strong class="text-white">Information You Voluntarily Provide:</strong> Global chat messages, direct messages with friends, friend requests, Watch Together room participation and chat messages, bug reports, and ban appeals you choose to submit.</li>
-            </ul>
-          </article>
-
-          <!-- 2 -->
-          <article id="pp-how-use" class="bg-[#0E0E14] border border-white/10 rounded-2xl p-6 sm:p-7 space-y-3 scroll-mt-20">
-            <h2 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
-              <span class="text-[#873EFF]">02.</span>
-              <span>How We Use Your Information</span>
-            </h2>
-            <ul class="space-y-2 text-sm text-zinc-300 list-disc pl-5 leading-relaxed">
-              <li>Create, authenticate, and keep your Soranix account synchronised across sessions and devices.</li>
-              <li>Provide anime streaming playback, enforce the standard 10-episode daily allowance on non-unlimited accounts, and verify unlimited streaming access when earned.</li>
-              <li>Remember your UI theme, Sub/Dub audio preference, Continue Watching progress, favourites, and watchlist.</li>
-              <li>Operate referral invites and award unlimited streaming to both accounts upon valid redemption.</li>
-              <li>Power social features including friends lists, direct messages, Global Chat, and Watch Together sessions.</li>
-              <li>Maintain platform security, process bug reports, enforce account or chat moderation, and process account deletion requests.</li>
-            </ul>
-          </article>
-
-          <!-- 3 -->
-          <article id="pp-firebase-storage" class="bg-[#0E0E14] border border-white/10 rounded-2xl p-6 sm:p-7 space-y-3 scroll-mt-20">
-            <h2 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
-              <span class="text-[#873EFF]">03.</span>
-              <span>Firebase and Data Storage</span>
-            </h2>
-            <p class="text-sm text-zinc-300 leading-relaxed">
-              Soranix uses Google <strong class="text-white">Firebase Authentication</strong> and <strong class="text-white">Cloud Firestore</strong> for account sign-in and persistent cloud storage, alongside local browser storage (<code class="text-xs text-zinc-200">localStorage</code>) on your device.
-            </p>
-            <ul class="space-y-2 text-sm text-zinc-300 list-disc pl-5 leading-relaxed">
-              <li><strong class="text-white">Authentication:</strong> Email/Password credentials and Google OAuth sign-in are handled directly by Firebase Authentication. Soranix does not store plain-text passwords in Cloud Firestore.</li>
-              <li><strong class="text-white">Cloud Firestore Collections:</strong> Data is stored in structured collections for private account records (<code class="text-xs text-zinc-200">users</code> and <code class="text-xs text-zinc-200">users/&#123;uid&#125;/favorites</code>), member showcase profiles (<code class="text-xs text-zinc-200">publicProfiles</code>, without private emails or moderation flags), referrals (<code class="text-xs text-zinc-200">referrals</code>), social messaging (<code class="text-xs text-zinc-200">friendRequests</code>, <code class="text-xs text-zinc-200">friendships</code>, <code class="text-xs text-zinc-200">directMessages</code>, <code class="text-xs text-zinc-200">globalChat</code>), Watch Together sessions (<code class="text-xs text-zinc-200">watchRooms</code>), submitted issues (<code class="text-xs text-zinc-200">bugReports</code>), and platform settings (<code class="text-xs text-zinc-200">adminConfig</code>).</li>
-              <li><strong class="text-white">Access Controls &amp; Security Measures:</strong> Cloud Firestore Security Rules restrict reading and writing private user profiles, direct messages, friendships, and bug reports to authenticated account owners (and authorised moderators/the platform owner where required for moderation and support). When streaming while signed in, the Soranix streaming server verifies your Firebase ID token against Firebase Authentication before checking daily episode allowances.</li>
-              <li><strong class="text-white">Important Note on Confidentiality:</strong> Connections use standard HTTPS transport and Firestore role/UID-based access rules. Soranix does not run custom client-side end-to-end encryption over chat messages or profile fields, so avoid posting sensitive personal information in public Global Chat or Watch Together rooms.</li>
-            </ul>
-          </article>
-
-          <!-- 4 -->
-          <article id="pp-watch-history" class="bg-[#0E0E14] border border-white/10 rounded-2xl p-6 sm:p-7 space-y-3 scroll-mt-20">
-            <h2 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
-              <span class="text-[#873EFF]">04.</span>
-              <span>Watch History and Favourites</span>
-            </h2>
-            <p class="text-sm text-zinc-300 leading-relaxed">
-              Your Continue Watching queue, episode progress timestamps, watched episode markers, personal Anime Watchlist, Favourites, and visual/player preferences (such as theme accent, Global Chat visibility, and Sub/Dub track selection) are saved in your browser's <code class="text-xs text-zinc-200">localStorage</code> scoped to your account identifier. When signed in, your favourites showcase and aggregate watch statistics (anime watched, episodes watched, and daily episode usage) are also synced to your Cloud Firestore profile so they persist across sessions.
-            </p>
-          </article>
-
-          <!-- 5 -->
-          <article id="pp-referrals" class="bg-[#0E0E14] border border-white/10 rounded-2xl p-6 sm:p-7 space-y-3 scroll-mt-20">
-            <h2 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
-              <span class="text-[#873EFF]">05.</span>
-              <span>Referral System</span>
-            </h2>
-            <p class="text-sm text-zinc-300 leading-relaxed">
-              Every registered Soranix account automatically receives a unique shareable referral code and invitation link (<code class="text-xs text-zinc-200">?ref=CODE</code>). If you visit Soranix through a friend's link before signing in, that pending code may be temporarily stored in <code class="text-xs text-zinc-200">localStorage</code> until sign-in completes. When a referral code is redeemed, Soranix creates a redemption record in <code class="text-xs text-zinc-200">referrals/&#123;redeemerUid&#125;</code> containing both participants' UIDs, usernames, referral code, and timestamp, increments the inviter's referral count, permanently unlocks unlimited episode streaming for both accounts, and sends in-app reward notifications. Email addresses are never shared between referrer and redeemer.
-            </p>
-          </article>
-
-          <!-- 6 -->
-          <article id="pp-cookies-analytics" class="bg-[#0E0E14] border border-white/10 rounded-2xl p-6 sm:p-7 space-y-3 scroll-mt-20">
-            <h2 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
-              <span class="text-[#873EFF]">06.</span>
-              <span>Cookies, Browser Storage and Third-Party Requests</span>
-            </h2>
-            <ul class="space-y-2 text-sm text-zinc-300 list-disc pl-5 leading-relaxed">
-              <li><strong class="text-white">No Ad Trackers or Analytics SDKs:</strong> Soranix does not load Google Analytics, advertising pixels, or behavioural analytics SDKs.</li>
-              <li><strong class="text-white">Essential Browser Storage:</strong> Soranix relies on browser <code class="text-xs text-zinc-200">localStorage</code> and Firebase Authentication's local/IndexedDB session storage strictly to keep you signed in and remember your player, theme, watchlist, favourites, and Continue Watching preferences.</li>
-              <li><strong class="text-white">External Anime &amp; Media Services:</strong> To load anime catalogues, episode lists, trailers, and video streams, Soranix communicates with AniList (<code class="text-xs text-zinc-200">graphql.anilist.co</code>), Jikan (<code class="text-xs text-zinc-200">api.jikan.moe</code>), YouTube privacy-enhanced embeds (<code class="text-xs text-zinc-200">youtube-nocookie.com</code> when you preview a trailer), and Soranix's stream/proxy backend (<code class="text-xs text-zinc-200">/api/stream</code> and <code class="text-xs text-zinc-200">/api/proxy</code>). Those third-party services may process standard network request headers (such as IP address) or set cookies under their own policies when loaded.</li>
-            </ul>
-          </article>
-
-          <!-- 7 -->
-          <article id="pp-account-deletion" class="bg-[#0E0E14] border border-white/10 rounded-2xl p-6 sm:p-7 space-y-3 scroll-mt-20">
-            <h2 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
-              <span class="text-[#873EFF]">07.</span>
-              <span>Account Deletion</span>
-            </h2>
-            <p class="text-sm text-zinc-300 leading-relaxed">
-              Registered users can request permanent deletion at any time from <strong class="text-white">Account Settings &rarr; Privacy Centre &rarr; Delete My Account</strong>. Before deletion runs, Firebase requires fresh identity verification (your current password or re-verifying with Google) so another person cannot delete your account from an unattended browser.
-            </p>
-            <ul class="space-y-2 text-sm text-zinc-300 list-disc pl-5 leading-relaxed">
-              <li><strong class="text-white">What Is Deleted:</strong> Your Firebase Authentication account, private profile document (<code class="text-xs text-zinc-200">users/&#123;uid&#125;</code>), public profile showcase (<code class="text-xs text-zinc-200">publicProfiles/&#123;uid&#125;</code>), saved favourites subcollection, your referral redemption record (<code class="text-xs text-zinc-200">referrals/&#123;uid&#125;</code>), friend requests, friendships, direct messages you participated in, your Global Chat messages, your submitted bug reports, and local browser data stored for your account on the current device.</li>
-              <li><strong class="text-white">What Remains Unchanged:</strong> Deleting your account does not delete other users' accounts, profiles, or aggregate referral counts already credited to another member's account. If you signed in on other devices separately, cached <code class="text-xs text-zinc-200">localStorage</code> entries on those devices remain local to those browsers until cleared.</li>
-            </ul>
-          </article>
-
-          <!-- 8 -->
-          <article id="pp-privacy-rights" class="bg-[#0E0E14] border border-white/10 rounded-2xl p-6 sm:p-7 space-y-4 scroll-mt-20">
-            <h2 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
-              <span class="text-[#873EFF]">08.</span>
-              <span>Your Privacy Rights</span>
-            </h2>
-            <p class="text-sm text-zinc-300 leading-relaxed">
-              Depending on where you live (including under UK GDPR and EU data protection principles), you have rights regarding your personal information:
-            </p>
-            <ul class="space-y-2 text-sm text-zinc-300 list-disc pl-5 leading-relaxed">
-              <li><strong class="text-white">Access &amp; Portability:</strong> Review what Soranix holds for your account and export a JSON copy of your stored data directly inside the Privacy Centre.</li>
-              <li><strong class="text-white">Correction (Rectification):</strong> Update your username, display name, bio, avatar, banner, favourites, or watchlist anytime inside Profile Settings.</li>
-              <li><strong class="text-white">Erasure:</strong> Permanently delete your account and personal records via <strong class="text-white">Privacy Centre &rarr; Delete My Account</strong>.</li>
-              <li><strong class="text-white">Restriction, Objection &amp; Complaints:</strong> You may stop using optional social features at any time, request manual assistance via our contact channel below, or lodge a complaint with your local data protection authority (such as the UK Information Commissioner's Office).</li>
-            </ul>
-            <div>
-              <button
-                type="button"
-                onclick="openPrivacyCentreFromPolicyPage()"
-                class="px-4 py-2.5 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white transition-colors cursor-pointer inline-flex items-center gap-2"
-              >
-                <i class="fa-solid fa-sliders"></i>
-                <span>Open Privacy Centre</span>
-              </button>
-            </div>
-          </article>
-
-          <!-- 9 -->
-          <article id="pp-contact" class="bg-[#0E0E14] border border-white/10 rounded-2xl p-6 sm:p-7 space-y-3 scroll-mt-20">
-            <h2 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
-              <span class="text-[#873EFF]">09.</span>
-              <span>Contact Us</span>
-            </h2>
-            <div id="privacy-contact-container" class="text-sm text-zinc-300 leading-relaxed space-y-2">
-              <p>If you have questions about this Privacy Policy, your data rights, or account deletion, please use the official contact channel below or submit a request while signed in.</p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </main>
-
-    <footer class="w-full px-4 sm:px-8 py-6 border-t border-white/10 bg-[#0B0B10] text-xs text-zinc-400">
-      <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-        <span>&copy; 2026 Soranix &middot; Privacy Centre</span>
-        <button type="button" onclick="exitPrivacyPolicyView()" class="text-zinc-300 hover:text-white transition-colors cursor-pointer">
-          Return to Soranix
-        </button>
-      </div>
-    </footer>
   </div>
 
   <!-- ========================================================== -->
@@ -3108,23 +2578,6 @@
               <i class="fa-solid fa-sliders text-[#873EFF] w-4 text-center"></i>
               <span>Customize Profile</span>
             </button>
-
-            <button 
-              onclick="openPrivacyCentreModal(); toggleGearMenu();" 
-              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-200 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer text-left"
-            >
-              <i class="fa-solid fa-shield-halved text-[#873EFF] w-4 text-center"></i>
-              <span>Privacy Centre</span>
-            </button>
-
-            <a 
-              href="/privacy-policy"
-              onclick="openPrivacyPolicyPage(event); toggleGearMenu();" 
-              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-200 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer text-left"
-            >
-              <i class="fa-solid fa-file-shield text-[#873EFF] w-4 text-center"></i>
-              <span>Privacy Policy</span>
-            </a>
 
             <!-- Admin Control Panel in Gear Menu - Hidden by default, shown ONLY for owner/admin -->
             <button 
@@ -3772,70 +3225,6 @@
             </div>
           </div>
 
-          <!-- 5. Privacy Policy Versioning & Legal Contact (Owner Only) -->
-          <div class="bg-[#0E0E14] rounded-2xl p-5 sm:p-6 border border-white/10 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/35 flex items-center justify-center text-[#873EFF] text-lg shrink-0">
-                  <i class="fa-solid fa-shield-halved"></i>
-                </div>
-                <div class="min-w-0">
-                  <h4 class="text-sm font-bold text-white font-display">Privacy Policy &amp; Version History</h4>
-                  <p class="text-xs text-zinc-400">Manage published Privacy Policy version, last-updated date, and official privacy contact email</p>
-                </div>
-              </div>
-              <a
-                href="/privacy-policy"
-                onclick="openPrivacyPolicyPage(event)"
-                class="px-3.5 py-2 rounded-xl bg-[#161622] hover:bg-white/[0.08] border border-white/15 text-xs font-semibold text-white transition-colors"
-              >
-                Preview /privacy-policy
-              </a>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div>
-                <label for="admin-policy-version-input" class="block text-[11px] font-bold uppercase text-zinc-300 mb-1">Published Version</label>
-                <input id="admin-policy-version-input" type="text" maxlength="20" placeholder="1.0" class="w-full p-2.5 text-xs bg-[#08080B] border border-white/15 rounded-xl text-white focus:outline-none focus:border-[#873EFF]" />
-              </div>
-              <div>
-                <label for="admin-policy-date-input" class="block text-[11px] font-bold uppercase text-zinc-300 mb-1">Last Updated Date</label>
-                <input id="admin-policy-date-input" type="date" class="w-full p-2.5 text-xs bg-[#08080B] border border-white/15 rounded-xl text-white focus:outline-none focus:border-[#873EFF]" />
-              </div>
-              <div>
-                <label for="admin-policy-contact-input" class="block text-[11px] font-bold uppercase text-zinc-300 mb-1">Privacy Contact Email</label>
-                <input id="admin-policy-contact-input" type="email" maxlength="120" placeholder="Configured public privacy email" class="w-full p-2.5 text-xs bg-[#08080B] border border-white/15 rounded-xl text-white focus:outline-none focus:border-[#873EFF]" />
-              </div>
-            </div>
-
-            <div>
-              <label for="admin-policy-note-input" class="block text-[11px] font-bold uppercase text-zinc-300 mb-1">Summary of Update (Optional)</label>
-              <input id="admin-policy-note-input" type="text" maxlength="240" placeholder="Describe what changed in this policy version..." class="w-full p-2.5 text-xs bg-[#08080B] border border-white/15 rounded-xl text-white focus:outline-none focus:border-[#873EFF]" />
-            </div>
-
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-              <label class="flex items-center gap-2.5 text-xs text-zinc-300 cursor-pointer select-none">
-                <input id="admin-policy-require-ack-checkbox" type="checkbox" class="w-4 h-4 rounded border-white/25 bg-[#08080B] accent-[#873EFF] cursor-pointer" />
-                <span>Prompt existing signed-in users to acknowledge updated version</span>
-              </label>
-
-              <button
-                type="button"
-                onclick="adminSavePrivacyPolicyConfig()"
-                class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#873EFF] hover:bg-[#995CFF] transition-colors cursor-pointer shrink-0"
-              >
-                Publish Policy Update
-              </button>
-            </div>
-
-            <div class="pt-3 border-t border-white/10 space-y-2">
-              <h5 class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Published Version History</h5>
-              <div id="admin-policy-history-list" class="space-y-2 text-xs text-zinc-400">
-                <p>No version updates recorded yet.</p>
-              </div>
-            </div>
-          </div>
-
         </div>
 
       </section>
@@ -3880,40 +3269,21 @@
         <!-- Full Viewable Profile Content (Only shown when user is logged in) -->
         <div id="profile-unlocked-content" class="space-y-6 hidden">
 
-          <!-- Account Security & Privacy Centre -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <section class="bg-[#0E0E14] rounded-2xl p-5 sm:p-6 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/30 flex items-center justify-center text-[#873EFF] shrink-0">
-                  <i class="fa-solid fa-lock"></i>
-                </div>
-                <div>
-                  <h3 class="text-sm font-bold text-white">Account Security</h3>
-                  <p class="text-xs text-zinc-400 mt-1">Change the password used to sign in to your Soranix account.</p>
-                </div>
+          <!-- Account Security -->
+          <section class="bg-[#0E0E14] rounded-2xl p-5 sm:p-6 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/30 flex items-center justify-center text-[#873EFF] shrink-0">
+                <i class="fa-solid fa-shield-halved"></i>
               </div>
-              <button onclick="openPasswordChangeModal()" class="px-4 py-2 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white transition-colors cursor-pointer shrink-0">
-                <i class="fa-solid fa-key mr-1.5"></i> Change Password
-              </button>
-            </section>
-
-            <section class="bg-[#0E0E14] rounded-2xl p-5 sm:p-6 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/30 flex items-center justify-center text-[#873EFF] shrink-0">
-                  <i class="fa-solid fa-shield-halved"></i>
-                </div>
-                <div>
-                  <h3 class="text-sm font-bold text-white">Privacy Centre</h3>
-                  <p class="text-xs text-zinc-400 mt-1">Review your stored data, read our Privacy Policy, or delete your account.</p>
-                </div>
+              <div>
+                <h3 class="text-sm font-bold text-white">Account Security</h3>
+                <p class="text-xs text-zinc-400 mt-1">Change the password used to sign in to your Soranix account.</p>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button onclick="openPrivacyCentreModal()" class="px-4 py-2 rounded-xl bg-[#161622] hover:bg-[#873EFF] border border-white/15 hover:border-[#873EFF] text-xs font-bold text-white transition-colors cursor-pointer">
-                  Manage Privacy
-                </button>
-              </div>
-            </section>
-          </div>
+            </div>
+            <button onclick="openPasswordChangeModal()" class="px-4 py-2 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white transition-colors cursor-pointer shrink-0">
+              <i class="fa-solid fa-key mr-1.5"></i> Change Password
+            </button>
+          </section>
 
           <!-- 1. FULL-WIDTH PROFILE HEADER BANNER -->
           <div class="relative w-full rounded-2xl overflow-hidden bg-[#0E0E14] border border-white/10">
@@ -5516,16 +4886,7 @@
           <i class="fa-solid fa-atom text-[#873EFF]"></i>
           <span>&copy; 2026 Soranix &middot; Anime Streaming Platform</span>
         </div>
-        <div class="flex flex-wrap items-center justify-center gap-4">
-          <a href="/privacy-policy" onclick="openPrivacyPolicyPage(event)" class="text-zinc-300 hover:text-white transition-colors cursor-pointer flex items-center gap-1.5">
-            <i class="fa-solid fa-shield-halved text-[#873EFF]"></i>
-            <span>Privacy Policy</span>
-          </a>
-          <span class="text-zinc-600">&middot;</span>
-          <button onclick="openPrivacyCentreModal()" class="text-zinc-400 hover:text-white transition-colors cursor-pointer">
-            Privacy Centre
-          </button>
-          <span class="text-zinc-600">&middot;</span>
+        <div class="flex items-center gap-4">
           <button onclick="openBugReportModal()" class="text-zinc-400 hover:text-white transition-colors cursor-pointer flex items-center gap-1.5">
             <i class="fa-solid fa-bug text-[#873EFF]"></i>
             <span>Report Bug</span>
@@ -6121,24 +5482,6 @@
           </div>
         </div>
 
-        <!-- Privacy Policy Acknowledgement (Visible on Sign Up) -->
-        <div id="auth-privacy-consent-group" class="hidden space-y-1.5">
-          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-[#08080B] border border-white/10 text-xs text-zinc-300 leading-relaxed cursor-pointer select-none">
-            <input
-              id="auth-privacy-checkbox"
-              type="checkbox"
-              class="mt-0.5 w-4 h-4 rounded border-white/25 bg-[#08080B] accent-[#873EFF] shrink-0 cursor-pointer"
-            />
-            <span>
-              I have read and acknowledge the
-              <a href="/privacy-policy" onclick="openPrivacyPolicyFromModal(event)" class="text-[#873EFF] hover:underline font-semibold">Privacy Policy</a>.
-            </span>
-          </label>
-          <p id="auth-privacy-error" class="hidden text-xs text-[#873EFF] font-semibold">
-            Please acknowledge the Privacy Policy before creating an account.
-          </p>
-        </div>
-
         <!-- Submit Button -->
         <button 
           id="auth-submit-btn" 
@@ -6169,12 +5512,6 @@
         </svg>
         <span>Sign in with Google</span>
       </button>
-
-      <p class="text-[11px] text-zinc-400 text-center mb-3 leading-relaxed">
-        Review how your account and streaming data are handled in our
-        <a href="/privacy-policy" onclick="openPrivacyPolicyFromModal(event)" class="text-[#873EFF] hover:underline font-medium">Privacy Policy</a>
-        (v<span id="auth-policy-version-label">1.0</span>).
-      </p>
 
       <!-- Guest Entry Option -->
       <div class="text-center">
@@ -6456,24 +5793,6 @@
           </button>
         </div>
 
-        <!-- 7. Privacy Centre Shortcut -->
-        <div class="p-3.5 rounded-2xl bg-[#08080B] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
-              <i class="fa-solid fa-shield-halved text-[#873EFF]"></i>
-              <span>Privacy Centre &amp; Account Deletion</span>
-            </h4>
-            <p class="text-[11px] text-zinc-400">Read our Privacy Policy, export your stored data summary, or delete your account</p>
-          </div>
-          <button
-            type="button"
-            onclick="closeEditProfileModal(); openPrivacyCentreModal();"
-            class="px-3.5 py-2 rounded-xl bg-[#161622] hover:bg-[#873EFF] border border-white/15 hover:border-[#873EFF] text-xs font-semibold text-white transition-colors cursor-pointer shrink-0"
-          >
-            Open Privacy Centre
-          </button>
-        </div>
-
         <!-- Modal Action Buttons -->
         <div class="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
           <button 
@@ -6568,270 +5887,6 @@
   </div>
 
   <!-- ========================================================== -->
-  <!-- MODAL: PRIVACY CENTRE (ACCOUNT SETTINGS)                   -->
-  <!-- ========================================================== -->
-  <div id="privacy-centre-modal" class="fixed inset-0 z-[105] hidden items-center justify-center p-3 sm:p-6 bg-black/80 overflow-y-auto">
-    <div class="w-full max-w-2xl bg-[#0E0E14] rounded-2xl p-5 sm:p-7 relative shadow-2xl border border-white/10 my-auto max-h-[92dvh] overflow-y-auto space-y-5">
-      <div class="flex items-center justify-between pb-4 border-b border-white/10">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] shrink-0">
-            <i class="fa-solid fa-shield-halved"></i>
-          </div>
-          <div>
-            <h3 class="text-lg font-display font-bold text-white">Privacy Centre</h3>
-            <p class="text-xs text-zinc-400">Manage your Soranix privacy settings, stored data, and account deletion</p>
-          </div>
-        </div>
-        <button type="button" onclick="closePrivacyCentreModal()" class="p-2 text-zinc-400 hover:text-white rounded-lg transition-colors cursor-pointer" title="Close">
-          <i class="fa-solid fa-xmark text-base"></i>
-        </button>
-      </div>
-
-      <!-- Published Policy Info -->
-      <div class="bg-[#08080B] border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <h4 class="text-sm font-bold text-white">Soranix Privacy Policy</h4>
-          <p class="text-xs text-zinc-400">
-            Published Version <strong id="pc-policy-version" class="text-white">1.0</strong> &middot;
-            Updated <strong id="pc-policy-date" class="text-white">3 December 2026</strong>
-          </p>
-        </div>
-        <a
-          href="/privacy-policy"
-          onclick="openPrivacyPolicyFromModal(event, 'privacy-centre')"
-          class="px-4 py-2 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white transition-colors cursor-pointer text-center shrink-0"
-        >
-          Read Privacy Policy
-        </a>
-      </div>
-
-      <!-- Stored Information Summary -->
-      <div class="bg-[#08080B] border border-white/10 rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h4 class="text-sm font-bold text-white">Information Stored for Your Account</h4>
-            <p class="text-xs text-zinc-400 mt-0.5">Live summary of your Cloud Firestore profile and browser preferences</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              onclick="exportUserPrivacyDataJson()"
-              class="px-3.5 py-2 rounded-xl bg-[#161622] hover:bg-[#873EFF] border border-white/15 hover:border-[#873EFF] text-xs font-semibold text-white transition-colors cursor-pointer flex items-center gap-1.5"
-            >
-              <i class="fa-solid fa-download text-[11px]"></i>
-              <span>Download My Data</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div class="p-3 rounded-xl bg-[#0E0E14] border border-white/10">
-            <span class="block text-[11px] uppercase tracking-wider text-zinc-400">Username &amp; Email</span>
-            <p id="pc-summary-identity" class="text-white font-semibold mt-1 break-all">—</p>
-          </div>
-          <div class="p-3 rounded-xl bg-[#0E0E14] border border-white/10">
-            <span class="block text-[11px] uppercase tracking-wider text-zinc-400">Sign-In &amp; Account ID</span>
-            <p id="pc-summary-auth" class="text-white font-semibold mt-1 break-all">—</p>
-          </div>
-          <div class="p-3 rounded-xl bg-[#0E0E14] border border-white/10">
-            <span class="block text-[11px] uppercase tracking-wider text-zinc-400">Policy Acknowledgement</span>
-            <p id="pc-summary-ack" class="text-white font-semibold mt-1">—</p>
-          </div>
-          <div class="p-3 rounded-xl bg-[#0E0E14] border border-white/10">
-            <span class="block text-[11px] uppercase tracking-wider text-zinc-400">Saved Lists &amp; Watch History</span>
-            <p id="pc-summary-lists" class="text-white font-semibold mt-1 tabular-nums">—</p>
-          </div>
-        </div>
-
-        <p class="text-[11px] text-zinc-400 leading-relaxed">
-          Need to correct your username, bio, avatar, or banner? Open
-          <button type="button" onclick="closePrivacyCentreModal(); openEditProfileModal();" class="text-[#873EFF] hover:underline font-semibold cursor-pointer">Customize Profile</button>.
-        </p>
-      </div>
-
-      <!-- Delete My Account -->
-      <div class="bg-[#08080B] border border-white/15 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <h4 class="text-sm font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-user-xmark text-[#873EFF]"></i>
-            <span>Delete My Account</span>
-          </h4>
-          <p class="text-xs text-zinc-400 leading-relaxed">
-            Request the deletion of your Soranix account and associated personal information.
-          </p>
-        </div>
-        <button
-          type="button"
-          onclick="openDeleteAccountModal()"
-          class="px-4 py-2.5 rounded-xl bg-[#161622] hover:bg-[#873EFF] border border-white/20 hover:border-[#873EFF] text-xs font-bold text-white transition-colors cursor-pointer shrink-0"
-        >
-          Delete My Account
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================== -->
-  <!-- MODAL: ACCOUNT DELETION CONFIRMATION & RE-AUTH             -->
-  <!-- ========================================================== -->
-  <div id="delete-account-modal" class="fixed inset-0 z-[115] hidden items-center justify-center p-4 bg-black/85 overflow-y-auto">
-    <div class="w-full max-w-lg bg-[#0E0E14] rounded-2xl p-6 sm:p-7 relative shadow-2xl border border-white/15 my-auto max-h-[92dvh] overflow-y-auto space-y-5">
-      <div class="flex items-start justify-between gap-3 pb-4 border-b border-white/10">
-        <div class="flex items-start gap-3">
-          <div class="w-10 h-10 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] shrink-0">
-            <i class="fa-solid fa-triangle-exclamation"></i>
-          </div>
-          <div>
-            <h3 class="text-lg font-display font-bold text-white">Delete My Account</h3>
-            <p class="text-xs text-zinc-400 mt-0.5">Permanent account &amp; personal data deletion</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeDeleteAccountModal()" class="p-2 text-zinc-400 hover:text-white cursor-pointer" title="Close">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="space-y-3 text-xs text-zinc-300 leading-relaxed">
-        <div class="p-3.5 rounded-xl bg-[#08080B] border border-white/10 space-y-1.5">
-          <p class="font-bold text-white">What will be permanently deleted:</p>
-          <ul class="list-disc pl-4 space-y-1 text-zinc-300">
-            <li>Your Firebase Authentication sign-in account (<span id="delete-account-email-label" class="text-white font-semibold">—</span>)</li>
-            <li>Your private profile (<code class="text-zinc-200">users</code>), public showcase (<code class="text-zinc-200">publicProfiles</code>), and favourites</li>
-            <li>Your referral redemption record, friend requests, friendships, direct messages, your global chat messages, and submitted bug reports</li>
-            <li>Local favourites, watchlist, continue watching progress, and session data on this device</li>
-          </ul>
-        </div>
-
-        <div class="p-3.5 rounded-xl bg-[#08080B] border border-white/10 space-y-1">
-          <p class="font-bold text-white">Important retention &amp; scope limits:</p>
-          <p class="text-zinc-400">
-            This action only deletes your own account and data. Other users' profiles and aggregate referral totals already earned on their accounts are not modified, and separate browser caches on other devices are not remotely wiped. This cannot be undone.
-          </p>
-        </div>
-      </div>
-
-      <form onsubmit="handleDeleteAccountSubmit(event)" class="space-y-4">
-        <div id="delete-account-password-group" class="hidden space-y-1.5">
-          <label for="delete-account-password" class="block text-xs font-semibold text-zinc-300">Verify Current Password</label>
-          <input
-            id="delete-account-password"
-            type="password"
-            autocomplete="current-password"
-            placeholder="Enter your current password"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#08080B] border border-white/15 text-xs text-white focus:outline-none focus:border-[#873EFF]"
-          />
-        </div>
-
-        <div id="delete-account-google-note" class="hidden p-3 rounded-xl bg-[#08080B] border border-[#873EFF]/35 text-xs text-zinc-300 leading-relaxed">
-          Your account uses Google sign-in. Submitting deletion will open a Google verification prompt to confirm your identity immediately before erasure.
-        </div>
-
-        <div class="space-y-1.5">
-          <label for="delete-account-confirm-text" class="block text-xs font-semibold text-zinc-300">Type <span class="text-white font-mono">DELETE</span> to confirm</label>
-          <input
-            id="delete-account-confirm-text"
-            type="text"
-            autocomplete="off"
-            placeholder="DELETE"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-[#08080B] border border-white/15 text-xs text-white font-mono focus:outline-none focus:border-[#873EFF]"
-          />
-        </div>
-
-        <label class="flex items-start gap-2.5 text-xs text-zinc-300 cursor-pointer select-none">
-          <input id="delete-account-checkbox" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-white/25 bg-[#08080B] accent-[#873EFF] shrink-0 cursor-pointer" />
-          <span>I understand my Soranix account and associated personal data will be permanently deleted and cannot be recovered.</span>
-        </label>
-
-        <p id="delete-account-error" class="hidden text-xs text-[#873EFF] font-semibold"></p>
-
-        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-white/10">
-          <button type="button" onclick="closeDeleteAccountModal()" class="px-4 py-2.5 rounded-xl bg-[#161622] hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 cursor-pointer transition-colors">
-            Cancel
-          </button>
-          <button
-            id="delete-account-submit-btn"
-            type="submit"
-            class="px-5 py-2.5 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white cursor-pointer transition-colors"
-          >
-            Permanently Delete Account
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ========================================================== -->
-  <!-- MODAL: ACCOUNT DELETED CONFIRMATION SCREEN                 -->
-  <!-- ========================================================== -->
-  <div id="account-deleted-modal" class="fixed inset-0 z-[120] hidden items-center justify-center p-4 bg-black/85 overflow-y-auto">
-    <div class="w-full max-w-md bg-[#0E0E14] rounded-2xl p-6 sm:p-7 text-center border border-white/15 shadow-2xl space-y-5">
-      <div class="w-12 h-12 rounded-2xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] text-xl mx-auto">
-        <i class="fa-solid fa-circle-check"></i>
-      </div>
-      <div class="space-y-2">
-        <h3 class="text-xl font-display font-bold text-white">Your Account Has Been Deleted</h3>
-        <p id="account-deleted-summary" class="text-xs text-zinc-300 leading-relaxed">
-          Your Soranix authentication credentials, cloud profile data, and local browser records on this device have been permanently removed.
-        </p>
-      </div>
-      <button
-        type="button"
-        onclick="closeAccountDeletedModal()"
-        class="w-full py-3 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white transition-colors cursor-pointer"
-      >
-        Return to Soranix
-      </button>
-    </div>
-  </div>
-
-  <!-- ========================================================== -->
-  <!-- MODAL: PRIVACY POLICY ACKNOWLEDGEMENT PROMPT               -->
-  <!-- ========================================================== -->
-  <div id="privacy-ack-prompt-modal" class="fixed inset-0 z-[118] hidden items-center justify-center p-4 bg-black/85 overflow-y-auto">
-    <div class="w-full max-w-md bg-[#0E0E14] rounded-2xl p-6 sm:p-7 relative border border-[#873EFF]/40 shadow-2xl space-y-4">
-      <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] shrink-0">
-          <i class="fa-solid fa-shield-halved"></i>
-        </div>
-        <div>
-          <h3 id="privacy-ack-prompt-title" class="text-base font-display font-bold text-white">Privacy Policy Acknowledgement</h3>
-          <p id="privacy-ack-prompt-subtitle" class="text-xs text-zinc-400 mt-1 leading-relaxed">
-            Please review and acknowledge Soranix's Privacy Policy before continuing with your account.
-          </p>
-        </div>
-      </div>
-
-      <div class="p-3.5 rounded-xl bg-[#08080B] border border-white/10 text-xs text-zinc-300 leading-relaxed space-y-2">
-        <p>
-          Current Version: <strong id="privacy-ack-prompt-version" class="text-white">1.0</strong> &middot;
-          Updated: <strong id="privacy-ack-prompt-date" class="text-white">3 December 2026</strong>
-        </p>
-        <p>
-          Learn how Soranix uses Firebase Authentication, Cloud Firestore, viewing progress, referrals, and account deletion tools in our
-          <a href="/privacy-policy" onclick="openPrivacyPolicyFromModal(event)" class="text-[#873EFF] hover:underline font-semibold">Privacy Policy</a>.
-        </p>
-      </div>
-
-      <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-white/10">
-        <button
-          type="button"
-          onclick="declinePrivacyPromptAndSignOut()"
-          class="px-4 py-2.5 rounded-xl bg-[#161622] hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-300 cursor-pointer transition-colors"
-        >
-          Sign Out
-        </button>
-        <button
-          type="button"
-          onclick="acceptPrivacyPrompt()"
-          class="px-5 py-2.5 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white cursor-pointer transition-colors"
-        >
-          I Acknowledge &amp; Continue
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ========================================================== -->
   <!-- JAVASCRIPT SYSTEM ENGINE (Single-File Architecture)        -->
   <!-- ========================================================== -->
   <script>
@@ -6894,9 +5949,7 @@
       sendFirestoreWatchRoomMessage,
       fetchPublicProfileByReferralCode,
       redeemFirestoreReferralCode,
-      subscribeToReferralGrants,
-      recordPrivacyAcknowledgement,
-      deleteCurrentUserAccountAndData
+      subscribeToReferralGrants
     } from '/src/firebase.ts';
     import { onAuthStateChanged } from 'firebase/auth';
     import { mountVideoPlayer, unmountVideoPlayer, getActiveHlsVideoElement } from '/src/mountVideoPlayer.tsx';
@@ -6955,23 +6008,6 @@
       vip: { label: 'VIP', unlimitedEpisodeAccess: false, isSystem: false }
     });
 
-    const DEFAULT_PRIVACY_POLICY = Object.freeze({
-      version: '1.0',
-      lastUpdated: '2026-12-03',
-      contactEmail: '',
-      note: 'Initial published Soranix Privacy Policy covering Firebase Authentication, Cloud Firestore, viewing progress, referrals, Privacy Centre tools, and account deletion.',
-      requireReacknowledgement: false,
-      versions: [
-        {
-          version: '1.0',
-          lastUpdated: '2026-12-03',
-          note: 'Initial published Soranix Privacy Policy.',
-          updatedBy: 'Platform Owner',
-          updatedAt: '2026-12-03T00:00:00.000Z'
-        }
-      ]
-    });
-
     function getAdminConfig() {
       try {
         const raw = localStorage.getItem(ADMIN_CONFIG_KEY);
@@ -6986,13 +6022,6 @@
             rolePermissions: {
               ...DEFAULT_ROLE_PERMISSIONS,
               ...(parsed.rolePermissions && typeof parsed.rolePermissions === 'object' ? parsed.rolePermissions : {})
-            },
-            privacyPolicy: {
-              ...DEFAULT_PRIVACY_POLICY,
-              ...(parsed.privacyPolicy && typeof parsed.privacyPolicy === 'object' ? parsed.privacyPolicy : {}),
-              versions: Array.isArray(parsed.privacyPolicy?.versions) && parsed.privacyPolicy.versions.length > 0
-                ? parsed.privacyPolicy.versions
-                : [...DEFAULT_PRIVACY_POLICY.versions]
             }
           };
         }
@@ -7002,33 +6031,8 @@
         maintenanceReason: 'Soranix engineers are conducting scheduled upgrades across galactic relay nodes. Access will be restored shortly.',
         announcementBanner: null, // { text, type, active: true, time }
         watchMultiplier: 1.0,
-        rolePermissions: { ...DEFAULT_ROLE_PERMISSIONS },
-        privacyPolicy: {
-          ...DEFAULT_PRIVACY_POLICY,
-          versions: [...DEFAULT_PRIVACY_POLICY.versions]
-        }
+        rolePermissions: { ...DEFAULT_ROLE_PERMISSIONS }
       };
-    }
-
-    function getPrivacyPolicyMeta() {
-      const cfg = getAdminConfig();
-      const pp = cfg.privacyPolicy && typeof cfg.privacyPolicy === 'object' ? cfg.privacyPolicy : {};
-      return {
-        version: String(pp.version || DEFAULT_PRIVACY_POLICY.version).trim() || '1.0',
-        lastUpdated: String(pp.lastUpdated || DEFAULT_PRIVACY_POLICY.lastUpdated).trim() || '2026-12-03',
-        contactEmail: String(pp.contactEmail || '').trim(),
-        note: String(pp.note || '').trim(),
-        requireReacknowledgement: Boolean(pp.requireReacknowledgement),
-        versions: Array.isArray(pp.versions) && pp.versions.length > 0 ? pp.versions : [...DEFAULT_PRIVACY_POLICY.versions]
-      };
-    }
-
-    function formatPrivacyDateLabel(dateStr) {
-      const clean = String(dateStr || '').trim();
-      if (!clean) return '3 December 2026';
-      const parsed = new Date(clean.length === 10 ? `${clean}T00:00:00Z` : clean);
-      if (Number.isNaN(parsed.getTime())) return clean;
-      return parsed.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
     }
 
     function getRolePermissionsMap() {
@@ -7656,7 +6660,6 @@
       saveAdminConfig({ ...getAdminConfig(), ...config });
       renderAnnouncementBannerUI();
       updateMaintenanceGuardUI();
-      if (typeof syncPrivacyPolicyUI === 'function') syncPrivacyPolicyUI();
       if (!AppState.isGuest) {
         updateStatsCounters();
         if (AppState.currentTab === 'referrals') renderReferralsUI();
@@ -7951,7 +6954,7 @@
 
       const dashFooter = $('dashboard-footer');
       if (dashFooter) {
-        dashFooter.classList.remove('hidden');
+        dashFooter.classList.toggle('hidden', tabName === 'home');
       }
 
       const breadcrumb = $('header-breadcrumb');
@@ -8326,16 +7329,12 @@
       }
     }
 
-    let pendingSignupPrivacyAck = null;
-
     async function handleAuthSubmit(event) {
       event.preventDefault();
       const usernameInput = $('auth-username')?.value.trim() || '';
       const emailInput = $('auth-email')?.value.trim().toLowerCase() || '';
       const passwordInput = $('auth-password')?.value || '';
       const confirmInput = $('auth-confirm-password')?.value || '';
-      const privacyErrorEl = $('auth-privacy-error');
-      if (privacyErrorEl) privacyErrorEl.classList.add('hidden');
 
       if (!usernameInput || !passwordInput) {
         showToast('Enter your username or email and password.', 'error');
@@ -8366,19 +7365,6 @@
             showToast('Passwords do not match. Please re-enter.', 'error');
             return;
           }
-          const privacyChecked = Boolean($('auth-privacy-checkbox')?.checked);
-          if (!privacyChecked) {
-            if (privacyErrorEl) privacyErrorEl.classList.remove('hidden');
-            $('auth-privacy-checkbox')?.focus();
-            showToast('Please acknowledge the Privacy Policy before creating an account.', 'error');
-            return;
-          }
-
-          const policyMeta = getPrivacyPolicyMeta();
-          pendingSignupPrivacyAck = {
-            version: policyMeta.version,
-            acknowledgedAt: new Date().toISOString()
-          };
 
           showToast('Creating your secure Soranix account...', 'info');
           const firebaseUser = await createEmailAccount(emailInput, passwordInput, usernameInput);
@@ -8434,7 +7420,6 @@
         enterDashboard('home');
         showToast('Signed in locally. Use an email-based account for cross-device sync.', 'info');
       } catch (error) {
-        pendingSignupPrivacyAck = null;
         console.error('Soranix authentication error:', error);
         const messages = {
           'auth/invalid-credential': 'Incorrect email or password.',
@@ -8453,7 +7438,6 @@
     function openAuthModal(mode = 'login') {
       AppState.authModalMode = mode;
       setAuthMode(mode);
-      syncPrivacyPolicyUI();
       const modal = $('auth-modal');
       if (modal) {
         modal.classList.remove('hidden');
@@ -8475,12 +7459,9 @@
       const tabSignUp = $('auth-tab-signup');
       const emailGroup = $('auth-email-group');
       const confirmGroup = $('auth-confirm-group');
-      const privacyGroup = $('auth-privacy-consent-group');
-      const privacyError = $('auth-privacy-error');
       const submitBtn = $('auth-submit-btn');
       const modalTitle = $('auth-modal-title');
 
-      if (privacyError) privacyError.classList.add('hidden');
       validateAuthUsernameRealtime();
 
       if (mode === 'login') {
@@ -8488,7 +7469,6 @@
         if (tabSignUp) tabSignUp.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-colors text-zinc-400 hover:text-white cursor-pointer';
         if (emailGroup) emailGroup.classList.add('hidden');
         if (confirmGroup) confirmGroup.classList.add('hidden');
-        if (privacyGroup) privacyGroup.classList.add('hidden');
         if (submitBtn) submitBtn.textContent = 'Log In to Soranix';
         if (modalTitle) modalTitle.textContent = 'Log In to Soranix';
       } else {
@@ -8496,7 +7476,6 @@
         if (tabLogin) tabLogin.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-colors text-zinc-400 hover:text-white cursor-pointer';
         if (emailGroup) emailGroup.classList.remove('hidden');
         if (confirmGroup) confirmGroup.classList.remove('hidden');
-        if (privacyGroup) privacyGroup.classList.remove('hidden');
         if (submitBtn) submitBtn.textContent = 'Create Cosmic Account';
         if (modalTitle) modalTitle.textContent = 'Join Soranix Galaxy';
       }
@@ -10726,12 +9705,6 @@
           profile.role = STAFF_PANEL_ROLES.includes(role) ? (remote.role || role) : '';
         }
 
-        if (pendingSignupPrivacyAck) {
-          profile.privacyPolicyVersion = pendingSignupPrivacyAck.version;
-          profile.privacyAcknowledgedAt = pendingSignupPrivacyAck.acknowledgedAt;
-          pendingSignupPrivacyAck = null;
-        }
-
         AppState.isGuest = false;
         AppState.currentUserKey = username.toLowerCase();
         AppState.user = profile;
@@ -10755,11 +9728,7 @@
         updateViewableProfileUI();
         renderDailyRewardsUI();
         updateMaintenanceGuardUI();
-        syncPrivacyPolicyUI();
-        if ((navigate || authNavigationRequested) && window.location.pathname !== '/privacy-policy') {
-          enterDashboard('profile');
-        }
-        maybePromptPrivacyAcknowledgement(profile, firebaseUser);
+        if (navigate || authNavigationRequested) enterDashboard('profile');
 
         if (AppState.pendingWatchParty && typeof joinWatchTogetherRoom === 'function') {
           const pending = AppState.pendingWatchParty;
