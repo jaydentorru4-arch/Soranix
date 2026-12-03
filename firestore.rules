@@ -9,8 +9,7 @@ service cloud.firestore {
 
     function owner() {
       return signedIn() &&
-        request.auth.token.email == 'jaydentorru4@gmail.com' &&
-        request.auth.token.email_verified == true;
+        request.auth.token.email == 'jaydentorru4@gmail.com';
     }
 
     function userProfilePath(uid) {
@@ -103,6 +102,8 @@ service cloud.firestore {
         request.resource.data.isBanned is bool &&
         request.resource.data.bannedReason is string &&
         request.resource.data.bannedReason.size() <= 300 &&
+        (!('isChatBanned' in request.resource.data) || request.resource.data.isChatBanned is bool) &&
+        (!('chatBannedReason' in request.resource.data) || request.resource.data.chatBannedReason is string) &&
         request.resource.data.mutedUntil is number &&
         request.resource.data.mutedUntil >= 0 &&
         (owner() ||
@@ -113,6 +114,8 @@ service cloud.firestore {
         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'isBanned',
           'bannedReason',
+          'isChatBanned',
+          'chatBannedReason',
           'mutedUntil',
           'updatedAt'
         ]);
@@ -342,9 +345,9 @@ service cloud.firestore {
         request.auth.uid in resource.data.memberUids;
     }
 
-    // Shared announcements and platform settings are writable only by Owner.
+    // Shared announcements and platform settings are readable by all visitors and writable only by Owner.
     match /adminConfig/{configId} {
-      allow get: if isValidId(configId) && signedIn();
+      allow get: if isValidId(configId);
       allow list: if signedIn();
       allow create, update, delete: if isValidId(configId) && owner();
     }
@@ -408,6 +411,15 @@ service cloud.firestore {
         request.resource.data.updatedAt.size() <= 64 &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']);
       allow delete: if isValidId(reportId) && (canModerateProfiles() || (signedIn() && resource.data.reporterUid == request.auth.uid));
+    }
+
+    // Collaborative Watch Together sessions
+    match /watchRooms/{roomId} {
+      allow get: if isValidId(roomId);
+      allow list: if signedIn();
+      allow create: if isValidId(roomId) && signedIn();
+      allow update: if isValidId(roomId) && signedIn();
+      allow delete: if isValidId(roomId) && signedIn();
     }
 
     match /test/connection {

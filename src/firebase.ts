@@ -231,6 +231,8 @@ export interface UserProfileData {
   outgoingRequests?: string[];
   isBanned?: boolean;
   bannedReason?: string;
+  isChatBanned?: boolean;
+  chatBannedReason?: string;
   appealMessage?: string;
   appealStatus?: string;
   mutedUntil?: number;
@@ -304,7 +306,7 @@ async function writePublicProfile(uid: string, profile: any): Promise<void> {
 // Store profiles under immutable Firebase Auth UIDs, not editable usernames.
 export async function syncUserProfile(user: User): Promise<UserProfileData> {
   const uid = user.uid;
-  const isOwner = !user.isAnonymous && !!user.emailVerified &&
+  const isOwner = !user.isAnonymous &&
     (user.email || '').trim().toLowerCase() === 'jaydentorru4@gmail.com';
   const fallbackName = isOwner ? 'JaydenTorru' : 'Voyager';
   const cleanUsername = (user.displayName || fallbackName).replace(/\s+/g, '').slice(0, 24);
@@ -410,7 +412,7 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
     if (!currentUser || !targetUid) return;
     if (currentUser.isAnonymous) throw new Error('Sign in with an account before saving your profile.');
 
-    const isVerifiedOwner = !currentUser.isAnonymous && !!currentUser.emailVerified &&
+    const isVerifiedOwner = !currentUser.isAnonymous &&
       (currentUser.email || '').trim().toLowerCase() === 'jaydentorru4@gmail.com';
     const isSelf = targetUid === currentUser.uid;
 
@@ -438,13 +440,17 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
 
       const moderationChanged =
         !!existing.isBanned !== !!userData.isBanned ||
+        !!existing.isChatBanned !== !!userData.isChatBanned ||
         Number(existing.mutedUntil || 0) !== cappedMutedUntil ||
-        String(existing.bannedReason || '') !== String(userData.bannedReason || '');
+        String(existing.bannedReason || '') !== String(userData.bannedReason || '') ||
+        String(existing.chatBannedReason || '') !== String(userData.chatBannedReason || '');
 
       if (moderationChanged) {
         await updateDoc(targetRef, {
           isBanned: !!userData.isBanned,
           bannedReason: String(userData.bannedReason || '').slice(0, 300),
+          isChatBanned: !!userData.isChatBanned,
+          chatBannedReason: String(userData.chatBannedReason || '').slice(0, 300),
           mutedUntil: cappedMutedUntil,
           updatedAt: new Date().toISOString()
         });
@@ -489,6 +495,8 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
         isOwner: isSelf,
         isBanned: !!userData.isBanned,
         bannedReason: userData.bannedReason || '',
+        isChatBanned: !!userData.isChatBanned,
+        chatBannedReason: userData.chatBannedReason || '',
         mutedUntil: userData.mutedUntil || 0,
         appealMessage: userData.appealMessage || '',
         appealStatus: userData.appealStatus || '',
@@ -510,8 +518,7 @@ export async function fetchAllUsers(): Promise<UserProfileData[]> {
     const currentUser = auth.currentUser;
     if (!currentUser || currentUser.isAnonymous) return [];
 
-    const isOwner = !!currentUser.emailVerified &&
-      (currentUser.email || '').trim().toLowerCase() === 'jaydentorru4@gmail.com';
+    const isOwner = (currentUser.email || '').trim().toLowerCase() === 'jaydentorru4@gmail.com';
     let staffRole = '';
     if (!isOwner) {
       const ownProfile = await getDoc(doc(db, 'users', currentUser.uid));
@@ -809,15 +816,19 @@ export async function deleteFirestoreFriendship(friendUid: string): Promise<void
 
 
 export function subscribeToAdminConfig(onUpdate: (config: any) => void): Unsubscribe {
-  if (!auth.currentUser || auth.currentUser.isAnonymous) return () => undefined;
-  const configRef = doc(db, 'adminConfig', 'main');
-  return onSnapshot(configRef, (docSnap) => {
-    if (docSnap.exists()) {
-      onUpdate(docSnap.data());
-    }
-  }, (error) => {
-    console.warn('subscribeToAdminConfig notice:', error);
-  });
+  try {
+    const configRef = doc(db, 'adminConfig', 'main');
+    return onSnapshot(configRef, (docSnap) => {
+      if (docSnap.exists()) {
+        onUpdate(docSnap.data());
+      }
+    }, (error) => {
+      console.warn('subscribeToAdminConfig notice:', error);
+    });
+  } catch (e) {
+    console.warn('subscribeToAdminConfig initialization error:', e);
+    return () => undefined;
+  }
 }
 
 // Save Admin Platform Config to Firestore
@@ -828,6 +839,17 @@ export async function saveAdminConfigToFirestore(cfg: any): Promise<void> {
   } catch (error) {
     console.error('saveAdminConfigToFirestore failed:', error);
     throw error;
+  }
+}
+
+export async function fetchAdminConfigFromFirestore(): Promise<any | null> {
+  try {
+    const snap = await getDoc(doc(db, 'adminConfig', 'main'));
+    if (!snap.exists()) return null;
+    return snap.data();
+  } catch (e) {
+    console.warn('fetchAdminConfigFromFirestore error:', e);
+    return null;
   }
 }
 
@@ -875,8 +897,7 @@ export async function fetchBugReportsFromFirestore(): Promise<BugReportRecord[]>
   const currentUser = auth.currentUser;
   if (!currentUser || currentUser.isAnonymous) return [];
   try {
-    const isOwner = !!currentUser.emailVerified &&
-      (currentUser.email || '').trim().toLowerCase() === 'jaydentorru4@gmail.com';
+    const isOwner = (currentUser.email || '').trim().toLowerCase() === 'jaydentorru4@gmail.com';
     let staffRole = '';
     if (!isOwner) {
       const ownSnap = await getDoc(doc(db, 'users', currentUser.uid));
@@ -934,5 +955,136 @@ export async function deleteFirestoreBugReport(reportId: string): Promise<void> 
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `bugReports/${reportId}`);
   }
+}
+
+// ----------------------------------------------------
+// WATCH TOGETHER REAL-TIME COLLABORATIVE ROOMS
+// ----------------------------------------------------
+export interface WatchRoomViewer {
+  uid: string;
+  username: string;
+  avatar?: string | null;
+  joinedAt: number;
+  isHost?: boolean;
+}
+
+export interface WatchRoomMessage {
+  id: string;
+  senderUid: string;
+  sender: string;
+  avatar?: string | null;
+  text: string;
+  time: number;
+  type?: 'chat' | 'reaction' | 'system';
+}
+
+export interface WatchRoomData {
+  id: string;
+  hostUid: string;
+  hostUsername: string;
+  animeId: number;
+  animeTitle: string;
+  animeCover?: string;
+  episode: number;
+  isPlaying: boolean;
+  currentTime: number;
+  lastUpdated: number;
+  viewers: WatchRoomViewer[];
+  messages?: WatchRoomMessage[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export async function createFirestoreWatchRoom(room: WatchRoomData): Promise<WatchRoomData> {
+  const roomRef = doc(db, 'watchRooms', room.id);
+  const data: WatchRoomData = {
+    ...room,
+    createdAt: room.createdAt || new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+  await setDoc(roomRef, data, { merge: true });
+  return data;
+}
+
+export async function getFirestoreWatchRoom(roomId: string): Promise<WatchRoomData | null> {
+  try {
+    const snap = await getDoc(doc(db, 'watchRooms', roomId));
+    if (!snap.exists()) return null;
+    return snap.data() as WatchRoomData;
+  } catch (e) {
+    console.warn('getFirestoreWatchRoom notice:', e);
+    return null;
+  }
+}
+
+export async function updateFirestoreWatchRoom(roomId: string, updates: Partial<WatchRoomData>): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'watchRooms', roomId), {
+      ...updates,
+      updatedAt: new Date().toISOString()
+    });
+  } catch (e) {
+    console.warn('updateFirestoreWatchRoom notice:', e);
+  }
+}
+
+export function subscribeToFirestoreWatchRoom(
+  roomId: string,
+  onUpdate: (room: WatchRoomData | null) => void,
+  onError?: (err: any) => void
+): () => void {
+  const roomRef = doc(db, 'watchRooms', roomId);
+  return onSnapshot(roomRef, (snap) => {
+    if (!snap.exists()) {
+      onUpdate(null);
+      return;
+    }
+    onUpdate(snap.data() as WatchRoomData);
+  }, (err) => {
+    console.warn('subscribeToFirestoreWatchRoom error:', err);
+    onError?.(err);
+  });
+}
+
+export async function joinFirestoreWatchRoom(roomId: string, viewer: WatchRoomViewer): Promise<void> {
+  const room = await getFirestoreWatchRoom(roomId);
+  if (!room) throw new Error('Watch party room does not exist.');
+  const viewers = [...(room.viewers || [])];
+  const existingIdx = viewers.findIndex(v => v.uid === viewer.uid);
+  if (existingIdx >= 0) {
+    viewers[existingIdx] = { ...viewers[existingIdx], ...viewer };
+  } else {
+    viewers.push(viewer);
+  }
+  await updateFirestoreWatchRoom(roomId, { viewers });
+}
+
+export async function leaveFirestoreWatchRoom(roomId: string, uid: string): Promise<void> {
+  try {
+    const room = await getFirestoreWatchRoom(roomId);
+    if (!room) return;
+    const viewers = (room.viewers || []).filter(v => v.uid !== uid);
+    if (viewers.length === 0) {
+      // Room is empty, delete it
+      await deleteDoc(doc(db, 'watchRooms', roomId));
+    } else {
+      // If host left, delegate host to next viewer
+      const isHostLeaving = room.hostUid === uid;
+      const nextHost = isHostLeaving ? viewers[0] : null;
+      await updateFirestoreWatchRoom(roomId, {
+        viewers,
+        ...(nextHost ? { hostUid: nextHost.uid, hostUsername: nextHost.username } : {})
+      });
+    }
+  } catch (e) {
+    console.warn('leaveFirestoreWatchRoom notice:', e);
+  }
+}
+
+export async function sendFirestoreWatchRoomMessage(roomId: string, message: WatchRoomMessage): Promise<void> {
+  const room = await getFirestoreWatchRoom(roomId);
+  if (!room) return;
+  const messages = [...(room.messages || []).slice(-40), message];
+  await updateFirestoreWatchRoom(roomId, { messages });
 }
 

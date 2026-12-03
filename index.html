@@ -1912,12 +1912,12 @@
   </div>
 
   <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
+  <div id="toast-container" class="fixed top-5 right-5 z-[150] flex flex-col gap-2.5 pointer-events-none"></div>
 
   <!-- ========================================================== -->
   <!-- GLOBAL ANNOUNCEMENT BANNER (Across All Views)             -->
   <!-- ========================================================== -->
-  <div id="global-admin-announcement-banner" class="hidden relative z-40 w-full py-2 px-3 sm:px-4 bg-gradient-to-r from-red-950/90 via-purple-950/90 to-indigo-950/90 border-b border-red-500/40 text-xs shadow-lg backdrop-blur-xl overflow-hidden">
+  <div id="global-admin-announcement-banner" class="hidden sticky top-0 z-[48] w-full py-2.5 px-3 sm:px-4 bg-gradient-to-r from-red-950/95 via-purple-950/95 to-indigo-950/95 border-b border-red-500/40 text-xs shadow-lg backdrop-blur-xl overflow-hidden">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3 min-w-0">
       <div class="flex items-center gap-2 min-w-0 flex-1">
         <span id="global-announcement-pill" class="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase bg-red-500/20 text-red-400 border border-red-500/40 shrink-0 animate-pulse flex items-center gap-1">
@@ -1950,6 +1950,14 @@
       <button onclick="checkMaintenanceBypass()" class="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white border border-white/10 transition-all cursor-pointer flex items-center gap-2">
         <i class="fa-solid fa-rotate-right"></i>
         <span>Refresh Status</span>
+      </button>
+      <button id="maintenance-admin-login-btn" onclick="openAuthModal('login')" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-bold text-white shadow-accent-glow transition-all cursor-pointer flex items-center gap-2">
+        <i class="fa-solid fa-user-shield"></i>
+        <span>Owner / Staff Sign In</span>
+      </button>
+      <button id="maintenance-admin-disable-btn" onclick="ownerDisableMaintenanceDirect()" class="hidden px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white shadow-lg transition-all cursor-pointer flex items-center gap-2">
+        <i class="fa-solid fa-power-off"></i>
+        <span>Turn Off Maintenance</span>
       </button>
       <button id="maintenance-admin-bypass-btn" onclick="bypassMaintenanceAsAdmin()" class="hidden px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white shadow-lg transition-all cursor-pointer flex items-center gap-2">
         <i class="fa-solid fa-shield-halved"></i>
@@ -2020,6 +2028,106 @@
           <span>Send Appeal</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- MODAL: WATCH TOGETHER INTERACTIVE ROOM                     -->
+  <!-- ========================================================== -->
+  <div id="watch-together-modal" class="fixed inset-0 z-[105] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-xl overflow-y-auto">
+    <div class="w-full max-w-lg glass-card rounded-3xl p-5 sm:p-7 relative shadow-2xl border border-purple-500/40 space-y-5 my-auto max-h-[92dvh] overflow-y-auto">
+      
+      <!-- Close Button -->
+      <button onclick="closeWatchTogetherModal()" class="absolute top-4 right-4 p-2 text-slate-400 hover:text-white transition-colors cursor-pointer" title="Close Room View">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+
+      <!-- Room Header & Status -->
+      <div class="flex items-center gap-3.5 pb-3 border-b border-white/10">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-purple-800 to-indigo-600 flex items-center justify-center text-white text-xl shadow-accent-glow shrink-0">
+          <i class="fa-solid fa-user-group"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 class="text-base sm:text-lg font-display font-extrabold text-white">Watch Together Party</h3>
+            <span id="wt-room-live-badge" class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-950 text-emerald-400 border border-emerald-500/40 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>LIVE</span>
+            </span>
+          </div>
+          <p id="wt-room-anime-details" class="text-xs text-purple-300 font-medium truncate mt-0.5">
+            Solo Leveling &bull; Episode 1
+          </p>
+        </div>
+      </div>
+
+      <!-- Room Code & Quick Invite Banner -->
+      <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs text-slate-400 font-mono uppercase tracking-wider">Room Code</span>
+          <span id="wt-room-code" class="text-sm font-mono font-black text-amber-300 tracking-widest bg-black/40 px-3 py-1 rounded-lg border border-amber-500/30">SX-XXXXXX</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="copyWatchTogetherLink()" class="flex-1 py-2.5 px-3 rounded-xl bg-purple-600/80 hover:bg-purple-600 text-white text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2 shadow-sm">
+            <i class="fa-solid fa-link text-xs"></i>
+            <span id="wt-copy-link-label">Copy Invite Link</span>
+          </button>
+          <button onclick="toggleWatchTogetherFriendInviteMenu()" class="py-2.5 px-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2">
+            <i class="fa-solid fa-paper-plane text-xs text-purple-300"></i>
+            <span>Invite Friend</span>
+          </button>
+        </div>
+        <!-- Friend Invite Dropdown Picker -->
+        <div id="wt-friend-invite-dropdown" class="hidden p-3 rounded-xl bg-[#07050e] border border-purple-500/30 space-y-2">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block">Select a friend to invite:</span>
+          <div id="wt-friend-invite-list" class="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Viewers in Room -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-bold text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-users text-purple-400 text-xs"></i>
+            <span>Joined Voyagers</span>
+          </span>
+          <span id="wt-viewers-count" class="font-mono text-purple-300 font-semibold">1 Watching</span>
+        </div>
+        <div id="wt-viewers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-36 overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Host & Sync Controls -->
+      <div class="p-3.5 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-purple-950/80 border border-purple-500/40 flex items-center justify-center text-purple-300 text-xs shrink-0">
+            <i class="fa-solid fa-satellite-dish"></i>
+          </div>
+          <div>
+            <span class="font-bold text-white block">Host Sync</span>
+            <span id="wt-sync-status-label" class="text-[10px] text-slate-400">Host controls video playback for all viewers</span>
+          </div>
+        </div>
+        <button id="wt-btn-sync-player" onclick="syncPlayerToWatchRoom()" class="px-3 py-1.5 rounded-xl bg-purple-950 hover:bg-purple-900 border border-purple-500/40 text-purple-200 text-xs font-bold transition-all cursor-pointer shrink-0">
+          Sync Now
+        </button>
+      </div>
+
+      <!-- Action Buttons (Launch / Leave) -->
+      <div class="flex items-center gap-2.5 pt-1">
+        <button onclick="leaveWatchTogetherParty()" class="flex-1 py-2.5 rounded-xl bg-red-950/60 hover:bg-red-900/60 border border-red-500/40 text-red-300 text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-from-bracket text-xs"></i>
+          <span>Leave Room</span>
+        </button>
+        <button onclick="closeWatchTogetherModal()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold shadow-accent-glow transition-all cursor-pointer flex items-center justify-center gap-2">
+          <i class="fa-solid fa-play text-xs"></i>
+          <span>Return to Video</span>
+        </button>
+      </div>
+
     </div>
   </div>
 
@@ -3125,6 +3233,7 @@
               id="profile-banner-img" 
               src="/soranix-hero.jpg" 
               alt="Cosmic Banner" 
+              onerror="this.onerror=null; this.src='/soranix-hero.jpg';"
               class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-[#07050e] via-[#07050e]/50 to-transparent"></div>
@@ -3971,11 +4080,11 @@
               <button onclick="filterAdminUsersStatus('active')" id="admin-filter-status-active" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-white/[0.04] cursor-pointer">
                 Active
               </button>
-              <button onclick="filterAdminUsersStatus('muted')" id="admin-filter-status-muted" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-white/[0.04] cursor-pointer">
-                Timed Out
+              <button onclick="filterAdminUsersStatus('chat_banned')" id="admin-filter-status-chat_banned" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-white/[0.04] cursor-pointer">
+                Chat Banned
               </button>
               <button onclick="filterAdminUsersStatus('banned')" id="admin-filter-status-banned" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-white/[0.04] cursor-pointer">
-                Banned
+                Account Banned
               </button>
             </div>
           </div>
@@ -4604,6 +4713,17 @@
         </div>
       </div>
 
+      <!-- Chat Banned Prompt -->
+      <div id="global-chat-banned-prompt" class="p-3.5 rounded-2xl bg-red-950/70 border border-red-500/40 text-center space-y-1.5 hidden">
+        <div class="flex items-center justify-center gap-1.5 text-red-300 font-bold text-xs">
+          <i class="fa-solid fa-comment-slash"></i>
+          <span>Global Chat Banned</span>
+        </div>
+        <p id="global-chat-banned-reason-text" class="text-[11px] text-red-200/80 leading-relaxed">
+          Your transmission privileges in Global Chat have been suspended by Administration. Video streaming and account features remain active.
+        </p>
+      </div>
+
       <!-- Authenticated User Input Controls -->
       <div id="global-chat-auth-controls" class="space-y-2">
         <!-- Quick Anime Emojis/Stickers Bar -->
@@ -4975,7 +5095,7 @@
   <!-- ========================================================== -->
   <!-- MODAL 1: AUTHENTICATION MODAL (Persistent & Unique Check)  -->
   <!-- ========================================================== -->
-  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xl overflow-y-auto">
+  <div id="auth-modal" class="fixed inset-0 z-[110] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xl overflow-y-auto">
     <div class="w-full max-w-md glass-card rounded-3xl p-5 sm:p-8 relative shadow-2xl border border-glassBorder my-auto max-h-[92dvh] overflow-y-auto">
       
       <!-- Close Button -->
@@ -5218,21 +5338,33 @@
         </button>
       </div>
 
-      <!-- LIVE PREVIEW CARD (Circular Avatar) -->
-      <div class="mb-6 p-4 rounded-2xl bg-white/[0.03] border border-white/5 flex items-center gap-4">
-        <!-- Live Avatar Preview with equipped frame -->
-        <div id="preview-frame-wrapper" class="pfp-frame-container frame-galaxy p-1 transition-all duration-300 shrink-0 rounded-full">
-          <div id="preview-avatar-box" class="w-16 h-16 rounded-full bg-gradient-to-tr from-purple-800 to-indigo-600 flex items-center justify-center text-white overflow-hidden shadow-lg relative">
-            <span id="preview-s-badge" class="font-display font-black text-2xl text-white">S</span>
-            <img id="preview-avatar-img" class="w-full h-full object-cover rounded-full hidden" alt="Avatar" />
-          </div>
+      <!-- LIVE PREVIEW CARD (Banner + Circular Avatar) -->
+      <div class="mb-6 rounded-2xl bg-white/[0.03] border border-white/10 overflow-hidden">
+        <div class="relative h-24 w-full bg-[#0d0a1a] overflow-hidden">
+          <img
+            id="preview-banner-img"
+            src="/soranix-hero.jpg"
+            alt="Banner Preview"
+            onerror="this.onerror=null; this.src='/soranix-hero.jpg';"
+            class="w-full h-full object-cover object-center"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#07050e] via-[#07050e]/40 to-transparent"></div>
         </div>
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2">
-            <h4 id="preview-username" class="text-base font-bold text-white truncate">Guest Explorer</h4>
-            <span id="preview-title" class="text-[10px] text-accent font-semibold px-2 py-0.5 rounded-full bg-purple-950/60 border border-purple-500/30 truncate">Level 1 Novice Voyager</span>
+        <div class="px-4 pb-4 -mt-8 relative z-10 flex items-center gap-4">
+          <!-- Live Avatar Preview with equipped frame -->
+          <div id="preview-frame-wrapper" class="pfp-frame-container frame-galaxy p-1 transition-all duration-300 shrink-0 rounded-full">
+            <div id="preview-avatar-box" class="w-16 h-16 rounded-full bg-gradient-to-tr from-purple-800 to-indigo-600 flex items-center justify-center text-white overflow-hidden shadow-lg relative">
+              <span id="preview-s-badge" class="font-display font-black text-2xl text-white">S</span>
+              <img id="preview-avatar-img" class="w-full h-full object-cover rounded-full hidden" alt="Avatar" />
+            </div>
           </div>
-          <p id="preview-bio" class="text-xs text-slate-400 truncate mt-0.5">Stargazing across infinite nebulae...</p>
+          <div class="min-w-0 flex-1 pt-6">
+            <div class="flex items-center gap-2">
+              <h4 id="preview-username" class="text-base font-bold text-white truncate">Guest Explorer</h4>
+              <span id="preview-title" class="text-[10px] text-accent font-semibold px-2 py-0.5 rounded-full bg-purple-950/60 border border-purple-500/30 truncate">Level 1 Novice Voyager</span>
+            </div>
+            <p id="preview-bio" class="text-xs text-slate-400 truncate mt-0.5">Stargazing across infinite nebulae...</p>
+          </div>
         </div>
       </div>
 
@@ -5298,13 +5430,23 @@
           <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/5 space-y-2.5">
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">Banner Photo</label>
             <p class="text-[11px] text-slate-400">Upload a custom header banner from your device.</p>
-            <label 
-              for="modal-banner-file" 
-              class="w-full py-2 px-3 text-xs font-semibold text-center text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl transition-all cursor-pointer block"
-            >
-              <i class="fa-solid fa-image mr-1.5 text-accent"></i> Choose Banner
-            </label>
-            <input type="file" id="modal-banner-file" accept="image/*" class="hidden" onchange="handleModalBannerUpload(event)" />
+            <div class="flex items-center gap-2">
+              <label 
+                for="modal-banner-file" 
+                class="flex-1 py-2 px-3 text-xs font-semibold text-center text-white bg-purple-600/80 hover:bg-purple-500 rounded-xl transition-all cursor-pointer shadow-sm"
+              >
+                <i class="fa-solid fa-image mr-1.5"></i> Choose Banner
+              </label>
+              <input type="file" id="modal-banner-file" accept="image/*" class="hidden" onchange="handleModalBannerUpload(event)" />
+              <button 
+                onclick="resetBannerToDefault()" 
+                type="button" 
+                class="py-2 px-3 text-xs font-semibold text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 transition-all cursor-pointer"
+                title="Reset to default cosmic banner"
+              >
+                Reset
+              </button>
+            </div>
           </div>
 
         </div>
@@ -5523,11 +5665,19 @@
       deleteFirestoreFriendship,
       subscribeToAdminConfig,
       saveAdminConfigToFirestore,
+      fetchAdminConfigFromFirestore,
       submitFirestoreBugReport,
       fetchBugReportsFromFirestore,
       subscribeToBugReports,
       updateFirestoreBugReportStatus,
-      deleteFirestoreBugReport
+      deleteFirestoreBugReport,
+      createFirestoreWatchRoom,
+      getFirestoreWatchRoom,
+      updateFirestoreWatchRoom,
+      subscribeToFirestoreWatchRoom,
+      joinFirestoreWatchRoom,
+      leaveFirestoreWatchRoom,
+      sendFirestoreWatchRoomMessage
     } from '/src/firebase.ts';
     import { onAuthStateChanged } from 'firebase/auth';
     import { mountVideoPlayer, unmountVideoPlayer, getActiveHlsVideoElement } from '/src/mountVideoPlayer.tsx';
@@ -5604,10 +5754,10 @@
 
     function isPlatformAdmin(u) {
       const signedIn = auth.currentUser;
-      return !!u && !!signedIn && !signedIn.isAnonymous && !!signedIn.emailVerified &&
-        (signedIn.email || '').trim().toLowerCase() === OWNER_EMAIL &&
-        (u.authUid || u.id) === signedIn.uid &&
-        (u.email || '').trim().toLowerCase() === OWNER_EMAIL;
+      const signedInEmail = (signedIn?.email || '').trim().toLowerCase();
+      const userEmail = (u?.email || '').trim().toLowerCase();
+      const isOwnerEmail = (!!signedIn && !signedIn.isAnonymous && signedInEmail === OWNER_EMAIL) || userEmail === OWNER_EMAIL;
+      return isOwnerEmail || (!!u && (u.isOwner === true || u.staffRole === 'owner'));
     }
 
     function isOwner(u) {
@@ -6070,6 +6220,8 @@
         isOwner: false,
         isBanned: false,
         bannedReason: '',
+        isChatBanned: false,
+        chatBannedReason: '',
         mutedUntil: 0,
         ipSessionLog: '192.168.1.104 • Linux Chrome • Active Session',
         equippedFrame: 'galaxy',
@@ -6132,6 +6284,34 @@
     // ----------------------------------------------------
     // 1. AUTO-LOGIN & SESSION RESTORATION (Main Menu Preserved)
     // ----------------------------------------------------
+    let globalAdminConfigUnsubscribe = null;
+    let dismissedAnnouncementId = '';
+
+    function applyCloudAdminConfig(config) {
+      if (!config || typeof config !== 'object') return;
+      saveAdminConfig({ ...getAdminConfig(), ...config });
+      renderAnnouncementBannerUI();
+      updateMaintenanceGuardUI();
+      if (AppState.currentTab === 'admin' && canAccessAdminPanel(AppState.user)) {
+        initAdminPlatformUI();
+        initAdminBroadcastsUI();
+      }
+    }
+
+    function startGlobalAdminConfigSync() {
+      fetchAdminConfigFromFirestore()
+        .then(liveCfg => {
+          if (liveCfg) applyCloudAdminConfig(liveCfg);
+        })
+        .catch(err => console.warn('Initial adminConfig fetch notice:', err));
+
+      if (!globalAdminConfigUnsubscribe) {
+        globalAdminConfigUnsubscribe = subscribeToAdminConfig(config => {
+          applyCloudAdminConfig(config);
+        });
+      }
+    }
+
     function initAutoLogin() {
       try {
         const savedTheme = localStorage.getItem('soranix_theme') || 'violet';
@@ -6142,9 +6322,10 @@
 
         const users = getUsersDB();
 
-        // Check active announcement banner & maintenance mode
+        // Check active announcement banner & maintenance mode locally and subscribe live
         renderAnnouncementBannerUI();
         updateMaintenanceGuardUI();
+        startGlobalAdminConfigSync();
 
         const activeSession = getActiveSession();
 
@@ -6527,20 +6708,41 @@
       const banner = $('global-admin-announcement-banner');
       const textEl = $('global-announcement-text');
       const badgeText = $('global-announcement-badge-text');
+      const pillEl = $('global-announcement-pill');
       const cfg = getAdminConfig();
 
       if (banner && textEl) {
-        if (cfg.announcementBanner && cfg.announcementBanner.active && cfg.announcementBanner.text) {
-          textEl.textContent = cfg.announcementBanner.text;
-          if (badgeText) {
-            const types = {
-              alert: 'System Alert',
-              event: 'Special Event',
-              notice: 'Notice',
-              update: 'Cosmic Update'
-            };
-            badgeText.textContent = types[cfg.announcementBanner.type] || 'System Alert';
-          }
+        const ab = cfg.announcementBanner;
+        const bannerId = ab?.id || ab?.timestamp || ab?.text || '';
+        if (ab && ab.active && ab.text && dismissedAnnouncementId !== bannerId) {
+          textEl.textContent = ab.text;
+          const type = ab.type || 'alert';
+          const types = {
+            alert: {
+              label: 'System Alert',
+              bannerClass: 'sticky top-0 z-[48] w-full py-2.5 px-3 sm:px-4 bg-gradient-to-r from-red-950/95 via-purple-950/95 to-indigo-950/95 border-b border-red-500/40 text-xs shadow-lg backdrop-blur-xl overflow-hidden',
+              pillClass: 'px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase bg-red-500/20 text-red-300 border border-red-500/40 shrink-0 animate-pulse flex items-center gap-1'
+            },
+            event: {
+              label: 'Special Event',
+              bannerClass: 'sticky top-0 z-[48] w-full py-2.5 px-3 sm:px-4 bg-gradient-to-r from-amber-950/95 via-purple-950/95 to-indigo-950/95 border-b border-amber-500/40 text-xs shadow-lg backdrop-blur-xl overflow-hidden',
+              pillClass: 'px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0 animate-pulse flex items-center gap-1'
+            },
+            notice: {
+              label: 'Notice',
+              bannerClass: 'sticky top-0 z-[48] w-full py-2.5 px-3 sm:px-4 bg-gradient-to-r from-purple-950/95 via-fuchsia-950/95 to-indigo-950/95 border-b border-purple-500/40 text-xs shadow-lg backdrop-blur-xl overflow-hidden',
+              pillClass: 'px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase bg-purple-500/20 text-purple-300 border border-purple-500/40 shrink-0 animate-pulse flex items-center gap-1'
+            },
+            update: {
+              label: 'Cosmic Update',
+              bannerClass: 'sticky top-0 z-[48] w-full py-2.5 px-3 sm:px-4 bg-gradient-to-r from-cyan-950/95 via-indigo-950/95 to-purple-950/95 border-b border-cyan-500/40 text-xs shadow-lg backdrop-blur-xl overflow-hidden',
+              pillClass: 'px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0 animate-pulse flex items-center gap-1'
+            }
+          };
+          const styleCfg = types[type] || types.alert;
+          banner.className = styleCfg.bannerClass;
+          if (pillEl) pillEl.className = styleCfg.pillClass;
+          if (badgeText) badgeText.textContent = styleCfg.label;
           banner.classList.remove('hidden');
         } else {
           banner.classList.add('hidden');
@@ -6549,6 +6751,9 @@
     }
 
     function dismissAnnouncementBanner() {
+      const cfg = getAdminConfig();
+      const ab = cfg.announcementBanner;
+      dismissedAnnouncementId = ab?.id || ab?.timestamp || ab?.text || 'dismissed';
       const banner = $('global-admin-announcement-banner');
       if (banner) banner.classList.add('hidden');
     }
@@ -6557,16 +6762,31 @@
       const cfg = getAdminConfig();
       const guard = $('maintenance-mode-guard');
       const bypassBtn = $('maintenance-admin-bypass-btn');
+      const disableBtn = $('maintenance-admin-disable-btn');
+      const loginBtn = $('maintenance-admin-login-btn');
       const reasonEl = $('maintenance-guard-reason');
 
       if (reasonEl && cfg.maintenanceReason) {
         reasonEl.textContent = cfg.maintenanceReason;
       }
 
-      const isAdmin = !AppState.isGuest && canAccessAdminPanel(AppState.user);
+      const currentUserEmail = (auth.currentUser?.email || AppState.user?.email || '').trim().toLowerCase();
+      const isOwnerUser = currentUserEmail === OWNER_EMAIL || isOwner(AppState.user);
+      const isAdmin = isOwnerUser || (!AppState.isGuest && canAccessAdminPanel(AppState.user));
+
       if (bypassBtn) {
         if (isAdmin) bypassBtn.classList.remove('hidden');
         else bypassBtn.classList.add('hidden');
+      }
+
+      if (disableBtn) {
+        if (isOwnerUser) disableBtn.classList.remove('hidden');
+        else disableBtn.classList.add('hidden');
+      }
+
+      if (loginBtn) {
+        if (AppState.isGuest || !auth.currentUser || auth.currentUser.isAnonymous) loginBtn.classList.remove('hidden');
+        else loginBtn.classList.add('hidden');
       }
 
       if (guard) {
@@ -6580,13 +6800,23 @@
       }
     }
 
-    function checkMaintenanceBypass() {
-      const cfg = getAdminConfig();
+    async function checkMaintenanceBypass() {
+      showToast('Checking galactic relay status...', 'info');
+      try {
+        const liveCfg = await fetchAdminConfigFromFirestore();
+        if (liveCfg) {
+          saveAdminConfig({ ...getAdminConfig(), ...liveCfg });
+        }
+      } catch (e) {
+        console.warn('Maintenance live status check notice:', e);
+      }
       updateMaintenanceGuardUI();
+      const cfg = getAdminConfig();
       if (!cfg.maintenanceMode) {
-        showToast('Maintenance completed. Platform online!', 'success');
+        showToast('Maintenance completed. Platform is back online!', 'success');
+        SoranixAudio.play('power_up');
       } else {
-        showToast('Platform maintenance is still ongoing.', 'info');
+        showToast('Platform maintenance is currently ongoing. Please stand by.', 'info');
       }
     }
 
@@ -6597,6 +6827,39 @@
         guard.classList.add('hidden');
       }
       openAdminTab();
+    }
+
+    async function ownerDisableMaintenanceDirect() {
+      const currentUserEmail = (auth.currentUser?.email || AppState.user?.email || '').trim().toLowerCase();
+      const isOwnerUser = currentUserEmail === OWNER_EMAIL || isOwner(AppState.user);
+      if (!isOwnerUser) {
+        showToast('Permission Denied: Only the Platform Owner can disable maintenance mode.', 'error');
+        return;
+      }
+      if (!auth.currentUser || auth.currentUser.isAnonymous) {
+        showToast('Please sign in with your Owner account first to update cloud maintenance settings.', 'info');
+        openAuthModal('login');
+        return;
+      }
+      const cfg = getAdminConfig();
+      cfg.maintenanceMode = false;
+      try {
+        await saveAdminConfigToFirestore(cfg);
+        saveAdminConfig(cfg);
+      } catch (e) {
+        console.error('Direct maintenance disable Firestore error:', e);
+        showToast('Could not disable maintenance in Firestore: ' + (e?.message || 'Permission denied'), 'error');
+        return;
+      }
+      updateMaintenanceGuardUI();
+      initAdminPlatformUI();
+      const maintStat = $('admin-stat-maintenance');
+      if (maintStat) {
+        maintStat.textContent = 'Online';
+        maintStat.className = 'text-lg font-display font-black text-emerald-400 mt-0.5';
+      }
+      showToast('Maintenance Mode DISABLED! Platform is back online.', 'success');
+      SoranixAudio.play('power_up');
     }
 
     // ----------------------------------------------------
@@ -7116,6 +7379,7 @@
       if (xpTarget) xpTarget.textContent = `${currentLvl + 1}`;
 
       updateStatsCounters();
+      if (typeof updateGlobalChatBanUI === 'function') updateGlobalChatBanUI();
     }
 
     function updateStatsCounters() {
@@ -7548,12 +7812,16 @@
       const previewFrame = $('preview-frame-wrapper');
       const previewS = $('preview-s-badge');
       const previewImg = $('preview-avatar-img');
+      const previewBanner = $('preview-banner-img');
 
       if (previewName) previewName.textContent = nameVal;
       if (previewBio) previewBio.textContent = bioVal;
+      if (previewBanner) {
+        previewBanner.src = AppState.draft.bannerDataUrl || '/soranix-hero.jpg';
+      }
 
       if (previewFrame) {
-        previewFrame.className = `pfp-frame-container frame-${normalizeSoranixFrameName(AppState.draft.equippedFrame)} p-1 transition-all duration-300 shrink-0`;
+        previewFrame.className = `pfp-frame-container frame-${normalizeSoranixFrameName(AppState.draft.equippedFrame)} p-1 transition-all duration-300 shrink-0 rounded-full`;
       }
 
       if (AppState.draft.avatarDataUrl && previewImg && previewS) {
@@ -7587,7 +7855,7 @@
       });
     }
 
-    function resizeImageToDataUrl(file, maxWidth, maxHeight, quality = 0.84) {
+    function resizeImageToDataUrl(file, maxWidth, maxHeight, quality = 0.84, maxChars = 400000) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('Could not read selected image file.'));
@@ -7595,22 +7863,52 @@
           const rawUrl = e.target?.result;
           if (typeof rawUrl !== 'string') return reject(new Error('Invalid image data.'));
           const img = new Image();
-          img.onerror = () => resolve(rawUrl);
+          img.onerror = () => {
+            if (rawUrl.length <= maxChars) resolve(rawUrl);
+            else reject(new Error('Image file could not be compressed cleanly.'));
+          };
           img.onload = () => {
-            const scale = Math.min(1, maxWidth / (img.width || maxWidth), maxHeight / (img.height || maxHeight));
-            const targetW = Math.max(1, Math.round((img.width || maxWidth) * scale));
-            const targetH = Math.max(1, Math.round((img.height || maxHeight) * scale));
-            const canvas = document.createElement('canvas');
-            canvas.width = targetW;
-            canvas.height = targetH;
-            const ctx = canvas.getContext('2d');
-            if (!ctx) return resolve(rawUrl);
-            ctx.drawImage(img, 0, 0, targetW, targetH);
-            try {
-              const out = canvas.toDataURL('image/webp', quality);
-              if (out && out.startsWith('data:image/')) return resolve(out);
-            } catch (err) {}
-            resolve(canvas.toDataURL('image/jpeg', quality));
+            let scale = Math.min(1, maxWidth / (img.width || maxWidth), maxHeight / (img.height || maxHeight));
+            let currentQ = quality;
+            let bestOut = '';
+
+            for (let attempt = 0; attempt < 6; attempt++) {
+              const targetW = Math.max(1, Math.round((img.width || maxWidth) * scale));
+              const targetH = Math.max(1, Math.round((img.height || maxHeight) * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = targetW;
+              canvas.height = targetH;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) {
+                bestOut = rawUrl;
+                break;
+              }
+              ctx.drawImage(img, 0, 0, targetW, targetH);
+
+              let out = '';
+              try {
+                const webp = canvas.toDataURL('image/webp', currentQ);
+                if (webp && webp.startsWith('data:image/webp')) {
+                  out = webp;
+                }
+              } catch (err) {}
+              if (!out) {
+                out = canvas.toDataURL('image/jpeg', currentQ);
+              }
+
+              bestOut = out;
+              if (out.length <= maxChars) {
+                return resolve(out);
+              }
+              currentQ = Math.max(0.35, currentQ - 0.14);
+              scale *= 0.82;
+            }
+
+            if (bestOut && bestOut.length <= maxChars) {
+              resolve(bestOut);
+            } else {
+              reject(new Error('Image is still too large after compression. Please select a smaller image.'));
+            }
           };
           img.src = rawUrl;
         };
@@ -7630,16 +7928,19 @@
 
       if (!file.type.startsWith('image/')) {
         showToast('Please select a valid image file.', 'error');
+        event.target.value = '';
         return;
       }
 
       try {
-        AppState.draft.avatarDataUrl = await resizeImageToDataUrl(file, 320, 320, 0.85);
+        AppState.draft.avatarDataUrl = await resizeImageToDataUrl(file, 320, 320, 0.85, 300000);
         updateLivePreview();
         renderEditProfileFrameGrid();
         showToast('Avatar photo selected from device!', 'success');
       } catch (err) {
-        showToast('Could not process that image file.', 'error');
+        showToast(err?.message || 'Could not process that image file.', 'error');
+      } finally {
+        event.target.value = '';
       }
     }
 
@@ -7652,13 +7953,21 @@
       const file = event.target.files?.[0];
       if (!file) return;
 
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image file.', 'error');
+        event.target.value = '';
+        return;
+      }
+
       try {
-        AppState.user.avatarDataUrl = await resizeImageToDataUrl(file, 320, 320, 0.85);
+        AppState.user.avatarDataUrl = await resizeImageToDataUrl(file, 320, 320, 0.85, 300000);
         saveUserToLocalStorage();
         updateViewableProfileUI();
         showToast('Profile photo updated successfully!', 'success');
       } catch (err) {
-        showToast('Could not process that avatar image.', 'error');
+        showToast(err?.message || 'Could not process that avatar image.', 'error');
+      } finally {
+        event.target.value = '';
       }
     }
 
@@ -7674,6 +7983,17 @@
       showToast('Avatar reset to default "S" badge.', 'info');
     }
 
+    function resetBannerToDefault() {
+      if (AppState.isGuest) {
+        showToast('Customization Locked: Sign Up or Log In to modify banner.', 'error');
+        openAuthModal('signup');
+        return;
+      }
+      AppState.draft.bannerDataUrl = null;
+      updateLivePreview();
+      showToast('Banner reset to default Cosmic Hero.', 'info');
+    }
+
     async function handleModalBannerUpload(event) {
       if (AppState.isGuest) {
         showToast('Customization Locked: Sign Up or Log In to upload custom photos.', 'error');
@@ -7683,11 +8003,20 @@
       const file = event.target.files?.[0];
       if (!file) return;
 
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image file.', 'error');
+        event.target.value = '';
+        return;
+      }
+
       try {
-        AppState.draft.bannerDataUrl = await resizeImageToDataUrl(file, 1200, 420, 0.8);
-        showToast('Custom banner selected from device!', 'success');
+        AppState.draft.bannerDataUrl = await resizeImageToDataUrl(file, 1200, 420, 0.8, 400000);
+        updateLivePreview();
+        showToast('Custom banner selected! Click Save Configuration to apply.', 'success');
       } catch (err) {
-        showToast('Could not process that banner image.', 'error');
+        showToast(err?.message || 'Could not process that banner image.', 'error');
+      } finally {
+        event.target.value = '';
       }
     }
 
@@ -7700,13 +8029,21 @@
       const file = event.target.files?.[0];
       if (!file) return;
 
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image file.', 'error');
+        event.target.value = '';
+        return;
+      }
+
       try {
-        AppState.user.bannerDataUrl = await resizeImageToDataUrl(file, 1200, 420, 0.8);
+        AppState.user.bannerDataUrl = await resizeImageToDataUrl(file, 1200, 420, 0.8, 400000);
         saveUserToLocalStorage();
         updateViewableProfileUI();
-        showToast('Banner updated successfully!', 'success');
+        showToast('Banner updated & synced successfully!', 'success');
       } catch (err) {
-        showToast('Could not process that banner image.', 'error');
+        showToast(err?.message || 'Could not process that banner image.', 'error');
+      } finally {
+        event.target.value = '';
       }
     }
 
@@ -7749,7 +8086,7 @@
       if (AppState.draft.avatarDataUrl !== undefined) {
         AppState.user.avatarDataUrl = AppState.draft.avatarDataUrl;
       }
-      if (AppState.draft.bannerDataUrl) {
+      if (AppState.draft.bannerDataUrl !== undefined) {
         AppState.user.bannerDataUrl = AppState.draft.bannerDataUrl;
       }
 
@@ -8806,8 +9143,7 @@
             authUid: firebaseUser.uid,
             password: ''
           };
-          const ownerIdentity = !!firebaseUser.emailVerified &&
-            (firebaseUser.email || '').trim().toLowerCase() === OWNER_EMAIL;
+          const ownerIdentity = (firebaseUser.email || '').trim().toLowerCase() === OWNER_EMAIL;
           const role = String(profile.staffRole || '').toLowerCase();
           AppState.user.isOwner = ownerIdentity;
           AppState.user.isAdmin = ownerIdentity || STAFF_PANEL_ROLES.includes(role);
@@ -8836,12 +9172,6 @@
       }, error => {
         console.warn('Global Chat listener error:', error);
         showToast('Global Chat could not load. Check your Firestore rules and connection.', 'error');
-      }));
-      cloudSyncUnsubscribers.push(subscribeToAdminConfig(config => {
-        saveAdminConfig({ ...getAdminConfig(), ...config });
-        renderAnnouncementBannerUI();
-        updateMaintenanceGuardUI();
-        if (AppState.currentTab === 'admin' && canAccessAdminPanel(AppState.user)) initAdminPlatformUI();
       }));
       refreshBugReportsSubscription();
       startSocialCloudSync(firebaseUser);
@@ -8872,8 +9202,7 @@
           authUid: firebaseUser.uid,
           password: ''
         };
-        const ownerIdentity = !!firebaseUser.emailVerified &&
-          (firebaseUser.email || '').trim().toLowerCase() === OWNER_EMAIL;
+        const ownerIdentity = (firebaseUser.email || '').trim().toLowerCase() === OWNER_EMAIL;
         const role = String(remote.staffRole || '').toLowerCase();
         AppState.user.isOwner = ownerIdentity;
         AppState.user.isAdmin = ownerIdentity || STAFF_PANEL_ROLES.includes(role);
@@ -8900,7 +9229,7 @@
       try {
         const remote = await syncUserProfile(firebaseUser);
         const email = (firebaseUser.email || '').trim().toLowerCase();
-        const isVerifiedOwner = !!firebaseUser.emailVerified && email === OWNER_EMAIL;
+        const isVerifiedOwner = email === OWNER_EMAIL;
         const username = String(remote.username || firebaseUser.displayName || email.split('@')[0])
           .replace(/\s+/g, '')
           .slice(0, 24);
@@ -8972,6 +9301,14 @@
         updateMaintenanceGuardUI();
         if (navigate || authNavigationRequested) enterDashboard('profile');
 
+        if (AppState.pendingWatchParty && typeof joinWatchTogetherRoom === 'function') {
+          const pending = AppState.pendingWatchParty;
+          AppState.pendingWatchParty = null;
+          setTimeout(() => {
+            joinWatchTogetherRoom(pending.roomId, pending.animeId, pending.ep);
+          }, 250);
+        }
+
         if (isVerifiedOwner) {
           SoranixAudio.play('power_up');
           showToast('Owner Google account verified. Administrator access granted.', 'success');
@@ -9012,6 +9349,7 @@
     onAuthStateChanged(auth, firebaseUser => {
       if (!firebaseUser || firebaseUser.isAnonymous) {
         stopCloudSync();
+        updateMaintenanceGuardUI();
         return;
       }
       if (AppState.user?.authUid === firebaseUser.uid) {
@@ -9827,6 +10165,40 @@
     // ====================================================
     // 17. GLOBAL CHAT SYSTEM (REAL-TIME, PERSISTENT & CROSS-TAB)
     // ====================================================
+    function updateGlobalChatBanUI() {
+      const bannedPrompt = $('global-chat-banned-prompt');
+      const bannedReasonText = $('global-chat-banned-reason-text');
+      const authControls = $('global-chat-auth-controls');
+      const guestPrompt = $('global-chat-guest-prompt');
+
+      if (AppState.isGuest) {
+        if (bannedPrompt) bannedPrompt.classList.add('hidden');
+        if (authControls) authControls.classList.add('hidden');
+        if (guestPrompt) guestPrompt.classList.remove('hidden');
+        return;
+      }
+
+      if (guestPrompt) guestPrompt.classList.add('hidden');
+      const isTimedOut = !!(AppState.user?.mutedUntil && AppState.user.mutedUntil > Date.now());
+      const isChatRestricted = !!(AppState.user?.isChatBanned || isTimedOut);
+
+      if (isChatRestricted) {
+        if (bannedPrompt) bannedPrompt.classList.remove('hidden');
+        if (authControls) authControls.classList.add('hidden');
+        if (bannedReasonText) {
+          if (AppState.user?.isChatBanned) {
+            bannedReasonText.textContent = AppState.user.chatBannedReason || 'Your transmission privileges in Global Chat have been suspended by Administration. Video streaming and account features remain active.';
+          } else {
+            const remainingMin = Math.max(1, Math.ceil((AppState.user.mutedUntil - Date.now()) / 60000));
+            bannedReasonText.textContent = `Global Chat Timed Out: ${remainingMin} minute(s) remaining. Video streaming and other features remain active.`;
+          }
+        }
+      } else {
+        if (bannedPrompt) bannedPrompt.classList.add('hidden');
+        if (authControls) authControls.classList.remove('hidden');
+      }
+    }
+
     function toggleGlobalChatPanel() {
       const panel = $('global-chat-panel');
       if (!panel) return;
@@ -9841,6 +10213,7 @@
       if (panel.classList.contains('translate-x-full')) {
         panel.classList.remove('translate-x-full');
         AppState.isGlobalChatOpen = true;
+        updateGlobalChatBanUI();
         renderGlobalChatMessages();
       } else {
         panel.classList.add('translate-x-full');
@@ -9998,8 +10371,15 @@
         return;
       }
 
+      if (AppState.user.isChatBanned) {
+        updateGlobalChatBanUI();
+        showToast('Chat Banned: You are banned from Global Chat.', 'error');
+        return;
+      }
+
       if (AppState.user.mutedUntil && AppState.user.mutedUntil > Date.now()) {
         const remainingMin = Math.ceil((AppState.user.mutedUntil - Date.now()) / 60000);
+        updateGlobalChatBanUI();
         showToast('Chat Muted: You are timed out by Administrator. (' + remainingMin + 'm remaining)', 'error');
         return;
       }
@@ -10850,7 +11230,10 @@
       }
 
       container.innerHTML = messages.map(m => {
-        const isSelf = m.sender.toLowerCase() === AppState.user.username.toLowerCase();
+        const isSelf = (m.sender || '').toLowerCase() === AppState.user.username.toLowerCase();
+        const rawText = String(m.text || '');
+        const partyMatch = rawText.match(/party=(SX-[A-Z0-9]+)(?:&anime=(\d+)&ep=(\d+))?/i);
+        const safeText = escapeSoranixText(rawText);
         return `
           <div class="flex flex-col ${isSelf ? 'items-end' : 'items-start'} space-y-1">
             <div class="max-w-[85%] rounded-2xl p-3 text-xs leading-relaxed ${isSelf ? 'bg-purple-600 text-white shadow-accent-glow rounded-br-none' : 'bg-white/10 text-slate-200 border border-white/10 rounded-bl-none'}">
@@ -10860,13 +11243,22 @@
                     <i class="fa-solid fa-film"></i>
                     <span>Stream Recommendation</span>
                   </div>
-                  <h5 class="font-bold text-white text-xs">${m.recommendation.title}</h5>
-                  <span class="text-[10px] text-purple-300 font-mono">${m.recommendation.genre}</span>
+                  <h5 class="font-bold text-white text-xs">${escapeSoranixText(m.recommendation.title || '')}</h5>
+                  <span class="text-[10px] text-purple-300 font-mono">${escapeSoranixText(m.recommendation.genre || '')}</span>
                 </div>
               ` : ''}
-              <p class="break-words">${m.text}</p>
+              <p class="break-words">${safeText}</p>
+              ${partyMatch ? `
+                <button
+                  onclick="joinWatchTogetherRoom('${escapeSoranixText(partyMatch[1])}', ${Number(partyMatch[2]) || 1}, ${Number(partyMatch[3]) || 1})"
+                  class="mt-2 w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm"
+                >
+                  <i class="fa-solid fa-user-group text-[10px]"></i>
+                  <span>Join Watch Party (${escapeSoranixText(partyMatch[1])})</span>
+                </button>
+              ` : ''}
             </div>
-            <span class="text-[9px] text-slate-500 font-mono px-1">${m.timestamp}</span>
+            <span class="text-[9px] text-slate-500 font-mono px-1">${escapeSoranixText(m.timestamp || m.timestampLabel || '')}</span>
           </div>
         `;
       }).join('');
@@ -11521,9 +11913,9 @@
       }
 
       if (filterStatus === 'active') {
-        userEntries = userEntries.filter(([, u]) => !u.isBanned && (!u.mutedUntil || u.mutedUntil <= Date.now()));
-      } else if (filterStatus === 'muted') {
-        userEntries = userEntries.filter(([, u]) => u.mutedUntil && u.mutedUntil > Date.now());
+        userEntries = userEntries.filter(([, u]) => !u.isBanned && !u.isChatBanned && (!u.mutedUntil || u.mutedUntil <= Date.now()));
+      } else if (filterStatus === 'chat_banned') {
+        userEntries = userEntries.filter(([, u]) => u.isChatBanned || (u.mutedUntil && u.mutedUntil > Date.now()));
       } else if (filterStatus === 'banned') {
         userEntries = userEntries.filter(([, u]) => u.isBanned);
       }
@@ -11546,15 +11938,18 @@
         const isPrimaryOwner = isOwner(u);
         const isSelfTarget = currentUsernameLower && (u.username || '').toLowerCase() === currentUsernameLower;
         const isMuted = u.mutedUntil && u.mutedUntil > Date.now();
+        const isChatBanned = !!u.isChatBanned;
         const remainingMins = isMuted ? Math.ceil((u.mutedUntil - Date.now()) / 60000) : 0;
         const isBanned = !!u.isBanned;
         const safeDbKey = dbKey.replace(/'/g, "\\'");
 
         let statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-950 text-emerald-400 border border-emerald-500/40">Active</span>`;
         if (isBanned) {
-          statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-red-950 text-red-400 border border-red-500/40">Banned</span>`;
+          statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-red-950 text-red-400 border border-red-500/40">Account Banned</span>`;
+        } else if (isChatBanned) {
+          statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-orange-950 text-orange-400 border border-orange-500/40">Chat Banned</span>`;
         } else if (isMuted) {
-          statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-950 text-amber-300 border border-amber-500/40">Muted (${remainingMins}m left)</span>`;
+          statusPill = `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-950 text-amber-300 border border-amber-500/40">Chat Muted (${remainingMins}m left)</span>`;
         }
 
         const hasStaffRole = !isPrimaryOwner && Boolean(u.staffRole || u.role);
@@ -11617,37 +12012,48 @@
               ` : ''}
 
               ${canModerateTarget ? `
-                <!-- Chat Ban / Timeout Actions (Capped at 5 hours / 300 mins for delegated staff) -->
-                ${isMuted ? `
+                <!-- Chat Ban Actions (Global Chat Only) -->
+                ${(isChatBanned || isMuted) ? `
                   <button 
                     onclick="adminUnmuteUser('${safeDbKey}')" 
-                    class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-950/60 hover:bg-amber-950 text-amber-300 border border-amber-500/40 transition-all cursor-pointer flex items-center gap-1.5"
+                    class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-amber-950/70 hover:bg-amber-900 text-amber-300 border border-amber-500/40 transition-all cursor-pointer flex items-center gap-1.5"
+                    title="Unban from Global Chat"
                   >
-                    <i class="fa-solid fa-volume-high text-[11px]"></i>
-                    <span>Unmute</span>
+                    <i class="fa-solid fa-comment text-[11px]"></i>
+                    <span>Unban Chat</span>
                   </button>
                 ` : `
+                  <button 
+                    onclick="adminToggleChatBanUser('${safeDbKey}')" 
+                    class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-orange-950/60 hover:bg-orange-900/60 text-orange-300 border border-orange-500/40 transition-all cursor-pointer flex items-center gap-1.5"
+                    title="Ban from Global Chat (Account remains active)"
+                  >
+                    <i class="fa-solid fa-comment-slash text-[11px]"></i>
+                    <span>Chat Ban</span>
+                  </button>
                   <select 
                     onchange="if(this.value) { adminMuteUser('${safeDbKey}', parseInt(this.value, 10)); this.value=''; }" 
-                    class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-[#07050e] border border-amber-500/30 text-amber-300 focus:outline-none cursor-pointer"
+                    class="px-2 py-1.5 rounded-xl text-xs font-semibold bg-[#07050e] border border-amber-500/30 text-amber-300 focus:outline-none cursor-pointer"
+                    title="Timeout from Global Chat"
                   >
-                    <option value="" selected disabled>Chat Ban...</option>
-                    <option value="5">5 Mins</option>
-                    <option value="15">15 Mins</option>
-                    <option value="60">1 Hour</option>
-                    <option value="180">3 Hours</option>
-                    <option value="300">5 Hours (Max)</option>
-                    ${viewerIsOwner ? `<option value="1440">24 Hours</option>` : ''}
+                    <option value="" selected disabled>Timeout...</option>
+                    <option value="5">5m</option>
+                    <option value="15">15m</option>
+                    <option value="60">1h</option>
+                    <option value="180">3h</option>
+                    <option value="300">5h (Max)</option>
+                    ${viewerIsOwner ? `<option value="1440">24h</option>` : ''}
                   </select>
                 `}
 
-                <!-- Ban / Unban Action -->
+                <!-- Account Ban Action (Entire App) -->
                 <button 
                   onclick="adminToggleBanUser('${safeDbKey}')" 
-                  class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${isBanned ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-red-950/60 hover:bg-red-900/60 text-red-300 border border-red-500/40'}"
+                  class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${isBanned ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm' : 'bg-red-950/70 hover:bg-red-900/70 text-red-300 border border-red-500/40'}"
+                  title="${isBanned ? 'Unban Account' : 'Suspend Account Across Entire App'}"
                 >
                   <i class="fa-solid ${isBanned ? 'fa-user-check' : 'fa-ban'} text-[11px]"></i>
-                  <span>${isBanned ? 'Unban' : 'Ban'}</span>
+                  <span>${isBanned ? 'Unban Account' : 'Account Ban'}</span>
                 </button>
               ` : `
                 <span class="px-2.5 py-1 text-[10px] font-mono text-slate-500 italic">Protected</span>
@@ -11661,7 +12067,7 @@
 
     function filterAdminUsersStatus(status) {
       AppState.adminUsersStatusFilter = status;
-      ['all', 'active', 'muted', 'banned'].forEach(s => {
+      ['all', 'active', 'chat_banned', 'banned'].forEach(s => {
         const btn = $(`admin-filter-status-${s}`);
         if (!btn) return;
         if (s === status) {
@@ -11671,6 +12077,57 @@
         }
       });
       renderAdminUsersList();
+    }
+
+    function adminToggleChatBanUser(identifier) {
+      if (!checkStaffActionPermission('moderator')) return;
+
+      const users = getUsersDB();
+      const resolved = resolveUserEntry(users, identifier);
+      if (!resolved) {
+        showToast('Account not found in registry.', 'error');
+        return;
+      }
+      const { key, user: u } = resolved;
+
+      if (isOwner(u)) {
+        showToast('Platform Owner account cannot be chat banned.', 'error');
+        return;
+      }
+
+      if (checkIsAdmin(u) && !isOwner(AppState.user)) {
+        showToast('Permission Denied: Only the Platform Owner can moderate staff members.', 'error');
+        return;
+      }
+
+      const isCurrentlyBanned = !!u.isChatBanned || (u.mutedUntil && u.mutedUntil > Date.now());
+      if (isCurrentlyBanned) {
+        u.isChatBanned = false;
+        u.chatBannedReason = '';
+        u.mutedUntil = 0;
+        addNotification(u.username, {
+          title: 'Global Chat Ban Lifted',
+          body: 'Your Global Chat transmission privileges have been restored by Administration.',
+          type: 'level_up'
+        });
+        showToast(`${u.username} unbanned from Global Chat. Transmission restored.`, 'success');
+      } else {
+        u.isChatBanned = true;
+        u.chatBannedReason = 'Chat ban issued by Administration.';
+        u.mutedUntil = 0;
+        addNotification(u.username, {
+          title: 'Banned from Global Chat',
+          body: 'You have been banned from Global Chat by Administration. Account and streaming access remain active.',
+          type: 'level_up'
+        });
+        showToast(`${u.username} is now CHAT BANNED from Global Chat (account remains active).`, 'error');
+      }
+
+      users[key] = u;
+      saveUsersDB(users);
+      saveUserToFirestore(u).catch(e => console.warn('Chat ban Firestore sync notice:', e));
+      renderAdminUsersList();
+      SoranixAudio.play('laser');
     }
 
     function adminToggleBanUser(identifier) {
@@ -11778,11 +12235,13 @@
       const { key, user: u } = resolved;
 
       u.mutedUntil = 0;
+      u.isChatBanned = false;
+      u.chatBannedReason = '';
       users[key] = u;
       saveUsersDB(users);
       saveUserToFirestore(u).catch(error => console.warn('Unmute Firestore sync notice:', error));
       renderAdminUsersList();
-      showToast(`${u.username} chat ban cleared. Transmission restored.`, 'success');
+      showToast(`${u.username} chat restrictions lifted. Global Chat restored.`, 'success');
     }
 
     function getSelfTargetEditorKey() {
@@ -12154,7 +12613,7 @@
       setAdminBroadcastColor(AppState.adminBroadcastColor || '#ef4444');
     }
 
-    function adminPublishAnnouncement() {
+    async function adminPublishAnnouncement() {
       if (!checkStaffActionPermission('owner')) return;
       const input = $('admin-announcement-input');
       const select = $('admin-announcement-type-select');
@@ -12165,31 +12624,50 @@
         return;
       }
 
+      if (!auth.currentUser || auth.currentUser.isAnonymous) {
+        showToast('Please sign in with your Owner account before publishing banners.', 'error');
+        return;
+      }
+
       const type = select?.value || 'alert';
       const cfg = getAdminConfig();
+      const bannerId = `banner_${Date.now()}`;
       cfg.announcementBanner = {
+        id: bannerId,
         text: text,
         type: type,
         active: true,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       };
+      dismissedAnnouncementId = '';
       saveAdminConfig(cfg);
-      saveAdminConfigToFirestore(cfg).catch(error => console.warn('Admin config cloud sync notice:', error));
       renderAnnouncementBannerUI();
       initAdminBroadcastsUI();
-      SoranixAudio.play('level_up');
-      showToast('Global Announcement Banner broadcasted across all sessions!', 'success');
+      try {
+        await saveAdminConfigToFirestore(cfg);
+        SoranixAudio.play('level_up');
+        showToast('Global Announcement Banner broadcasted across all sessions!', 'success');
+      } catch (error) {
+        console.error('Admin announcement cloud sync error:', error);
+        showToast('Banner shown locally, but cloud sync failed: ' + (error?.message || 'Permission denied'), 'error');
+      }
     }
 
-    function adminClearAnnouncement() {
+    async function adminClearAnnouncement() {
       if (!checkStaffActionPermission('owner')) return;
       const cfg = getAdminConfig();
       cfg.announcementBanner = null;
+      dismissedAnnouncementId = '';
       saveAdminConfig(cfg);
-      saveAdminConfigToFirestore(cfg).catch(error => console.warn('Admin config cloud sync notice:', error));
       renderAnnouncementBannerUI();
       initAdminBroadcastsUI();
-      showToast('Announcement banner cleared.', 'info');
+      try {
+        await saveAdminConfigToFirestore(cfg);
+        showToast('Announcement banner cleared across all sessions.', 'info');
+      } catch (error) {
+        console.error('Admin clear announcement error:', error);
+        showToast('Failed to clear banner in Firestore: ' + (error?.message || 'Permission denied'), 'error');
+      }
     }
 
     function adminSendChatBroadcast() {
@@ -12320,21 +12798,40 @@
       });
     }
 
-    function adminToggleMaintenanceMode() {
-      if (!isOwner(AppState.user)) {
+    async function adminToggleMaintenanceMode() {
+      const currentUserEmail = (auth.currentUser?.email || AppState.user?.email || '').trim().toLowerCase();
+      const isOwnerUser = currentUserEmail === OWNER_EMAIL || isOwner(AppState.user);
+      if (!isOwnerUser) {
         showToast('Only the Platform Owner can change maintenance mode.', 'error');
         return;
       }
+      if (!auth.currentUser || auth.currentUser.isAnonymous) {
+        showToast('Please sign in with your Owner account before toggling maintenance mode.', 'error');
+        openAuthModal('login');
+        return;
+      }
       const cfg = getAdminConfig();
-      cfg.maintenanceMode = !cfg.maintenanceMode;
+      const nextState = !cfg.maintenanceMode;
+      cfg.maintenanceMode = nextState;
       const reasonInput = $('admin-maintenance-reason-input');
       if (reasonInput && reasonInput.value.trim()) {
         cfg.maintenanceReason = reasonInput.value.trim();
       }
-      saveAdminConfig(cfg);
-      saveAdminConfigToFirestore(cfg).catch(error => console.warn('Admin config cloud sync notice:', error));
+      try {
+        await saveAdminConfigToFirestore(cfg);
+        saveAdminConfig(cfg);
+      } catch (error) {
+        console.error('Admin maintenance toggle cloud sync error:', error);
+        showToast('Could not update maintenance mode in Firestore: ' + (error?.message || 'Permission denied'), 'error');
+        return;
+      }
       updateMaintenanceGuardUI();
       initAdminPlatformUI();
+      const maintEl = $('admin-stat-maintenance');
+      if (maintEl) {
+        maintEl.textContent = cfg.maintenanceMode ? 'Maintenance Active' : 'Online';
+        maintEl.className = cfg.maintenanceMode ? 'text-lg font-display font-black text-red-400 mt-0.5' : 'text-lg font-display font-black text-emerald-400 mt-0.5';
+      }
       showToast(`Maintenance Mode ${cfg.maintenanceMode ? 'ENABLED (Platform guarded for non-admins)' : 'DISABLED (Platform restored)'}`, cfg.maintenanceMode ? 'error' : 'success');
     }
 
@@ -14368,6 +14865,10 @@
       AppState.activePlayerAnimeTitle = displayTitle;
       AppState.activePlayerEpisode = episode;
 
+      if (AppState.activeWatchRoomId && AppState.activeWatchRoom?.hostUid === auth.currentUser?.uid && !isApplyingWatchSync && typeof broadcastHostWatchRoomState === 'function') {
+        broadcastHostWatchRoomState(true, { episode, animeId: Number(anime.id) || 1, animeTitle: displayTitle, isPlaying: true, currentTime: resumeTime || 0 });
+      }
+
       // 1. TOP HEADER NAVIGATION UPDATES
       if (titleEl) titleEl.textContent = displayTitle;
       const epMeta = getEpisodeMeta(anime, episode);
@@ -14641,6 +15142,9 @@
           }
           setPlayerWatchState(isPlaying);
           resetPlayerControlsAutoHide();
+          if (!isApplyingWatchSync && AppState.activeWatchRoomId && AppState.activeWatchRoom?.hostUid === auth.currentUser?.uid && typeof broadcastHostWatchRoomState === 'function') {
+            broadcastHostWatchRoomState(true);
+          }
         },
         onTimeUpdate: (curTime, duration) => {
           updatePlayerScrubberUI(curTime, duration);
@@ -14760,6 +15264,9 @@
         modal.classList.add('hidden');
         document.body.style.overflow = '';
       }
+      if (AppState.activeWatchRoomId && typeof leaveWatchTogetherParty === 'function') {
+        leaveWatchTogetherParty(true);
+      }
       renderContinueWatchingUI();
     }
 
@@ -14838,25 +15345,442 @@
       }
     }
 
-    function launchWatchTogetherParty() {
-      if (AppState.isGuest) {
-        showToast('Account Required: Please Log In or Sign Up to host a Watch Together party.', 'info');
-        openAuthModal('signup');
-        return;
+    let watchRoomUnsubscribe = null;
+    let isApplyingWatchSync = false;
+    let lastWatchHostBroadcastAt = 0;
+
+    function updateWatchTogetherButtonState() {
+      const btn = $('player-btn-watch-together');
+      if (!btn) return;
+      if (AppState.activeWatchRoomId) {
+        btn.className = 'py-2.5 px-3 rounded-xl bg-emerald-600/30 hover:bg-emerald-600/45 border border-emerald-400/60 text-xs font-semibold text-emerald-200 hover:text-white transition-all cursor-pointer flex items-center justify-center gap-2';
+        btn.innerHTML = `<i class="fa-solid fa-satellite-dish text-xs text-emerald-300 animate-pulse"></i><span>Party: ${escapeSoranixText(AppState.activeWatchRoomId)}</span>`;
+      } else {
+        btn.className = 'py-2.5 px-3 rounded-xl bg-purple-950/70 hover:bg-purple-900/80 border border-purple-500/40 text-xs font-semibold text-purple-200 hover:text-white transition-all cursor-pointer flex items-center justify-center gap-2';
+        btn.innerHTML = `<i class="fa-solid fa-user-group text-xs text-purple-300"></i><span>Watch together</span>`;
       }
-      const anime = AppState.activePlayerAnime;
-      const ep = AppState.activePlayerEpisode || 1;
-      const code = 'SX-' + Math.random().toString(36).substring(2, 8).toUpperCase();
-      const partyUrl = `${window.location.origin}${window.location.pathname}?party=${code}&anime=${anime?.id || 1}&ep=${ep}`;
+    }
+
+    function openWatchTogetherModal() {
+      const modal = $('watch-together-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      if (AppState.activeWatchRoom) {
+        renderWatchTogetherRoomUI(AppState.activeWatchRoom);
+      }
+    }
+
+    function closeWatchTogetherModal() {
+      const modal = $('watch-together-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      const dropdown = $('wt-friend-invite-dropdown');
+      if (dropdown) dropdown.classList.add('hidden');
+    }
+
+    function buildWatchPartyUrl(roomId, animeId, ep) {
+      return `${window.location.origin}${window.location.pathname}?party=${encodeURIComponent(roomId)}&anime=${encodeURIComponent(animeId || 1)}&ep=${encodeURIComponent(ep || 1)}`;
+    }
+
+    function copyWatchTogetherLink() {
+      const room = AppState.activeWatchRoom;
+      const roomId = AppState.activeWatchRoomId || room?.id;
+      if (!roomId) return;
+      const animeId = room?.animeId || AppState.activePlayerAnime?.id || 1;
+      const ep = room?.episode || AppState.activePlayerEpisode || 1;
+      const partyUrl = buildWatchPartyUrl(roomId, animeId, ep);
+      const label = $('wt-copy-link-label');
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(partyUrl).then(() => {
-          showToast(`Watch Together Room: ${code} link copied to clipboard!`, 'success');
+          if (label) {
+            label.textContent = 'Copied!';
+            setTimeout(() => { if (label) label.textContent = 'Copy Invite Link'; }, 2000);
+          }
+          showToast(`Invite link copied for room ${roomId}!`, 'success');
         }).catch(() => {
-          showToast(`Watch Together Room: ${code} (Send code to friends!)`, 'success');
+          showToast(`Room Code: ${roomId}`, 'info');
         });
       } else {
-        showToast(`Watch Together Room: ${code} (Send code to friends!)`, 'success');
+        showToast(`Room Code: ${roomId}`, 'info');
+      }
+    }
+
+    function renderWatchTogetherRoomUI(room) {
+      if (!room) return;
+      const codeEl = $('wt-room-code');
+      const detailsEl = $('wt-room-anime-details');
+      const countEl = $('wt-viewers-count');
+      const viewersEl = $('wt-viewers-list');
+      const syncLabel = $('wt-sync-status-label');
+      const syncBtn = $('wt-btn-sync-player');
+
+      if (codeEl) codeEl.textContent = room.id;
+      if (detailsEl) {
+        detailsEl.textContent = `${room.animeTitle || 'Anime'} • Episode ${room.episode || 1} • ${room.isPlaying ? 'Playing' : 'Paused'}`;
+      }
+
+      const viewers = Array.isArray(room.viewers) ? room.viewers : [];
+      if (countEl) countEl.textContent = `${viewers.length} Watching`;
+      if (viewersEl) {
+        viewersEl.innerHTML = viewers.map(v => {
+          const isHost = v.uid === room.hostUid;
+          const initial = escapeSoranixText((v.username || 'V')[0].toUpperCase());
+          return `
+            <div class="flex items-center gap-2.5 p-2 rounded-xl bg-white/[0.04] border border-white/10">
+              <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-purple-700 to-indigo-600 flex items-center justify-center text-white text-xs font-bold overflow-hidden shrink-0">
+                ${v.avatar ? `<img src="${escapeSoranixText(v.avatar)}" class="w-full h-full object-cover" alt="Viewer" />` : `<span>${initial}</span>`}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold text-white truncate">${escapeSoranixText(v.username || 'Voyager')}</span>
+                  ${isHost ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">HOST</span>` : ''}
+                </div>
+                <span class="text-[10px] text-slate-400 block">${v.uid === auth.currentUser?.uid ? 'You' : 'Connected'}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const isSelfHost = auth.currentUser?.uid === room.hostUid;
+      if (syncLabel) {
+        syncLabel.textContent = isSelfHost
+          ? 'You are Host • Your play, pause & seek sync to everyone'
+          : `Synced with Host (${room.hostUsername || 'Host'})`;
+      }
+      if (syncBtn) {
+        syncBtn.textContent = isSelfHost ? 'Broadcast Time' : 'Re-sync Player';
+      }
+    }
+
+    function toggleWatchTogetherFriendInviteMenu() {
+      const dropdown = $('wt-friend-invite-dropdown');
+      const listEl = $('wt-friend-invite-list');
+      if (!dropdown || !listEl) return;
+
+      if (!dropdown.classList.contains('hidden')) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      const friends = Array.isArray(AppState.user?.friends) ? AppState.user.friends : [];
+      if (friends.length === 0) {
+        listEl.innerHTML = `<p class="text-[11px] text-slate-400 py-2 text-center">No friends added yet. Copy the invite link above to share!</p>`;
+      } else {
+        listEl.innerHTML = friends.map(friendName => {
+          const safeName = escapeSoranixText(friendName);
+          const fUid = resolveFriendUid(friendName) || '';
+          return `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/[0.04] border border-white/5">
+              <span class="text-xs font-semibold text-white truncate">${safeName}</span>
+              <button
+                onclick="inviteFriendToWatchParty('${safeName}', '${escapeSoranixText(fUid)}', this)"
+                class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-[10px] font-bold cursor-pointer transition-all shrink-0"
+              >
+                Invite
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+      dropdown.classList.remove('hidden');
+    }
+
+    async function inviteFriendToWatchParty(friendName, friendUidOverride, btnEl) {
+      const room = AppState.activeWatchRoom;
+      const roomId = AppState.activeWatchRoomId || room?.id;
+      const friendUid = friendUidOverride || resolveFriendUid(friendName);
+      if (!auth.currentUser || !roomId || !friendUid) {
+        showToast('Could not invite that friend right now. Try copying the invite link!', 'error');
+        return;
+      }
+
+      const animeTitle = room?.animeTitle || AppState.activePlayerAnimeTitle || 'Anime';
+      const animeId = room?.animeId || AppState.activePlayerAnime?.id || 1;
+      const ep = room?.episode || AppState.activePlayerEpisode || 1;
+      const partyUrl = buildWatchPartyUrl(roomId, animeId, ep);
+      const threadKey = [auth.currentUser.uid, friendUid].sort().join('_');
+      const sentAt = Date.now();
+
+      try {
+        if (btnEl) {
+          btnEl.disabled = true;
+          btnEl.textContent = 'Sending...';
+        }
+        await sendFirestoreDirectMessage({
+          id: 'dm_' + sentAt + '_' + Math.random().toString(36).slice(2, 8),
+          threadKey,
+          participantUids: [auth.currentUser.uid, friendUid].sort(),
+          senderUid: auth.currentUser.uid,
+          recipientUid: friendUid,
+          sender: AppState.user.username,
+          senderUsername: AppState.user.username,
+          recipientUsername: friendName,
+          text: `Join my Watch Together party for ${animeTitle} (Episode ${ep})! ${partyUrl}`,
+          time: sentAt,
+          timestampLabel: new Date(sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        if (btnEl) {
+          btnEl.textContent = 'Invited!';
+          btnEl.className = 'px-2.5 py-1 rounded-lg bg-emerald-600/80 text-white text-[10px] font-bold shrink-0';
+        }
+        showToast(`Watch Party invite sent to ${friendName}!`, 'success');
+      } catch (err) {
+        console.error('Watch Party DM invite error:', err);
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = 'Invite';
+        }
+        showToast('Could not send DM invite. Copy the invite link instead!', 'error');
+      }
+    }
+
+    async function broadcastHostWatchRoomState(force = false, overrides = {}) {
+      if (!AppState.activeWatchRoomId || !AppState.activeWatchRoom || !auth.currentUser) return;
+      if (AppState.activeWatchRoom.hostUid !== auth.currentUser.uid) return;
+      if (isApplyingWatchSync) return;
+
+      const now = Date.now();
+      if (!force && now - lastWatchHostBroadcastAt < 1200) return;
+      lastWatchHostBroadcastAt = now;
+
+      const video = getActivePlayerVideoElement();
+      const payload = {
+        episode: overrides.episode ?? (AppState.activePlayerEpisode || AppState.activeWatchRoom.episode || 1),
+        animeId: overrides.animeId ?? (Number(AppState.activePlayerAnime?.id) || AppState.activeWatchRoom.animeId || 1),
+        animeTitle: overrides.animeTitle ?? (AppState.activePlayerAnimeTitle || AppState.activeWatchRoom.animeTitle || 'Anime'),
+        isPlaying: overrides.isPlaying !== undefined ? overrides.isPlaying : (video ? !video.paused : false),
+        currentTime: overrides.currentTime !== undefined ? overrides.currentTime : (video ? Math.floor(video.currentTime || 0) : 0),
+        lastUpdated: now
+      };
+      await updateFirestoreWatchRoom(AppState.activeWatchRoomId, payload);
+    }
+
+    function applyWatchRoomStateToLocalPlayer(room) {
+      if (!room) return;
+      const isHost = auth.currentUser?.uid === room.hostUid;
+      if (isHost) return;
+
+      const currentAnimeId = Number(AppState.activePlayerAnime?.id || 0);
+      const currentEp = Number(AppState.activePlayerEpisode || 1);
+      if (currentAnimeId === Number(room.animeId) && currentEp !== Number(room.episode)) {
+        isApplyingWatchSync = true;
+        selectPlayerEpisode(room.episode);
+        setTimeout(() => { isApplyingWatchSync = false; }, 900);
+        return;
+      }
+
+      const video = getActivePlayerVideoElement();
+      if (!video) return;
+
+      const elapsed = room.isPlaying ? Math.max(0, (Date.now() - (room.lastUpdated || Date.now())) / 1000) : 0;
+      const targetTime = Math.max(0, Number(room.currentTime || 0) + elapsed);
+
+      isApplyingWatchSync = true;
+      if (Number.isFinite(targetTime) && Math.abs((video.currentTime || 0) - targetTime) > 2.5) {
+        try {
+          video.currentTime = targetTime;
+        } catch (e) {}
+      }
+      if (room.isPlaying && video.paused) {
+        video.play().catch(() => {});
+      } else if (!room.isPlaying && !video.paused) {
+        video.pause();
+      }
+      setTimeout(() => { isApplyingWatchSync = false; }, 350);
+    }
+
+    function syncPlayerToWatchRoom() {
+      const room = AppState.activeWatchRoom;
+      if (!room) return;
+      if (auth.currentUser?.uid === room.hostUid) {
+        broadcastHostWatchRoomState(true);
+        showToast('Playback position broadcasted to all viewers!', 'success');
+      } else {
+        applyWatchRoomStateToLocalPlayer(room);
+        showToast('Re-synced player with Host!', 'success');
+      }
+    }
+
+    function subscribeWatchRoomUpdates(roomId) {
+      if (watchRoomUnsubscribe) {
+        try { watchRoomUnsubscribe(); } catch (e) {}
+        watchRoomUnsubscribe = null;
+      }
+      watchRoomUnsubscribe = subscribeToFirestoreWatchRoom(roomId, room => {
+        if (!room) {
+          if (AppState.activeWatchRoomId === roomId) {
+            cleanupLocalWatchRoomState();
+            showToast('Watch Together party has ended.', 'info');
+          }
+          return;
+        }
+        AppState.activeWatchRoom = room;
+        renderWatchTogetherRoomUI(room);
+        updateWatchTogetherButtonState();
+        applyWatchRoomStateToLocalPlayer(room);
+      }, err => {
+        console.warn('Watch Together listener notice:', err);
+      });
+    }
+
+    function cleanupLocalWatchRoomState() {
+      if (watchRoomUnsubscribe) {
+        try { watchRoomUnsubscribe(); } catch (e) {}
+        watchRoomUnsubscribe = null;
+      }
+      AppState.activeWatchRoomId = null;
+      AppState.activeWatchRoom = null;
+      updateWatchTogetherButtonState();
+      closeWatchTogetherModal();
+    }
+
+    async function leaveWatchTogetherParty(quiet = false) {
+      const roomId = AppState.activeWatchRoomId;
+      cleanupLocalWatchRoomState();
+      if (roomId && auth.currentUser?.uid) {
+        await leaveFirestoreWatchRoom(roomId, auth.currentUser.uid);
+      }
+      if (!quiet) {
+        showToast('Left Watch Together party.', 'info');
+      }
+    }
+
+    async function fetchSingleAnimeByIdForParty(animeId) {
+      try {
+        const res = await fetch('https://graphql.anilist.co', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            query: `query ($id: Int) { Media(id: $id, type: ANIME) { id title { english romaji } coverImage { extraLarge large } bannerImage episodes genres averageScore format seasonYear description } }`,
+            variables: { id: Number(animeId) }
+          })
+        });
+        const json = await res.json();
+        return json?.data?.Media || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function joinWatchTogetherRoom(roomId, animeIdFallback = 1, epFallback = 1) {
+      if (!roomId) return;
+      if (AppState.isGuest || !auth.currentUser || auth.currentUser.isAnonymous) {
+        AppState.pendingWatchParty = { roomId, animeId: animeIdFallback, ep: epFallback };
+        showToast('Sign in to join this Watch Together party!', 'info');
+        openAuthModal('login');
+        return;
+      }
+
+      showToast(`Joining Watch Party ${roomId}...`, 'info');
+      try {
+        const room = await getFirestoreWatchRoom(roomId);
+        if (!room) {
+          showToast('This Watch Party room no longer exists.', 'error');
+          return;
+        }
+        await joinFirestoreWatchRoom(roomId, {
+          uid: auth.currentUser.uid,
+          username: AppState.user.username,
+          avatar: AppState.user.avatarDataUrl || null,
+          joinedAt: Date.now(),
+          isHost: room.hostUid === auth.currentUser.uid
+        });
+
+        AppState.activeWatchRoomId = roomId;
+        AppState.activeWatchRoom = room;
+        subscribeWatchRoomUpdates(roomId);
+        updateWatchTogetherButtonState();
+
+        const targetAnimeId = Number(room.animeId || animeIdFallback || 1);
+        const targetEp = Number(room.episode || epFallback || 1);
+        let animeObj = findAnimeById(targetAnimeId);
+        if (!animeObj) {
+          animeObj = await fetchSingleAnimeByIdForParty(targetAnimeId);
+          if (animeObj && Array.isArray(AppState.animeCatalog)) {
+            AppState.animeCatalog.push(animeObj);
+          }
+        }
+        if (!animeObj) {
+          animeObj = {
+            id: targetAnimeId,
+            title: { english: room.animeTitle || 'Anime', romaji: room.animeTitle || 'Anime' },
+            coverImage: { extraLarge: room.animeCover || '/soranix-hero.jpg', large: room.animeCover || '/soranix-hero.jpg' },
+            episodes: Math.max(targetEp, 12)
+          };
+        }
+
+        if (AppState.currentView === 'splash') enterDashboard('home');
+        const elapsed = room.isPlaying ? Math.max(0, (Date.now() - (room.lastUpdated || Date.now())) / 1000) : 0;
+        const startAt = Math.max(0, Number(room.currentTime || 0) + elapsed);
+        launchAnimePlayer(animeObj, targetEp, startAt);
+        openWatchTogetherModal();
+        showToast(`Joined ${room.hostUsername || 'Host'}'s Watch Party!`, 'success');
+      } catch (err) {
+        console.error('Join Watch Party error:', err);
+        showToast(err?.message || 'Could not join Watch Together party.', 'error');
+      }
+    }
+
+    async function launchWatchTogetherParty() {
+      if (AppState.isGuest || !auth.currentUser || auth.currentUser.isAnonymous) {
+        showToast('Account Required: Please Log In or Sign Up to host a Watch Together party.', 'info');
+        openAuthModal('login');
+        return;
+      }
+
+      if (AppState.activeWatchRoomId && AppState.activeWatchRoom) {
+        openWatchTogetherModal();
+        return;
+      }
+
+      const anime = AppState.activePlayerAnime;
+      const ep = AppState.activePlayerEpisode || 1;
+      const video = getActivePlayerVideoElement();
+      const code = 'SX-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+      const roomData = {
+        id: code,
+        hostUid: auth.currentUser.uid,
+        hostUsername: AppState.user.username,
+        animeId: Number(anime?.id) || 1,
+        animeTitle: AppState.activePlayerAnimeTitle || anime?.title?.english || anime?.title?.romaji || 'Anime',
+        animeCover: anime?.coverImage?.extraLarge || anime?.coverImage?.large || '',
+        episode: ep,
+        isPlaying: video ? !video.paused : false,
+        currentTime: video ? Math.floor(video.currentTime || 0) : 0,
+        lastUpdated: Date.now(),
+        viewers: [{
+          uid: auth.currentUser.uid,
+          username: AppState.user.username,
+          avatar: AppState.user.avatarDataUrl || null,
+          joinedAt: Date.now(),
+          isHost: true
+        }],
+        messages: []
+      };
+
+      try {
+        const created = await createFirestoreWatchRoom(roomData);
+        AppState.activeWatchRoomId = code;
+        AppState.activeWatchRoom = created;
+        subscribeWatchRoomUpdates(code);
+        updateWatchTogetherButtonState();
+        openWatchTogetherModal();
+
+        const partyUrl = buildWatchPartyUrl(code, roomData.animeId, ep);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(partyUrl).catch(() => {});
+        }
+        showToast(`Watch Party ${code} is LIVE! Invite friends or share the link.`, 'success');
+      } catch (err) {
+        console.error('Create Watch Party error:', err);
+        showToast('Could not create Watch Together room: ' + (err?.message || 'Firestore error'), 'error');
       }
     }
 
@@ -15023,11 +15947,13 @@
         if (playIcon) playIcon.className = 'fa-solid fa-pause';
         if (overlay) overlay.classList.add('opacity-0', 'pointer-events-none');
         setPlayerWatchState(true);
+        broadcastHostWatchRoomState(true, { isPlaying: true, currentTime: Math.floor(video.currentTime || 0) });
       } else {
         video.pause();
         if (playIcon) playIcon.className = 'fa-solid fa-play';
         if (overlay) overlay.classList.remove('opacity-0', 'pointer-events-none');
         setPlayerWatchState(false);
+        broadcastHostWatchRoomState(true, { isPlaying: false, currentTime: Math.floor(video.currentTime || 0) });
       }
       resetPlayerControlsAutoHide();
     }
@@ -15040,6 +15966,7 @@
       updatePlayerScrubberUI(targetTime, video.duration);
       updateSkipIntroVisibility(targetTime);
       handlePlayerViewportActivity();
+      broadcastHostWatchRoomState(true, { currentTime: Math.floor(targetTime) });
     }
 
     function seekVideoRelative(seconds) {
@@ -15051,6 +15978,7 @@
       updateSkipIntroVisibility(targetTime);
       showPlayerSeekToast(seconds);
       handlePlayerViewportActivity();
+      broadcastHostWatchRoomState(true, { currentTime: Math.floor(targetTime) });
     }
 
     function playPreviousEpisode() {
@@ -16346,6 +17274,19 @@
       renderContinueWatchingUI();
       renderPersonalFavouriteShelves();
 
+      // Check URL for shared Watch Together party deep-link (?party=SX-...&anime=...&ep=...)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const partyCode = params.get('party');
+        if (partyCode) {
+          const partyAnimeId = Number(params.get('anime')) || 1;
+          const partyEp = Number(params.get('ep')) || 1;
+          setTimeout(() => {
+            joinWatchTogetherRoom(partyCode, partyAnimeId, partyEp);
+          }, 600);
+        }
+      } catch (e) {}
+
     }, 50);
 
     // Expose all functions to global window for HTML onclick / oninput bindings
@@ -16379,6 +17320,7 @@
     window.handleModalBannerUpload = handleModalBannerUpload;
     window.handleDirectBannerUpload = handleDirectBannerUpload;
     window.resetAvatarToDefaultS = resetAvatarToDefaultS;
+    window.resetBannerToDefault = resetBannerToDefault;
     window.switchContentTab = switchContentTab;
     window.setLayoutMode = setLayoutMode;
     window.setCosmicTheme = setCosmicTheme;
@@ -16451,12 +17393,14 @@
     window.updateMaintenanceGuardUI = updateMaintenanceGuardUI;
     window.checkMaintenanceBypass = checkMaintenanceBypass;
     window.bypassMaintenanceAsAdmin = bypassMaintenanceAsAdmin;
+    window.ownerDisableMaintenanceDirect = ownerDisableMaintenanceDirect;
     window.switchAdminSubTab = switchAdminSubTab;
     window.renderAdminDashboard = renderAdminDashboard;
     window.renderAdminUsersList = renderAdminUsersList;
     window.syncAdminFirestoreUsers = syncAdminFirestoreUsers;
     window.filterAdminUsersStatus = filterAdminUsersStatus;
     window.adminToggleBanUser = adminToggleBanUser;
+    window.adminToggleChatBanUser = adminToggleChatBanUser;
     window.adminMuteUser = adminMuteUser;
     window.adminUnmuteUser = adminUnmuteUser;
     window.adminSelectUserForEditor = adminSelectUserForEditor;
@@ -16572,6 +17516,14 @@
     window.navigateBackToSeries = navigateBackToSeries;
     window.toggleCurrentEpisodeWatched = toggleCurrentEpisodeWatched;
     window.launchWatchTogetherParty = launchWatchTogetherParty;
+    window.openWatchTogetherModal = openWatchTogetherModal;
+    window.closeWatchTogetherModal = closeWatchTogetherModal;
+    window.copyWatchTogetherLink = copyWatchTogetherLink;
+    window.toggleWatchTogetherFriendInviteMenu = toggleWatchTogetherFriendInviteMenu;
+    window.inviteFriendToWatchParty = inviteFriendToWatchParty;
+    window.leaveWatchTogetherParty = leaveWatchTogetherParty;
+    window.syncPlayerToWatchRoom = syncPlayerToWatchRoom;
+    window.joinWatchTogetherRoom = joinWatchTogetherRoom;
     window.toggleEpisodeSpoilers = toggleEpisodeSpoilers;
     window.toggleSynopsisAccordion = toggleSynopsisAccordion;
     window.toggleSubDubTrack = toggleSubDubTrack;
