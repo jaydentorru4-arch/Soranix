@@ -9,7 +9,8 @@ service cloud.firestore {
 
     function owner() {
       return signedIn() &&
-        request.auth.token.email == 'jaydentorru4@gmail.com';
+        request.auth.token.email == 'jaydentorru4@gmail.com' &&
+        request.auth.token.email_verified == true;
     }
 
     function userProfilePath(uid) {
@@ -39,11 +40,69 @@ service cloud.firestore {
       return owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator', 'custom', 'staff']);
     }
 
+    function isValidDailyUsageUpdate() {
+      return (!('episodesWatchedToday' in request.resource.data) || (
+          request.resource.data.episodesWatchedToday is number &&
+          request.resource.data.episodesWatchedToday >= 0 &&
+          request.resource.data.episodesWatchedToday <= 10000
+        )) &&
+        (!('lastEpisodeDate' in request.resource.data) || (
+          request.resource.data.lastEpisodeDate is string &&
+          request.resource.data.lastEpisodeDate.size() <= 32
+        )) &&
+        (!('countedEpisodeKeysToday' in request.resource.data) || (
+          request.resource.data.countedEpisodeKeysToday is list &&
+          request.resource.data.countedEpisodeKeysToday.size() <= 50
+        )) &&
+        (
+          !('lastEpisodeDate' in resource.data) ||
+          resource.data.lastEpisodeDate == '' ||
+          !('lastEpisodeDate' in request.resource.data) ||
+          request.resource.data.lastEpisodeDate > resource.data.lastEpisodeDate ||
+          (
+            request.resource.data.lastEpisodeDate == resource.data.lastEpisodeDate &&
+            (!('episodesWatchedToday' in resource.data) ||
+              request.resource.data.episodesWatchedToday >= resource.data.episodesWatchedToday) &&
+            (!('countedEpisodeKeysToday' in resource.data) ||
+              !('countedEpisodeKeysToday' in request.resource.data) ||
+              request.resource.data.countedEpisodeKeysToday.size() >= resource.data.countedEpisodeKeysToday.size())
+          )
+        );
+    }
+
+    function isValidReferralCodeUpdate() {
+      return !('referralCode' in request.resource.data) || (
+        request.resource.data.referralCode is string &&
+        request.resource.data.referralCode.size() >= 4 &&
+        request.resource.data.referralCode.size() <= 32 &&
+        (
+          !('referralCode' in resource.data) ||
+          resource.data.referralCode == '' ||
+          resource.data.referralCode == null ||
+          request.resource.data.referralCode == resource.data.referralCode
+        )
+      );
+    }
+
+    function isValidPrivacyAckFields() {
+      return (!('privacyPolicyVersion' in request.resource.data) || (
+          request.resource.data.privacyPolicyVersion is string &&
+          request.resource.data.privacyPolicyVersion.size() <= 32
+        )) &&
+        (!('privacyAcknowledgedAt' in request.resource.data) || (
+          request.resource.data.privacyAcknowledgedAt is string &&
+          request.resource.data.privacyAcknowledgedAt.size() <= 64
+        ));
+    }
+
     function isOwnProfile(uid) {
       return signedIn() &&
         request.auth.uid == uid &&
         resource.data.authUid == uid &&
         request.resource.data.authUid == uid &&
+        isValidDailyUsageUpdate() &&
+        isValidReferralCodeUpdate() &&
+        isValidPrivacyAckFields() &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'displayName',
           'username',
@@ -66,6 +125,12 @@ service cloud.firestore {
           'episodesWatched',
           'favorites',
           'lastClaimedDate',
+          'referralCode',
+          'episodesWatchedToday',
+          'lastEpisodeDate',
+          'countedEpisodeKeysToday',
+          'privacyPolicyVersion',
+          'privacyAcknowledgedAt',
           'createdAt',
           'updatedAt'
         ]);
@@ -78,9 +143,15 @@ service cloud.firestore {
         request.resource.data.email == request.auth.token.email &&
         request.resource.data.staffRole == '' &&
         request.resource.data.role == '' &&
+        (!('assignedRoles' in request.resource.data) || (request.resource.data.assignedRoles is list && request.resource.data.assignedRoles.size() == 0)) &&
         request.resource.data.isAdmin == false &&
         request.resource.data.isOwner == false &&
-        request.resource.data.isBanned == false;
+        request.resource.data.isBanned == false &&
+        (!('hasUnlimitedStreaming' in request.resource.data) || request.resource.data.hasUnlimitedStreaming == false) &&
+        (!('successfulReferrals' in request.resource.data) || request.resource.data.successfulReferrals == 0) &&
+        (!('referredBy' in request.resource.data) || request.resource.data.referredBy == null) &&
+        (!('episodesWatchedToday' in request.resource.data) || request.resource.data.episodesWatchedToday == 0) &&
+        isValidPrivacyAckFields();
     }
 
     function adminProfileUpdate() {
@@ -91,6 +162,11 @@ service cloud.firestore {
           'xp',
           'title',
           'inventory',
+          'assignedRoles',
+          'staffRole',
+          'role',
+          'isAdmin',
+          'hasUnlimitedStreaming',
           'updatedAt'
         ]);
     }
@@ -121,9 +197,42 @@ service cloud.firestore {
         ]);
     }
 
+    function redeemOwnReferralUpdate(uid) {
+      return signedIn() &&
+        request.auth.uid == uid &&
+        !exists(/databases/$(database)/documents/referrals/$(uid)) &&
+        existsAfter(/databases/$(database)/documents/referrals/$(uid)) &&
+        getAfter(/databases/$(database)/documents/referrals/$(uid)).data.redeemerUid == uid &&
+        request.resource.data.referredBy == getAfter(/databases/$(database)/documents/referrals/$(uid)).data.referrerUid &&
+        request.resource.data.hasUnlimitedStreaming == true &&
+        request.resource.data.updatedAt is string &&
+        request.resource.data.updatedAt.size() <= 64 &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'referredBy',
+          'hasUnlimitedStreaming',
+          'updatedAt'
+        ]);
+    }
+
+    function referralReferrerGrant(uid) {
+      return signedIn() &&
+        request.auth.uid != uid &&
+        !exists(/databases/$(database)/documents/referrals/$(request.auth.uid)) &&
+        existsAfter(/databases/$(database)/documents/referrals/$(request.auth.uid)) &&
+        getAfter(/databases/$(database)/documents/referrals/$(request.auth.uid)).data.referrerUid == uid &&
+        request.resource.data.hasUnlimitedStreaming == true &&
+        request.resource.data.successfulReferrals is number &&
+        request.resource.data.successfulReferrals == (('successfulReferrals' in resource.data && resource.data.successfulReferrals is number) ? resource.data.successfulReferrals + 1 : 1) &&
+        request.resource.data.updatedAt is string &&
+        request.resource.data.updatedAt.size() <= 64 &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'successfulReferrals',
+          'hasUnlimitedStreaming',
+          'updatedAt'
+        ]);
+    }
+
     // Private account data is stored under immutable Firebase Auth UIDs.
-    // Members can read/update only their own account; delegated staff can moderate
-    // non-owner accounts (ban/unban and up to 5h chat mute) and manage only their own coins/level.
     match /users/{uid} {
       allow get: if isValidId(uid) && (owner() || (signedIn() && request.auth.uid == uid) || canReadPrivateRegistry());
       allow list: if canReadPrivateRegistry();
@@ -132,9 +241,11 @@ service cloud.firestore {
         owner() ||
         isOwnProfile(uid) ||
         adminProfileUpdate() ||
-        moderatorProfileUpdate()
+        moderatorProfileUpdate() ||
+        redeemOwnReferralUpdate(uid) ||
+        referralReferrerGrant(uid)
       );
-      allow delete: if isValidId(uid) && owner();
+      allow delete: if isValidId(uid) && (owner() || (signedIn() && request.auth.uid == uid));
 
       match /favorites/{favoriteId} {
         allow get, create, update, delete: if isValidId(uid) && isValidId(favoriteId) && (
@@ -171,8 +282,43 @@ service cloud.firestore {
           data.favorites.size() <= 24 &&
           (data.favorites.size() == 0 || (data.favorites[0] is map && data.favorites[0].id is number))
         )) &&
+        (!('referralCode' in data) || (data.referralCode is string && data.referralCode.size() >= 4 && data.referralCode.size() <= 32)) &&
+        (!('successfulReferrals' in data) || (data.successfulReferrals is number && data.successfulReferrals >= 0 && data.successfulReferrals <= 100000)) &&
+        (!('hasUnlimitedStreaming' in data) || data.hasUnlimitedStreaming is bool) &&
         data.updatedAt is string &&
         data.updatedAt.size() <= 64;
+    }
+
+    function isOwnPublicProfileUpdate(uid) {
+      return signedIn() &&
+        request.auth.uid == uid &&
+        resource.data.authUid == uid &&
+        isValidPublicProfile(request.resource.data, uid) &&
+        isValidReferralCodeUpdate() &&
+        (!('successfulReferrals' in request.resource.data) ||
+          request.resource.data.successfulReferrals == (('successfulReferrals' in resource.data) ? resource.data.successfulReferrals : 0)) &&
+        (!('hasUnlimitedStreaming' in request.resource.data) ||
+          request.resource.data.hasUnlimitedStreaming == (('hasUnlimitedStreaming' in resource.data) ? resource.data.hasUnlimitedStreaming : false)) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'username',
+          'displayName',
+          'avatarDataUrl',
+          'bannerDataUrl',
+          'equippedFrame',
+          'equippedNameGlow',
+          'equippedChatBadge',
+          'bio',
+          'level',
+          'title',
+          'animeWatched',
+          'episodesWatched',
+          'streak',
+          'favorites',
+          'referralCode',
+          'successfulReferrals',
+          'hasUnlimitedStreaming',
+          'updatedAt'
+        ]);
     }
 
     // Member directory contains no private email, moderation or account fields.
@@ -182,6 +328,8 @@ service cloud.firestore {
         signedIn() &&
         request.auth.uid == uid &&
         isValidPublicProfile(request.resource.data, uid) &&
+        (!('hasUnlimitedStreaming' in request.resource.data) || request.resource.data.hasUnlimitedStreaming == false) &&
+        (!('successfulReferrals' in request.resource.data) || request.resource.data.successfulReferrals == 0) &&
         request.resource.data.keys().hasAll([
           'id',
           'authUid',
@@ -208,33 +356,72 @@ service cloud.firestore {
           'episodesWatched',
           'streak',
           'favorites',
+          'referralCode',
+          'successfulReferrals',
+          'hasUnlimitedStreaming',
           'updatedAt'
         ])
       ));
-      allow update: if isValidId(uid) && (owner() || (
+      allow update: if isValidId(uid) && (
+        owner() ||
+        isOwnPublicProfileUpdate(uid) ||
+        redeemOwnReferralUpdate(uid) ||
+        referralReferrerGrant(uid)
+      );
+      allow delete: if isValidId(uid) && (owner() || (signedIn() && request.auth.uid == uid));
+    }
+
+    // Verified referral records (one redemption per account).
+    match /referrals/{redeemerUid} {
+      allow get: if isValidId(redeemerUid) && signedIn() && (
+        owner() ||
+        request.auth.uid == redeemerUid ||
+        resource.data.referrerUid == request.auth.uid
+      );
+      allow list: if signedIn() && (
+        owner() ||
+        resource.data.redeemerUid == request.auth.uid ||
+        resource.data.referrerUid == request.auth.uid
+      );
+      allow create: if isValidId(redeemerUid) &&
         signedIn() &&
-        request.auth.uid == uid &&
-        resource.data.authUid == uid &&
-        isValidPublicProfile(request.resource.data, uid) &&
-        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'username',
-          'displayName',
-          'avatarDataUrl',
-          'bannerDataUrl',
-          'equippedFrame',
-          'equippedNameGlow',
-          'equippedChatBadge',
-          'bio',
-          'level',
-          'title',
-          'animeWatched',
-          'episodesWatched',
-          'streak',
-          'favorites',
-          'updatedAt'
-        ])
-      ));
-      allow delete: if isValidId(uid) && owner();
+        request.auth.uid == redeemerUid &&
+        request.resource.data.id == redeemerUid &&
+        request.resource.data.redeemerUid == request.auth.uid &&
+        request.resource.data.redeemerUsername is string &&
+        request.resource.data.redeemerUsername.size() >= 1 &&
+        request.resource.data.redeemerUsername.size() <= 64 &&
+        isValidId(request.resource.data.referrerUid) &&
+        request.resource.data.referrerUid != request.auth.uid &&
+        request.resource.data.referrerUsername is string &&
+        request.resource.data.referrerUsername.size() >= 1 &&
+        request.resource.data.referrerUsername.size() <= 64 &&
+        request.resource.data.referralCode is string &&
+        request.resource.data.referralCode.size() >= 4 &&
+        request.resource.data.referralCode.size() <= 32 &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.keys().hasAll([
+          'id',
+          'redeemerUid',
+          'redeemerUsername',
+          'referrerUid',
+          'referrerUsername',
+          'referralCode',
+          'createdAt'
+        ]) &&
+        request.resource.data.keys().hasOnly([
+          'id',
+          'redeemerUid',
+          'redeemerUsername',
+          'referrerUid',
+          'referrerUsername',
+          'referralCode',
+          'createdAt'
+        ]) &&
+        exists(/databases/$(database)/documents/publicProfiles/$(request.resource.data.referrerUid)) &&
+        get(/databases/$(database)/documents/publicProfiles/$(request.resource.data.referrerUid)).data.referralCode == request.resource.data.referralCode;
+      allow update: if false;
+      allow delete: if isValidId(redeemerUid) && (owner() || (signedIn() && request.auth.uid == redeemerUid));
     }
 
     // Global chat is visible to authenticated members; message authors cannot
@@ -256,7 +443,7 @@ service cloud.firestore {
         (!request.resource.data.get('isSystemAdmin', false) || owner() || hasStaffRole(['admin'])) &&
         (!('broadcastColor' in request.resource.data) || request.resource.data.broadcastColor == null || (request.resource.data.broadcastColor is string && request.resource.data.broadcastColor.matches('^#[0-9a-fA-F]{6}$')));
       allow update: if isValidId(messageId) && (owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator', 'custom', 'staff']));
-      allow delete: if isValidId(messageId) && (owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator', 'custom', 'staff']));
+      allow delete: if isValidId(messageId) && (owner() || hasStaffRole(['admin', 'developer', 'tester', 'moderator', 'custom', 'staff']) || (signedIn() && resource.data.senderUid == request.auth.uid));
     }
 
     // Only the sender and the intended recipient can read this thread.
@@ -264,7 +451,9 @@ service cloud.firestore {
       allow get: if isValidId(messageId) && signedIn() &&
         resource.data.participantUids is list &&
         request.auth.uid in resource.data.participantUids;
-      allow list: if signedIn();
+      allow list: if signedIn() &&
+        resource.data.participantUids is list &&
+        request.auth.uid in resource.data.participantUids;
       allow create: if isValidId(messageId) &&
         signedIn() &&
         request.resource.data.senderUid == request.auth.uid &&
@@ -292,7 +481,9 @@ service cloud.firestore {
       allow get: if isValidId(requestId) && signedIn() &&
         resource.data.participantUids is list &&
         request.auth.uid in resource.data.participantUids;
-      allow list: if signedIn();
+      allow list: if signedIn() &&
+        resource.data.participantUids is list &&
+        request.auth.uid in resource.data.participantUids;
       allow create: if isValidId(requestId) &&
         signedIn() &&
         request.resource.data.senderUid == request.auth.uid &&
@@ -326,7 +517,9 @@ service cloud.firestore {
       allow get: if isValidId(friendshipId) && signedIn() &&
         resource.data.memberUids is list &&
         request.auth.uid in resource.data.memberUids;
-      allow list: if signedIn();
+      allow list: if signedIn() &&
+        resource.data.memberUids is list &&
+        request.auth.uid in resource.data.memberUids;
       allow create: if isValidId(friendshipId) &&
         signedIn() &&
         request.resource.data.memberUids is list &&

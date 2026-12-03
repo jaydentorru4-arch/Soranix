@@ -1,12 +1,14 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { AVAILABLE_PROVIDERS, extractEpisodeStream } from './streamService.ts';
 import { handleProxyRequest } from './proxyService.ts';
+import { verifyStreamAccess, recordEpisodePlaybackUsage } from './accessControl.ts';
 
 function sendJson(res: ServerResponse, statusCode: number, body: unknown): void {
   res.statusCode = statusCode;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
   res.setHeader('Cache-Control', 'no-store');
   res.end(JSON.stringify(body));
 }
@@ -24,6 +26,7 @@ export async function streamHandler(req: IncomingMessage, res: ServerResponse): 
     res.statusCode = 204;
     res.setHeader('Access-Control-Allow-Origin', '*');
     res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
     res.end();
     return;
   }
@@ -53,6 +56,16 @@ export async function streamHandler(req: IncomingMessage, res: ServerResponse): 
   }
 
   try {
+    const access = await verifyStreamAccess(req, { title, anilistId, episode });
+    if (!access.allowed) {
+      sendJson(res, access.statusCode || 403, {
+        error: access.error || 'Access denied.',
+        code: access.code || 'ACCESS_DENIED',
+        availableProviders: AVAILABLE_PROVIDERS,
+      });
+      return;
+    }
+
     const payload = await extractEpisodeStream({
       title,
       anilistId,
@@ -60,7 +73,8 @@ export async function streamHandler(req: IncomingMessage, res: ServerResponse): 
       provider,
       subOrDub: rawTrack === 'dub' ? 'dub' : 'sub',
     });
-    sendJson(res, 200, payload);
+    const dailyUsage = await recordEpisodePlaybackUsage(access);
+    sendJson(res, 200, dailyUsage ? { ...payload, dailyUsage } : payload);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to extract stream';
     sendJson(res, 502, {

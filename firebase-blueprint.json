@@ -122,6 +122,51 @@
           "description": "Local YYYY-MM-DD date string of last claimed daily reward",
           "maxLength": 32
         },
+        "assignedRoles": {
+          "type": "array",
+          "description": "Assigned role keys for access permissions such as vip, supporter, or staff roles"
+        },
+        "referralCode": {
+          "type": "string",
+          "description": "Unique referral code for inviting other accounts",
+          "maxLength": 32
+        },
+        "referredBy": {
+          "type": "string",
+          "description": "Firebase Auth UID of the referrer who invited this user",
+          "maxLength": 128
+        },
+        "successfulReferrals": {
+          "type": "number",
+          "description": "Count of successful referrals unlocked"
+        },
+        "hasUnlimitedStreaming": {
+          "type": "boolean",
+          "description": "Whether the account unlocked unlimited episode streaming via referrals or owner grant"
+        },
+        "episodesWatchedToday": {
+          "type": "number",
+          "description": "Distinct episodes watched on lastEpisodeDate"
+        },
+        "lastEpisodeDate": {
+          "type": "string",
+          "description": "UTC YYYY-MM-DD string of current daily episode tracking window",
+          "maxLength": 32
+        },
+        "countedEpisodeKeysToday": {
+          "type": "array",
+          "description": "Distinct episode identifiers counted toward today's daily allowance"
+        },
+        "privacyPolicyVersion": {
+          "type": "string",
+          "description": "Version of the Privacy Policy acknowledged by the user",
+          "maxLength": 32
+        },
+        "privacyAcknowledgedAt": {
+          "type": "string",
+          "description": "ISO timestamp when the user acknowledged the Privacy Policy",
+          "format": "date-time"
+        },
         "createdAt": {
           "type": "string",
           "description": "Timestamp when profile was created",
@@ -212,6 +257,19 @@
         "favorites": {
           "type": "array",
           "description": "User favourited anime showcase list"
+        },
+        "referralCode": {
+          "type": "string",
+          "description": "Unique shareable referral code",
+          "maxLength": 32
+        },
+        "successfulReferrals": {
+          "type": "number",
+          "description": "Number of completed referrals"
+        },
+        "hasUnlimitedStreaming": {
+          "type": "boolean",
+          "description": "Whether referral unlimited streaming is active"
         },
         "updatedAt": {
           "type": "string",
@@ -394,8 +452,59 @@
         "announcement": {
           "type": "object",
           "description": "Active global announcement banner data"
+        },
+        "rolePermissions": {
+          "type": "object",
+          "description": "Map of role keys to permissions including unlimitedEpisodeAccess"
+        },
+        "privacyPolicy": {
+          "type": "object",
+          "description": "Published Privacy Policy version, last-updated date, optional contact email, and version history"
         }
       }
+    },
+    "ReferralRecord": {
+      "title": "ReferralRecord",
+      "description": "Immutable verified referral redemption linking redeemer UID and referrer UID.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Redeemer Firebase Auth UID (1 redemption per account)",
+          "maxLength": 128
+        },
+        "redeemerUid": {
+          "type": "string",
+          "description": "Redeemer Firebase Auth UID",
+          "maxLength": 128
+        },
+        "redeemerUsername": {
+          "type": "string",
+          "description": "Redeemer handle",
+          "maxLength": 64
+        },
+        "referrerUid": {
+          "type": "string",
+          "description": "Referrer Firebase Auth UID",
+          "maxLength": 128
+        },
+        "referrerUsername": {
+          "type": "string",
+          "description": "Referrer handle",
+          "maxLength": 64
+        },
+        "referralCode": {
+          "type": "string",
+          "description": "Verified referral code used",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Server timestamp of redemption",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "redeemerUid", "redeemerUsername", "referrerUid", "referrerUsername", "referralCode", "createdAt"]
     },
     "BugReport": {
       "title": "BugReport",
@@ -497,6 +606,12 @@
         "$ref": "#/entities/BugReport"
       },
       "description": "Submitted bug reports visible to owner and staff across sessions and devices."
+    },
+    "/referrals/{redeemerUid}": {
+      "schema": {
+        "$ref": "#/entities/ReferralRecord"
+      },
+      "description": "Verified referral redemption records keyed by redeemer UID to enforce single redemption per account."
     }
   }
 }

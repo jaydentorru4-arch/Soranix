@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AVAILABLE_PROVIDERS, extractEpisodeStream } from './server/streamService.ts';
 import { handleProxyRequest } from './server/proxyService.ts';
+import { verifyStreamAccess, recordEpisodePlaybackUsage } from './server/accessControl.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -42,6 +43,16 @@ async function startServer() {
     }
 
     try {
+      const access = await verifyStreamAccess(req, { title, anilistId, episode });
+      if (!access.allowed) {
+        res.status(access.statusCode || 403).json({
+          error: access.error || 'Access denied.',
+          code: access.code || 'ACCESS_DENIED',
+          availableProviders: AVAILABLE_PROVIDERS,
+        });
+        return;
+      }
+
       const payload = await extractEpisodeStream({
         title,
         anilistId,
@@ -49,7 +60,8 @@ async function startServer() {
         provider,
         subOrDub: rawTrack === 'dub' ? 'dub' : 'sub',
       });
-      res.json(payload);
+      const dailyUsage = await recordEpisodePlaybackUsage(access);
+      res.json(dailyUsage ? { ...payload, dailyUsage } : payload);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to extract stream';
       res.status(502).json({

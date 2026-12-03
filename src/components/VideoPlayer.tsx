@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Hls from 'hls.js';
+import { auth } from '../firebase';
 
 export interface StreamSource {
   url: string;
@@ -28,6 +29,15 @@ export interface StreamApiResponse {
   intro?: { start: number; end: number };
   outro?: { start: number; end: number };
   error?: string;
+  code?: string;
+  dailyUsage?: {
+    unlimited: boolean;
+    watchedToday: number;
+    limit: number;
+    remaining: number;
+    lastEpisodeDate: string;
+    countedEpisodeKeysToday: string[];
+  };
 }
 
 export interface VideoPlayerProps {
@@ -44,7 +54,8 @@ export interface VideoPlayerProps {
   onTimeUpdate?: (currentTime: number, duration: number) => void;
   onEnded?: () => void;
   onProviderChange?: (provider: string) => void;
-  onStreamError?: (message: string) => void;
+  onStreamError?: (message: string, code?: string) => void;
+  onDailyUsage?: (usage: NonNullable<StreamApiResponse['dailyUsage']>) => void;
   onVideoElement?: (videoEl: HTMLVideoElement | null) => void;
   onAvailableQualities?: (qualities: string[]) => void;
   onAvailableSubtitles?: (subtitles: StreamSubtitle[]) => void;
@@ -81,6 +92,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   onEnded,
   onProviderChange,
   onStreamError,
+  onDailyUsage,
   onVideoElement,
   onAvailableQualities,
   onAvailableSubtitles,
@@ -128,6 +140,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const preferredQualityRef = useRef(preferredQuality);
   const onProviderChangeRef = useRef(onProviderChange);
   const onStreamErrorRef = useRef(onStreamError);
+  const onDailyUsageRef = useRef(onDailyUsage);
 
   useEffect(() => {
     preferredQualityRef.current = preferredQuality;
@@ -140,6 +153,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   useEffect(() => {
     onStreamErrorRef.current = onStreamError;
   }, [onStreamError]);
+
+  useEffect(() => {
+    onDailyUsageRef.current = onDailyUsage;
+  }, [onDailyUsage]);
 
   const [selectedProvider, setSelectedProvider] = useState<string>(initialProvider || '');
   const [reloadNonce, setReloadNonce] = useState(0);
@@ -265,8 +282,19 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       }
 
       try {
+        await auth.authStateReady();
+        const headers: Record<string, string> = {};
+        if (auth.currentUser && !auth.currentUser.isAnonymous) {
+          try {
+            const idToken = await auth.currentUser.getIdToken();
+            if (idToken) headers.Authorization = `Bearer ${idToken}`;
+          } catch {
+            // proceed cleanly if token unavailable
+          }
+        }
         const res = await fetch(`/api/stream?${query.toString()}`, {
           signal: controller.signal,
+          headers,
         });
         const rawText = await res.text();
         let data: StreamApiResponse | null = null;
@@ -278,11 +306,17 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         if (cancelled) return;
 
         if (!res.ok || !Array.isArray(data?.sources) || data.sources.length === 0) {
-          throw new Error(data?.error || `Unable to load this episode right now (${res.status}).`);
+          const err = new Error(data?.error || `Unable to load this episode right now (${res.status}).`) as Error & { code?: string };
+          err.code = data?.code;
+          throw err;
         }
 
         if (data.providerUsed) {
           triedProvidersRef.current.add(data.providerUsed);
+        }
+
+        if (data.dailyUsage) {
+          onDailyUsageRef.current?.(data.dailyUsage);
         }
 
         setStreamData(data);
@@ -298,9 +332,10 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       } catch (err) {
         if (cancelled || (err instanceof Error && err.name === 'AbortError')) return;
         const message = err instanceof Error ? err.message : 'Unable to load this episode right now.';
+        const errCode = (err as { code?: string })?.code;
         setLoading(false);
         setErrorMsg(message);
-        onStreamErrorRef.current?.(message);
+        onStreamErrorRef.current?.(message, errCode);
       }
     }
 
@@ -664,28 +699,28 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
         {/* Double-Tap 10s Seek Feedback Indicator */}
         {seekToast && (
           <div
-            className={`absolute top-1/2 -translate-y-1/2 z-30 pointer-events-none px-4 py-2.5 rounded-2xl bg-black/85 border border-purple-500/50 text-white font-mono font-bold text-sm shadow-2xl backdrop-blur-md flex items-center gap-2 transition-all ${
+            className={`absolute top-1/2 -translate-y-1/2 z-30 pointer-events-none px-4 py-2 rounded-xl bg-[#08080B]/95 border border-[#873EFF]/45 text-white font-mono font-bold text-sm shadow-lg flex items-center gap-2 transition-all ${
               seekToast.side === 'right' ? 'right-8' : 'left-8'
             }`}
           >
-            <i className={`fa-solid ${seekToast.side === 'right' ? 'fa-forward' : 'fa-backward'} text-purple-400`} />
+            <i className={`fa-solid ${seekToast.side === 'right' ? 'fa-forward' : 'fa-backward'} text-[#873EFF]`} />
             <span>{seekToast.text}</span>
           </div>
         )}
 
         {/* Clean Background Loading Overlay */}
         {(loading || buffering) && !errorMsg && (
-          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm pointer-events-none px-6 text-center">
+          <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#08080B]/85 pointer-events-none px-6 text-center">
             {poster && loading && (
               <img
                 src={poster}
                 alt=""
-                className="absolute inset-0 w-full h-full object-cover opacity-20 blur-md pointer-events-none"
+                className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none"
               />
             )}
             <div className="relative z-10 w-full max-w-sm space-y-3">
-              <div className="mx-auto w-12 h-12 rounded-full border-3 border-purple-500/25 border-t-purple-500 animate-spin" />
-              <p className="text-xs font-mono text-purple-200 tracking-wide">
+              <div className="mx-auto w-11 h-11 rounded-full border-2 border-[#873EFF]/25 border-t-[#873EFF] animate-spin" />
+              <p className="text-xs font-mono text-white/85 tracking-wide">
                 {loading ? `Loading Episode ${episodeNumber}...` : 'Buffering...'}
               </p>
             </div>
@@ -694,14 +729,14 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
         {/* Minimal Playback Error Fallback */}
         {errorMsg && (
-          <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/90 backdrop-blur-md p-6 text-center">
-            <div className="max-w-sm w-full rounded-2xl border border-white/15 bg-[#0d081a]/95 p-6 space-y-4 shadow-2xl">
-              <div className="w-11 h-11 rounded-full bg-purple-500/15 border border-purple-500/40 text-purple-300 flex items-center justify-center mx-auto text-base">
+          <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#08080B]/95 p-6 text-center">
+            <div className="max-w-sm w-full rounded-2xl border border-white/10 bg-[#0E0E14] p-6 space-y-4">
+              <div className="w-11 h-11 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 text-[#873EFF] flex items-center justify-center mx-auto text-base">
                 <i className="fa-solid fa-circle-exclamation" />
               </div>
               <div className="space-y-1">
                 <h4 className="text-sm font-bold text-white">Episode Temporarily Unavailable</h4>
-                <p className="text-xs text-slate-300 leading-relaxed">
+                <p className="text-xs text-zinc-400 leading-relaxed">
                   Please retry in a moment or select another episode.
                 </p>
               </div>
@@ -709,7 +744,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                 <button
                   type="button"
                   onClick={handleRetryEpisode}
-                  className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all cursor-pointer flex items-center gap-2 shadow-lg"
+                  className="px-4 py-2 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-white text-xs font-bold transition-colors cursor-pointer flex items-center gap-2"
                 >
                   <i className="fa-solid fa-rotate-right" />
                   <span>Retry</span>

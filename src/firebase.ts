@@ -11,6 +11,8 @@ import {
   updateProfile,
   EmailAuthProvider,
   reauthenticateWithCredential,
+  reauthenticateWithPopup,
+  deleteUser,
   updatePassword,
   signInAnonymously,
   signOut as fbSignOut,
@@ -33,6 +35,8 @@ import {
   limit,
   deleteDoc,
   serverTimestamp,
+  writeBatch,
+  increment,
   type Unsubscribe
 } from 'firebase/firestore';
 import defaultFirebaseConfig from '../firebase-applet-config.json';
@@ -218,6 +222,7 @@ export interface UserProfileData {
   title?: string;
   role?: string;
   staffRole?: string;
+  assignedRoles?: string[];
   isAdmin?: boolean;
   isOwner?: boolean;
   equippedBorder?: string;
@@ -241,6 +246,15 @@ export interface UserProfileData {
   animeWatched?: number;
   episodesWatched?: number;
   favorites?: any[];
+  referralCode?: string;
+  referredBy?: string | null;
+  successfulReferrals?: number;
+  hasUnlimitedStreaming?: boolean;
+  episodesWatchedToday?: number;
+  lastEpisodeDate?: string;
+  countedEpisodeKeysToday?: string[];
+  privacyPolicyVersion?: string;
+  privacyAcknowledgedAt?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -271,14 +285,20 @@ function sanitizePublicFavorites(favorites: any): any[] {
   return cleaned;
 }
 
-function buildPublicProfile(uid: string, profile: any): Record<string, any> {
+function generateReferralCode(seed = ''): string {
+  const cleanSeed = String(seed || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 3);
+  const rand = Math.random().toString(36).slice(2, 7).toUpperCase();
+  return `SORANIX${cleanSeed}${rand}`.slice(0, 16);
+}
+
+function buildPublicProfile(uid: string, profile: any, includeReferralMeta = false): Record<string, any> {
   const rawUsername = String(profile.username || profile.displayName || 'Voyager')
     .trim().replace(/\s+/g, '').slice(0, 24);
   const username = rawUsername.length >= 3 ? rawUsername : 'Voyager';
   const streakVal = typeof profile.streakDays === 'number'
     ? profile.streakDays
     : (Number(profile.streak) || 0);
-  return {
+  const publicDoc: Record<string, any> = {
     id: uid,
     authUid: uid,
     username,
@@ -297,10 +317,18 @@ function buildPublicProfile(uid: string, profile: any): Record<string, any> {
     favorites: sanitizePublicFavorites(profile.favorites),
     updatedAt: new Date().toISOString()
   };
+  if (typeof profile.referralCode === 'string' && profile.referralCode.trim().length >= 4) {
+    publicDoc.referralCode = profile.referralCode.trim().toUpperCase().slice(0, 32);
+  }
+  if (includeReferralMeta) {
+    publicDoc.successfulReferrals = Math.max(0, Number(profile.successfulReferrals) || 0);
+    publicDoc.hasUnlimitedStreaming = !!profile.hasUnlimitedStreaming;
+  }
+  return publicDoc;
 }
 
-async function writePublicProfile(uid: string, profile: any): Promise<void> {
-  await setDoc(doc(db, 'publicProfiles', uid), buildPublicProfile(uid, profile), { merge: true });
+async function writePublicProfile(uid: string, profile: any, includeReferralMeta = false): Promise<void> {
+  await setDoc(doc(db, 'publicProfiles', uid), buildPublicProfile(uid, profile, includeReferralMeta), { merge: true });
 }
 
 // Store profiles under immutable Firebase Auth UIDs, not editable usernames.
@@ -316,23 +344,36 @@ export async function syncUserProfile(user: User): Promise<UserProfileData> {
     const snap = await getDoc(userRef);
     if (snap.exists()) {
       const existingProfile = { ...(snap.data() as UserProfileData), id: uid, authUid: uid };
+      const patch: Record<string, any> = {};
+      if (!existingProfile.referralCode || String(existingProfile.referralCode).trim().length < 4) {
+        const nextCode = generateReferralCode(existingProfile.username || cleanUsername);
+        existingProfile.referralCode = nextCode;
+        patch.referralCode = nextCode;
+      }
       // Reconcile the verified owner account when its profile predates role support.
       if (isOwner) {
         Object.assign(existingProfile, {
           staffRole: 'owner',
           role: 'owner',
           isAdmin: true,
-          isOwner: true
+          isOwner: true,
+          hasUnlimitedStreaming: true
         });
-        await setDoc(userRef, {
+        Object.assign(patch, {
           staffRole: 'owner',
           role: 'owner',
           isAdmin: true,
           isOwner: true,
+          hasUnlimitedStreaming: true,
           updatedAt: new Date().toISOString()
-        }, { merge: true });
+        });
       }
-      await writePublicProfile(uid, existingProfile);
+      if (Object.keys(patch).length > 0) {
+        if (!patch.updatedAt) patch.updatedAt = new Date().toISOString();
+        await setDoc(userRef, patch, { merge: true });
+      }
+      const pubRefSnap = await getDoc(doc(db, 'publicProfiles', uid));
+      await writePublicProfile(uid, existingProfile, !pubRefSnap.exists() || isOwner);
       return existingProfile;
     }
 
@@ -366,6 +407,14 @@ export async function syncUserProfile(user: User): Promise<UserProfileData> {
       friends: Array.isArray(legacyProfile.friends) ? legacyProfile.friends : [],
       incomingRequests: [],
       outgoingRequests: [],
+      assignedRoles: isOwner ? ['owner'] : [],
+      referralCode: generateReferralCode(legacyProfile.username || cleanUsername),
+      referredBy: null,
+      successfulReferrals: 0,
+      hasUnlimitedStreaming: isOwner ? true : false,
+      episodesWatchedToday: 0,
+      lastEpisodeDate: '',
+      countedEpisodeKeysToday: [],
       createdAt: legacyProfile.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
@@ -386,7 +435,7 @@ export async function syncUserProfile(user: User): Promise<UserProfileData> {
       profile.mutedUntil = 0;
     }
     await setDoc(userRef, profile, { merge: true });
-    await writePublicProfile(uid, profile);
+    await writePublicProfile(uid, profile, true);
     return profile;
   } catch (error) {
     console.warn('Sync profile notice:', error);
@@ -399,7 +448,7 @@ export async function syncUserProfile(user: User): Promise<UserProfileData> {
       stardust: isOwner ? 999999 : 100,
       streak: isOwner ? 99 : 1,
       level: isOwner ? 999 : 1,
-      ...(isOwner ? { staffRole: 'owner', role: 'owner', isAdmin: true, isOwner: true } : {})
+      ...(isOwner ? { staffRole: 'owner', role: 'owner', isAdmin: true, isOwner: true, hasUnlimitedStreaming: true } : {})
     };
   }
 }
@@ -483,16 +532,38 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
       favorites: sanitizePublicFavorites(userData.favorites),
       friends: Array.isArray(userData.friends) ? userData.friends : [],
       lastClaimedDate: userData.lastClaimedDate || '',
-      createdAt: userData.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
+
+    if (typeof userData.lastEpisodeDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(userData.lastEpisodeDate.trim())) {
+      payload.episodesWatchedToday = Math.max(0, Number(userData.episodesWatchedToday) || 0);
+      payload.lastEpisodeDate = userData.lastEpisodeDate.trim();
+      payload.countedEpisodeKeysToday = Array.isArray(userData.countedEpisodeKeysToday)
+        ? userData.countedEpisodeKeysToday.map((k: any) => String(k).slice(0, 80)).slice(0, 50)
+        : [];
+    }
+
+    if (typeof userData.referralCode === 'string' && userData.referralCode.trim().length >= 4) {
+      payload.referralCode = userData.referralCode.trim().toUpperCase().slice(0, 32);
+    }
+
+    if (typeof userData.privacyPolicyVersion === 'string' && userData.privacyPolicyVersion.trim()) {
+      payload.privacyPolicyVersion = userData.privacyPolicyVersion.trim().slice(0, 32);
+    }
+    if (typeof userData.privacyAcknowledgedAt === 'string' && userData.privacyAcknowledgedAt.trim()) {
+      payload.privacyAcknowledgedAt = userData.privacyAcknowledgedAt.trim().slice(0, 64);
+    }
 
     if (isVerifiedOwner) {
       Object.assign(payload, {
         role: userData.role || userData.staffRole || '',
         staffRole: userData.staffRole || userData.role || '',
+        assignedRoles: Array.isArray(userData.assignedRoles)
+          ? Array.from(new Set(userData.assignedRoles.map((r: any) => String(r).trim().toLowerCase()).filter(Boolean)))
+          : [],
         isAdmin: !!userData.isAdmin,
         isOwner: isSelf,
+        hasUnlimitedStreaming: isSelf ? true : !!userData.hasUnlimitedStreaming,
         isBanned: !!userData.isBanned,
         bannedReason: userData.bannedReason || '',
         isChatBanned: !!userData.isChatBanned,
@@ -505,7 +576,7 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
     }
 
     await setDoc(doc(db, 'users', targetUid), payload, { merge: true });
-    await writePublicProfile(targetUid, payload);
+    await writePublicProfile(targetUid, payload, isVerifiedOwner && isSelf);
   } catch (error) {
     console.error('saveUserToFirestore failed:', error);
     throw error;
@@ -538,6 +609,106 @@ export async function fetchAllUsers(): Promise<UserProfileData[]> {
     console.warn('fetchAllUsers notice:', error);
     return [];
   }
+}
+
+export async function fetchPublicProfileByReferralCode(code: string): Promise<UserProfileData | null> {
+  try {
+    const currentUser = auth.currentUser;
+    const cleanCode = String(code || '').trim().toUpperCase();
+    if (!currentUser || currentUser.isAnonymous || !cleanCode) return null;
+    const snap = await getDocs(query(collection(db, 'publicProfiles'), where('referralCode', '==', cleanCode), limit(1)));
+    if (!snap.empty) {
+      const item = snap.docs[0];
+      const data = item.data() as UserProfileData;
+      return { ...data, id: item.id, authUid: data.authUid || item.id };
+    }
+    return null;
+  } catch (error) {
+    console.warn('fetchPublicProfileByReferralCode notice:', error);
+    return null;
+  }
+}
+
+export async function redeemFirestoreReferralCode(
+  referrerUid: string,
+  referrerUsername: string,
+  referralCode: string,
+  redeemerUsername: string
+): Promise<void> {
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.isAnonymous) {
+    throw new Error('Sign in with a registered account before redeeming a referral code.');
+  }
+  const cleanReferrerUid = String(referrerUid || '').trim();
+  const cleanCode = String(referralCode || '').trim().toUpperCase();
+  if (!cleanReferrerUid || !cleanCode) {
+    throw new Error('Invalid referral code.');
+  }
+  if (cleanReferrerUid === currentUser.uid) {
+    throw new Error('You cannot redeem your own referral code.');
+  }
+
+  const existingReferral = await getDoc(doc(db, 'referrals', currentUser.uid));
+  if (existingReferral.exists()) {
+    throw new Error('You have already redeemed a referral code on this account.');
+  }
+
+  const nowIso = new Date().toISOString();
+  const batch = writeBatch(db);
+
+  batch.set(doc(db, 'referrals', currentUser.uid), {
+    id: currentUser.uid,
+    redeemerUid: currentUser.uid,
+    redeemerUsername: String(redeemerUsername || currentUser.displayName || 'Voyager').trim().slice(0, 64) || 'Voyager',
+    referrerUid: cleanReferrerUid,
+    referrerUsername: String(referrerUsername || 'Friend').trim().slice(0, 64) || 'Friend',
+    referralCode: cleanCode,
+    createdAt: serverTimestamp()
+  });
+
+  batch.update(doc(db, 'users', currentUser.uid), {
+    referredBy: cleanReferrerUid,
+    hasUnlimitedStreaming: true,
+    updatedAt: nowIso
+  });
+
+  batch.update(doc(db, 'publicProfiles', currentUser.uid), {
+    hasUnlimitedStreaming: true,
+    updatedAt: nowIso
+  });
+
+  batch.update(doc(db, 'users', cleanReferrerUid), {
+    successfulReferrals: increment(1),
+    hasUnlimitedStreaming: true,
+    updatedAt: nowIso
+  });
+
+  batch.update(doc(db, 'publicProfiles', cleanReferrerUid), {
+    successfulReferrals: increment(1),
+    hasUnlimitedStreaming: true,
+    updatedAt: nowIso
+  });
+
+  await batch.commit();
+}
+
+export function subscribeToReferralGrants(
+  uid: string,
+  onUpdate: (grants: any[]) => void,
+  onError?: (error: unknown) => void
+): Unsubscribe {
+  if (!auth.currentUser || auth.currentUser.isAnonymous || auth.currentUser.uid !== uid) return () => undefined;
+  const grantsQuery = query(
+    collection(db, 'referrals'),
+    where('referrerUid', '==', uid)
+  );
+  return onSnapshot(grantsQuery, (snap) => {
+    const records = snap.docs.map(item => ({ id: item.id, ...item.data() }));
+    onUpdate(records);
+  }, (err) => {
+    console.warn('Referrals listener notice:', err);
+    onError?.(err);
+  });
 }
 
 export async function fetchPublicProfileByUsername(username: string): Promise<UserProfileData | null> {
@@ -836,6 +1007,9 @@ export async function saveAdminConfigToFirestore(cfg: any): Promise<void> {
   try {
     const configRef = doc(db, 'adminConfig', 'main');
     await setDoc(configRef, cfg, { merge: true });
+    if (cfg && typeof cfg.rolePermissions === 'object' && cfg.rolePermissions !== null) {
+      await updateDoc(configRef, { rolePermissions: cfg.rolePermissions });
+    }
   } catch (error) {
     console.error('saveAdminConfigToFirestore failed:', error);
     throw error;
@@ -1087,4 +1261,155 @@ export async function sendFirestoreWatchRoomMessage(roomId: string, message: Wat
   const messages = [...(room.messages || []).slice(-40), message];
   await updateFirestoreWatchRoom(roomId, { messages });
 }
+
+export async function recordPrivacyAcknowledgement(version: string, acknowledgedAt?: string): Promise<string> {
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.isAnonymous) {
+    throw new Error('Sign in with an account before recording Privacy Policy acknowledgement.');
+  }
+  const timestamp = acknowledgedAt || new Date().toISOString();
+  await setDoc(
+    doc(db, 'users', currentUser.uid),
+    {
+      privacyPolicyVersion: String(version || '1.0').trim().slice(0, 32),
+      privacyAcknowledgedAt: timestamp,
+      updatedAt: new Date().toISOString()
+    },
+    { merge: true }
+  );
+  return timestamp;
+}
+
+export interface AccountDeletionResult {
+  uid: string;
+  email: string;
+  deletedCollections: string[];
+  partialWarnings: string[];
+}
+
+async function deleteQueryDocsInBatches(q: ReturnType<typeof query>): Promise<number> {
+  const snap = await getDocs(q);
+  if (snap.empty) return 0;
+  let count = 0;
+  for (let i = 0; i < snap.docs.length; i += 400) {
+    const batch = writeBatch(db);
+    for (const d of snap.docs.slice(i, i + 400)) {
+      batch.delete(d.ref);
+      count += 1;
+    }
+    await batch.commit();
+  }
+  return count;
+}
+
+export async function deleteCurrentUserAccountAndData(options?: { password?: string }): Promise<AccountDeletionResult> {
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.isAnonymous) {
+    throw new Error('Sign in to your account before requesting deletion.');
+  }
+
+  const uid = currentUser.uid;
+  const email = String(currentUser.email || '').trim().toLowerCase();
+  const providerIds = currentUser.providerData.map(p => p.providerId);
+  const usesPassword = providerIds.includes('password');
+  const usesGoogle = providerIds.includes('google.com');
+
+  // Enforce fresh authentication before deleting personal data and Firebase Auth credentials
+  if (usesPassword && email) {
+    const password = String(options?.password || '');
+    if (!password) {
+      throw new Error('Enter your current password to verify your identity before deleting your account.');
+    }
+    const credential = EmailAuthProvider.credential(email, password);
+    await reauthenticateWithCredential(currentUser, credential);
+  } else if (usesGoogle) {
+    await reauthenticateWithPopup(currentUser, googleProvider);
+  }
+
+  const deletedCollections: string[] = [];
+  const partialWarnings: string[] = [];
+
+  const cleanupTasks: Array<{ name: string; run: () => Promise<void> }> = [
+    {
+      name: 'favorites',
+      run: async () => {
+        await deleteQueryDocsInBatches(query(collection(db, 'users', uid, 'favorites')));
+      }
+    },
+    {
+      name: 'bugReports',
+      run: async () => {
+        await deleteQueryDocsInBatches(query(collection(db, 'bugReports'), where('reporterUid', '==', uid)));
+      }
+    },
+    {
+      name: 'directMessages',
+      run: async () => {
+        await deleteQueryDocsInBatches(query(collection(db, 'directMessages'), where('participantUids', 'array-contains', uid)));
+      }
+    },
+    {
+      name: 'friendships',
+      run: async () => {
+        await deleteQueryDocsInBatches(query(collection(db, 'friendships'), where('memberUids', 'array-contains', uid)));
+      }
+    },
+    {
+      name: 'friendRequests',
+      run: async () => {
+        await deleteQueryDocsInBatches(query(collection(db, 'friendRequests'), where('participantUids', 'array-contains', uid)));
+      }
+    },
+    {
+      name: 'globalChat',
+      run: async () => {
+        await deleteQueryDocsInBatches(query(collection(db, 'globalChat'), where('senderUid', '==', uid)));
+      }
+    },
+    {
+      name: 'referrals',
+      run: async () => {
+        const refDoc = doc(db, 'referrals', uid);
+        const snap = await getDoc(refDoc);
+        if (snap.exists()) await deleteDoc(refDoc);
+      }
+    },
+    {
+      name: 'publicProfiles',
+      run: async () => {
+        await deleteDoc(doc(db, 'publicProfiles', uid));
+      }
+    },
+    {
+      name: 'users',
+      run: async () => {
+        await deleteDoc(doc(db, 'users', uid));
+      }
+    }
+  ];
+
+  for (const task of cleanupTasks) {
+    try {
+      await task.run();
+      deletedCollections.push(task.name);
+    } catch (err: any) {
+      const msg = err?.message || String(err);
+      console.warn(`Account deletion cleanup notice (${task.name}):`, err);
+      if (task.name === 'users') {
+        throw new Error(`Unable to delete your profile record cleanly (${msg}). Account was not deleted.`);
+      }
+      partialWarnings.push(`${task.name}: ${msg}`);
+    }
+  }
+
+  await deleteUser(currentUser);
+
+  return {
+    uid,
+    email,
+    deletedCollections,
+    partialWarnings
+  };
+}
+
 
