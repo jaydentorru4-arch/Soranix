@@ -91,6 +91,36 @@ async function verifyFirebaseIdToken(idToken: string): Promise<{ uid: string; em
   }
 }
 
+function getDailyDateString(date = new Date()): string {
+  // Soranix daily limits reset at midnight UK time, including GMT/BST changes.
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/London',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+async function fetchFirestoreDocVersion(
+  docPath: string,
+  idToken: string
+): Promise<{ data: Record<string, any>; updateTime: string } | null> {
+  const response = await fetch(`${getFirestoreBaseUrl()}/${docPath}`, {
+    headers: { Authorization: `Bearer ${idToken}` },
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    const detail = await response.text().catch(() => '');
+    throw new Error(`Firestore usage read failed (${response.status}): ${detail.slice(0, 250)}`);
+  }
+  const json = await response.json();
+  const data = decodeFirestoreDoc(json);
+  if (!data || !json.updateTime) throw new Error('Firestore usage document is missing its version.');
+  return { data, updateTime: String(json.updateTime) };
+}
+
 async function fetchFirestoreDoc(docPath: string, idToken: string): Promise<Record<string, any> | null> {
   try {
     const res = await fetch(`${getFirestoreBaseUrl()}/${docPath}`, {
@@ -218,7 +248,7 @@ export async function verifyStreamAccess(
     };
   }
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getDailyDateString();
   const storedDate = String(userDoc.lastEpisodeDate || '');
   const isSameDay = storedDate === todayStr;
   const countedKeys = isSameDay && Array.isArray(userDoc.countedEpisodeKeysToday)
@@ -266,7 +296,7 @@ export async function recordEpisodePlaybackUsage(access: StreamAccessCheckResult
   countedEpisodeKeysToday: string[];
 } | undefined> {
   if (!access.uid || !access.idToken || access.isGuest) return undefined;
-  const todayStr = access.lastEpisodeDate || new Date().toISOString().slice(0, 10);
+  const todayStr = getDailyDateString();
 
   if (access.unlimited) {
     return {
@@ -279,59 +309,87 @@ export async function recordEpisodePlaybackUsage(access: StreamAccessCheckResult
     };
   }
 
-  const countedKeys = [...(access.countedEpisodeKeysToday || [])];
-  let watchedToday = access.watchedToday || 0;
   const epKey = access.episodeKey;
+  if (!epKey) throw new Error('Episode usage could not be identified. Please retry.');
 
-  if (epKey && !countedKeys.includes(epKey)) {
-    countedKeys.push(epKey);
-    watchedToday = Math.max(watchedToday + 1, countedKeys.length);
+  // Use Firestore optimistic concurrency (updateTime precondition) so parallel
+  // tabs/devices cannot overwrite one another's daily usage increments.
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const current = await fetchFirestoreDocVersion(
+      `users/${encodeURIComponent(access.uid)}`,
+      access.idToken
+    );
+    if (!current) throw new Error('Your account profile is not ready. Please sign in again.');
 
-    try {
-      const updateMask = [
-        'updateMask.fieldPaths=episodesWatchedToday',
-        'updateMask.fieldPaths=lastEpisodeDate',
-        'updateMask.fieldPaths=countedEpisodeKeysToday',
-        'updateMask.fieldPaths=updatedAt',
-      ].join('&');
-      const response = await fetch(
-        `${getFirestoreBaseUrl()}/users/${encodeURIComponent(access.uid)}?${updateMask}`,
-        {
-          method: 'PATCH',
-          headers: {
-            Authorization: `Bearer ${access.idToken}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            fields: {
-              episodesWatchedToday: { integerValue: String(watchedToday) },
-              lastEpisodeDate: { stringValue: todayStr },
-              countedEpisodeKeysToday: {
-                arrayValue: {
-                  values: countedKeys.slice(0, 50).map((k) => ({ stringValue: k })),
-                },
-              },
-              updatedAt: { stringValue: new Date().toISOString() },
-            },
-          }),
-        }
-      );
-      if (!response.ok) {
-        const detail = await response.text().catch(() => '');
-        throw new Error(`Firestore usage update failed (${response.status}): ${detail.slice(0, 300)}`);
-      }
-    } catch (err) {
-      console.error('[Soranix] Failed to persist backend daily usage count:', err);
-      throw new Error('Your episode usage could not be saved. Please try again before continuing.');
+    const storedDate = String(current.data.lastEpisodeDate || '');
+    const isSameDay = storedDate === todayStr;
+    const countedKeys = isSameDay && Array.isArray(current.data.countedEpisodeKeysToday)
+      ? Array.from(new Set(current.data.countedEpisodeKeysToday.map((key: any) => String(key))))
+      : [];
+    const storedCount = isSameDay ? Math.max(0, Number(current.data.episodesWatchedToday) || 0) : 0;
+    const watchedToday = Math.max(storedCount, countedKeys.length);
+
+    // One distinct anime episode counts once per UK calendar day, even if
+    // the user reloads it or opens it in another tab.
+    if (countedKeys.includes(epKey)) {
+      return {
+        unlimited: false,
+        watchedToday,
+        limit: DAILY_EPISODE_LIMIT,
+        remaining: Math.max(0, DAILY_EPISODE_LIMIT - watchedToday),
+        lastEpisodeDate: todayStr,
+        countedEpisodeKeysToday: countedKeys,
+      };
     }
+
+    if (watchedToday >= DAILY_EPISODE_LIMIT) {
+      const limitError = new Error(`Daily episode limit reached (${DAILY_EPISODE_LIMIT}/${DAILY_EPISODE_LIMIT}). Invite a friend or redeem a referral code in Referrals to unlock unlimited streaming!`) as Error & { code?: string };
+      limitError.code = 'DAILY_LIMIT_REACHED';
+      throw limitError;
+    }
+
+    const nextKeys = [...countedKeys, epKey];
+    const nextCount = watchedToday + 1;
+    const response = await fetch(
+      `${getFirestoreBaseUrl()}/users/${encodeURIComponent(access.uid)}?updateMask.fieldPaths=episodesWatchedToday&updateMask.fieldPaths=lastEpisodeDate&updateMask.fieldPaths=countedEpisodeKeysToday&updateMask.fieldPaths=updatedAt`,
+      {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${access.idToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          currentDocument: { updateTime: current.updateTime },
+          fields: {
+            episodesWatchedToday: { integerValue: String(nextCount) },
+            lastEpisodeDate: { stringValue: todayStr },
+            countedEpisodeKeysToday: {
+              arrayValue: { values: nextKeys.map((key) => ({ stringValue: key })) },
+            },
+            updatedAt: { stringValue: new Date().toISOString() },
+          },
+        }),
+      }
+    );
+
+    if (response.ok) {
+      return {
+        unlimited: false,
+        watchedToday: nextCount,
+        limit: DAILY_EPISODE_LIMIT,
+        remaining: Math.max(0, DAILY_EPISODE_LIMIT - nextCount),
+        lastEpisodeDate: todayStr,
+        countedEpisodeKeysToday: nextKeys,
+      };
+    }
+
+    if (response.status === 409 || response.status === 412) {
+      continue;
+    }
+
+    const detail = await response.text().catch(() => '');
+    throw new Error(`Your episode usage could not be saved (${response.status}): ${detail.slice(0, 250)}`);
   }
 
-  return {
-    unlimited: false,
-    watchedToday,
-    limit: DAILY_EPISODE_LIMIT,
-    remaining: Math.max(0, DAILY_EPISODE_LIMIT - watchedToday),
-    lastEpisodeDate: todayStr,
-    countedEpisodeKeysToday: countedKeys,
-  };
+  throw new Error('Your watch limit is being updated on another device. Please retry in a moment.');
 }
