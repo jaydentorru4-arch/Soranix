@@ -333,6 +333,38 @@
       .anime-sakura-petal { display: none !important; }
     }
 
+
+    /* Global theme propagation: replace the default violet accent across the UI. */
+    :root[data-theme] [class*="text-[#873EFF]"],
+    :root[data-theme] [class*="hover:text-[#873EFF]"]:hover,
+    :root[data-theme] [class*="group-hover:text-[#873EFF]"] {
+      color: var(--accent-color) !important;
+    }
+    :root[data-theme] [class*="bg-[#873EFF]"],
+    :root[data-theme] [class*="hover:bg-[#873EFF]"]:hover {
+      background-color: var(--accent-color) !important;
+    }
+    :root[data-theme] [class*="border-[#873EFF]"],
+    :root[data-theme] [class*="hover:border-[#873EFF]"]:hover {
+      border-color: var(--accent-color) !important;
+    }
+    :root[data-theme] [class*="ring-[#873EFF]"],
+    :root[data-theme] [class*="outline-[#873EFF]"] {
+      --tw-ring-color: var(--accent-color) !important;
+      outline-color: var(--accent-color) !important;
+    }
+    :root[data-theme] [class*="shadow-[#873EFF]"] {
+      --tw-shadow-color: var(--accent-color) !important;
+    }
+    :root[data-theme] [fill="#873EFF"],
+    :root[data-theme] [fill="#873eff"] {
+      fill: var(--accent-color) !important;
+    }
+    :root[data-theme] [stroke="#873EFF"],
+    :root[data-theme] [stroke="#873eff"] {
+      stroke: var(--accent-color) !important;
+    }
+
     .bg-accent { background-color: var(--accent-color); }
     .text-accent { color: var(--accent-color); }
     .border-accent { border-color: var(--accent-color); }
