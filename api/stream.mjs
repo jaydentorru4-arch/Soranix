@@ -923,7 +923,7 @@ async function verifyStreamAccess(req, params) {
       break;
     }
   }
-  const hasReferralUnlimited = userDoc.hasUnlimitedStreaming === true || Boolean(userDoc.referredBy) || Number(userDoc.successfulReferrals || 0) > 0;
+  const hasReferralUnlimited = userDoc.hasUnlimitedStreaming === true || Number(userDoc.successfulReferrals || 0) > 0;
   if (hasRoleUnlimited || hasReferralUnlimited) {
     return {
       allowed: true,
