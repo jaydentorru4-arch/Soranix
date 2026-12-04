@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AVAILABLE_PROVIDERS, extractEpisodeStream } from './server/streamService.ts';
 import { handleProxyRequest } from './server/proxyService.ts';
-import { verifyStreamAccess, recordEpisodePlaybackUsage } from './server/accessControl.ts';
+import { verifyStreamAccess } from './server/accessControl.ts';
 import { handleShopCatalogRequest, handleShopMutationRequest } from './server/shopService.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -15,8 +15,31 @@ async function startServer() {
   const app = express();
   app.disable('x-powered-by');
 
+  app.use(express.json({ limit: '16kb' }));
+
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, providers: AVAILABLE_PROVIDERS });
+  });
+
+
+  app.post('/api/watch-progress', async (req, res) => {
+    try {
+      const { recordPlaybackHeartbeat } = await import('./server/accessControl.ts');
+      const episode = Number.parseInt(String(req.body?.episode || ''), 10);
+      if (!Number.isFinite(episode) || episode < 1 || episode > 5000) {
+        res.status(400).json({ error: 'Invalid episode number.' });
+        return;
+      }
+      const result = await recordPlaybackHeartbeat(req, {
+        title: typeof req.body?.title === 'string' ? req.body.title : undefined,
+        anilistId: req.body?.anilistId == null ? undefined : String(req.body.anilistId),
+        episode,
+        playedSeconds: Number(req.body?.playedSeconds || 0),
+      });
+      res.status(result.allowed ? 200 : (result.code === 'DAILY_LIMIT_REACHED' ? 403 : 401)).json(result);
+    } catch (error) {
+      res.status(500).json({ error: error instanceof Error ? error.message : 'Playback progress failed.' });
+    }
   });
 
   app.get('/api/stream', async (req, res) => {
@@ -61,8 +84,7 @@ async function startServer() {
         provider,
         subOrDub: rawTrack === 'dub' ? 'dub' : 'sub',
       });
-      const dailyUsage = await recordEpisodePlaybackUsage(access);
-      res.json(dailyUsage ? { ...payload, dailyUsage } : payload);
+      res.json(payload);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to extract stream';
       const code = (error as Error & { code?: string }).code;
