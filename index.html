@@ -6729,7 +6729,9 @@
     }
 
     function getTodayUtcDateStr() {
-      return new Date().toISOString().slice(0, 10);
+      const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+      const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+      return `${values.year}-${values.month}-${values.day}`;
     }
 
     function getUserDailyEpisodeProgress(u) {
@@ -17106,22 +17108,8 @@
 
       // Daily Episode Limit check (10 episodes/day for signed-in non-unlimited accounts)
       const u = AppState.user || {};
-      const access = getUserStreamingAccessDetails(u);
-      if (!AppState.isGuest && !access.hasUnlimited) {
-        const { todayStr, watchedToday, countedKeys } = getUserDailyEpisodeProgress(u);
-        const epKey = `${anilistId || slug}:${episode}`;
-        if (u.lastEpisodeDate !== todayStr) {
-          u.episodesWatchedToday = 0;
-          u.lastEpisodeDate = todayStr;
-          u.countedEpisodeKeysToday = [];
-        }
-        if (!countedKeys.includes(epKey) && watchedToday >= 10) {
-          showToast('Daily episode limit reached (10/10)! Invite a friend or redeem a referral code in Referrals to unlock unlimited streaming.', 'error');
-          closeAnimePlayerModal();
-          switchDashboardTab('referrals');
-          return;
-        }
-      }
+      // The backend is authoritative for daily limits. Do not block from a
+      // potentially stale localStorage/profile snapshot; it rechecks atomically.
 
       const modal = $('anime-video-player-modal');
       const titleEl = $('player-anime-title');
