@@ -168,7 +168,7 @@
     html, body {
       width: 100%;
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-overflow-scrolling: touch;
       box-sizing: border-box;
       background-color: #08080B;
@@ -914,7 +914,7 @@
     /* Layout modes */
     .view-cards-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
       gap: 1.25rem;
     }
     .view-list-grid {
@@ -997,6 +997,8 @@
       #anime-cards-grid, #home-favourites-grid, #home-watchlist-grid, #profile-favourites-grid, #favorites-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .65rem !important; }
       #continue-watching-grid { display: flex !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
       #anime-hero-banner { min-height: 235px !important; }
+      #player-controls-overlay .h-9 { height: 2.125rem !important; min-width: 2.125rem; }
+      #player-controls-overlay .px-2\.5 { padding-left: 0.45rem !important; padding-right: 0.45rem !important; }
       input, select, textarea { max-width: 100%; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -1004,7 +1006,7 @@
     }
     /* Mobile Layout Stability & Anti-Shift Rules */
     body {
-      overflow-x: hidden !important;
+      overflow-x: clip !important;
       width: 100% !important;
       max-width: 100vw !important;
     }
@@ -1067,6 +1069,10 @@
         <button onclick="closeReferralWelcomeModal()" class="text-[11px] text-zinc-400 hover:text-white underline cursor-pointer pt-1">
           Continue to Soranix Homepage
         </button>
+        <p class="text-[11px] text-zinc-500 leading-relaxed pt-1">
+          By creating an account or signing in, you acknowledge our
+          <a href="/privacy-policy" onclick="openPrivacyPolicyFromModal(event)" class="text-[#873EFF] hover:underline font-medium">Privacy Policy</a>.
+        </p>
       </div>
     </div>
   </div>
@@ -1874,7 +1880,7 @@
             <!-- Quick Episode Navigation Cards -->
             <div class="space-y-2 pt-1">
               <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block">Quick Navigation</span>
-              <div class="grid grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 min-[380px]:grid-cols-2 gap-2.5">
                 <div 
                   id="player-quick-prev-card" 
                   onclick="playPreviousEpisode()" 
@@ -1928,18 +1934,18 @@
             </div>
 
             <!-- Episode Search Bar & Range Tabs -->
-            <div class="flex items-center gap-2 w-full sm:w-auto">
-              <div class="relative flex-1 sm:w-64">
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto min-w-0">
+              <div class="relative flex-1 min-w-[170px] sm:w-64">
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
                 <input 
                   id="player-episode-search-input" 
                   oninput="filterEpisodeDrawer(this.value)" 
                   type="text" 
                   placeholder="Episode or range (e.g. 5, 1-12)..." 
-                  class="w-full bg-[#08080B] border border-white/15 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#873EFF] transition-colors font-mono" 
+                  class="w-full min-w-0 bg-[#08080B] border border-white/15 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#873EFF] transition-colors font-mono" 
                 />
               </div>
-              <div id="player-range-filter-tabs" class="flex items-center gap-1 shrink-0"></div>
+              <div id="player-range-filter-tabs" class="flex items-center gap-1 flex-wrap shrink-0 max-w-full"></div>
             </div>
           </div>
 
@@ -1953,7 +1959,7 @@
   </div>
 
   <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed top-5 right-5 z-[150] flex flex-col gap-2.5 pointer-events-none"></div>
+  <div id="toast-container" class="fixed inset-x-3 sm:inset-x-auto sm:top-5 sm:right-5 top-3 z-[150] flex flex-col gap-2.5 pointer-events-none max-w-[calc(100vw-1.5rem)] sm:max-w-sm"></div>
 
   <!-- ========================================================== -->
   <!-- GLOBAL ANNOUNCEMENT BANNER (Across All Views)             -->
@@ -2301,11 +2307,6 @@
           ソラニクス &middot; HD Sub &amp; Dub Simulcasts
         </p>
 
-        <h1 class="font-display font-black tracking-tight text-white leading-[1.02]" style="font-size: clamp(2.4rem, 5.2vw, 4.65rem); text-wrap: balance;">
-          Every Season.<br />
-          <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-purple-200 to-rose-300">One Night Sky.</span>
-        </h1>
-
         <!-- Primary CTA & Guest Link -->
         <div class="pt-1 flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-6">
           <button
@@ -2341,7 +2342,16 @@
       </div>
     </main>
 
-
+    <!-- 4. MINIMAL SPLASH FOOTER WITH PRIVACY POLICY LINK -->
+    <footer class="relative z-20 w-full px-4 sm:px-8 lg:px-14 py-4 border-t border-white/[0.08] bg-[#05030B]/75 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-400">
+      <span>&copy; 2026 Soranix &middot; Anime Streaming Platform</span>
+      <div class="flex items-center gap-4">
+        <a href="/privacy-policy" onclick="openPrivacyPolicyPage(event)" class="text-zinc-300 hover:text-white transition-colors font-medium inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-shield-halved text-[#873EFF] text-[11px]"></i>
+          <span>Privacy Policy</span>
+        </a>
+      </div>
+    </footer>
 
   </div>
 
@@ -2367,36 +2377,36 @@
       </div>
 
       <!-- Navigation Icons Bar -->
-      <nav class="flex flex-row md:flex-col items-center justify-between sm:justify-around md:justify-center flex-1 md:flex-initial min-w-0 md:w-auto gap-0.5 sm:gap-2 md:gap-2.5 overflow-x-auto md:overflow-visible no-scrollbar py-1 px-0.5 md:py-0 md:px-0">
+      <nav class="flex flex-row md:flex-col items-center justify-start sm:justify-around md:justify-center flex-1 md:flex-initial min-w-0 md:w-auto gap-1.5 sm:gap-2 md:gap-2.5 overflow-x-auto md:overflow-visible no-scrollbar py-1 px-1 md:py-0 md:px-0">
         
         <!-- Tab 1: Dashboard Home -->
         <button 
           id="nav-tab-btn-home"
           onclick="switchDashboardTab('home')" 
-          class="sidebar-tab-btn w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-white bg-[#873EFF] transition-colors cursor-pointer shrink-0"
+          class="sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-white bg-[#873EFF] transition-colors cursor-pointer shrink-0"
           title="Dashboard Home"
         >
-          <i class="fa-solid fa-house text-xs sm:text-base"></i>
+          <i class="fa-solid fa-house text-sm sm:text-base"></i>
         </button>
 
         <!-- Tab 2: Profile Button (Shows All Profile Management!) -->
         <button 
           id="nav-tab-btn-profile"
           onclick="switchDashboardTab('profile')" 
-          class="sidebar-tab-btn w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer relative shrink-0"
+          class="sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer relative shrink-0"
           title="My Profile (Profile Management Hub)"
         >
-          <i class="fa-solid fa-user-astronaut text-xs sm:text-base"></i>
+          <i class="fa-solid fa-user-astronaut text-sm sm:text-base"></i>
         </button>
 
         <!-- Tab 3: Friends & Transmissions -->
         <button 
           id="nav-tab-btn-friends"
           onclick="switchDashboardTab('friends')" 
-          class="sidebar-tab-btn w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer relative shrink-0"
+          class="sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer relative shrink-0"
           title="Friends & Transmissions"
         >
-          <i class="fa-solid fa-user-group text-xs sm:text-base"></i>
+          <i class="fa-solid fa-user-group text-sm sm:text-base"></i>
           <span id="sidebar-friends-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#873EFF] text-[9px] font-bold text-white flex items-center justify-center tabular-nums">0</span>
         </button>
 
@@ -2404,10 +2414,10 @@
         <button 
           id="nav-tab-btn-favorites"
           onclick="switchDashboardTab('favorites')" 
-          class="sidebar-tab-btn w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer relative shrink-0"
+          class="sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer relative shrink-0"
           title="Favourited Anime"
         >
-          <i class="fa-solid fa-heart text-xs sm:text-base"></i>
+          <i class="fa-solid fa-heart text-sm sm:text-base"></i>
           <span id="sidebar-fav-badge" class="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#873EFF] text-[9px] font-bold text-white flex items-center justify-center tabular-nums">0</span>
         </button>
 
@@ -2415,30 +2425,30 @@
         <button 
           id="nav-tab-btn-rewards"
           onclick="switchDashboardTab('rewards')" 
-          class="sidebar-tab-btn w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer relative shrink-0"
+          class="sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer relative shrink-0"
           title="Daily Login Rewards"
         >
-          <i class="fa-solid fa-calendar-check text-xs sm:text-base"></i>
+          <i class="fa-solid fa-calendar-check text-sm sm:text-base"></i>
         </button>
 
         <!-- Tab 6: Cosmic Shop -->
         <button 
           id="nav-tab-btn-shop"
           onclick="switchDashboardTab('shop')" 
-          class="sidebar-tab-btn w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
+          class="sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer shrink-0"
           title="Cosmic Shop"
         >
-          <i class="fa-solid fa-store text-xs sm:text-base"></i>
+          <i class="fa-solid fa-store text-sm sm:text-base"></i>
         </button>
 
         <!-- Tab: Referrals & Unlimited Streaming -->
         <button 
           id="nav-tab-btn-referrals"
           onclick="switchDashboardTab('referrals')" 
-          class="sidebar-tab-btn w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer relative shrink-0"
+          class="sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer relative shrink-0"
           title="Referral Rewards & Unlimited Streaming"
         >
-          <i class="fa-solid fa-gift text-xs sm:text-base"></i>
+          <i class="fa-solid fa-gift text-sm sm:text-base"></i>
           <span id="sidebar-referrals-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#873EFF] text-[9px] font-bold text-white flex items-center justify-center">!</span>
         </button>
 
@@ -2446,10 +2456,10 @@
         <button 
           id="nav-tab-btn-globalchat"
           onclick="toggleGlobalChatPanel()" 
-          class="sidebar-tab-btn w-9 h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer relative shrink-0"
+          class="sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer relative shrink-0"
           title="Toggle Global Chat"
         >
-          <i class="fa-solid fa-comments text-xs sm:text-base"></i>
+          <i class="fa-solid fa-comments text-sm sm:text-base"></i>
         </button>
 
         <!-- Tab 7: Admin Control Panel (Owner Authority) - Hidden by default, shown ONLY for owner/admin -->
@@ -2579,6 +2589,23 @@
               <span>Customize Profile</span>
             </button>
 
+            <button 
+              onclick="openPrivacyCentreModal(); toggleGearMenu();" 
+              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-200 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer text-left"
+            >
+              <i class="fa-solid fa-user-shield text-[#873EFF] w-4 text-center"></i>
+              <span>Privacy Centre</span>
+            </button>
+
+            <a 
+              href="/privacy-policy"
+              onclick="openPrivacyPolicyPage(event); toggleGearMenu();" 
+              class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-zinc-200 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer text-left"
+            >
+              <i class="fa-solid fa-shield-halved text-[#873EFF] w-4 text-center"></i>
+              <span>Privacy Policy</span>
+            </a>
+
             <!-- Admin Control Panel in Gear Menu - Hidden by default, shown ONLY for owner/admin -->
             <button 
               id="gear-admin-btn"
@@ -2619,7 +2646,7 @@
     <!-- -------------------------------------------------------- -->
     <!-- 2. MAIN DASHBOARD CONTENT AREA                           -->
     <!-- -------------------------------------------------------- -->
-    <div class="flex-1 min-w-0 flex flex-col max-w-full overflow-x-hidden bg-[#08080B]">
+    <div class="flex-1 min-w-0 flex flex-col max-w-full overflow-x-clip bg-[#08080B]">
       
       <!-- Top Bar Header -->
       <header class="w-full min-h-14 md:h-16 border-b border-white/10 bg-[#0B0B10] sticky top-0 z-20 px-3 sm:px-5 md:px-8 py-2 md:py-0 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-3 gap-y-2">
@@ -3283,6 +3310,29 @@
             <button onclick="openPasswordChangeModal()" class="px-4 py-2 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white transition-colors cursor-pointer shrink-0">
               <i class="fa-solid fa-key mr-1.5"></i> Change Password
             </button>
+          </section>
+
+          <!-- Privacy & Account Data (Privacy Centre) -->
+          <section class="bg-[#0E0E14] rounded-2xl p-5 sm:p-6 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <div class="w-10 h-10 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/30 flex items-center justify-center text-[#873EFF] shrink-0">
+                <i class="fa-solid fa-user-shield"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-white">Privacy Centre &amp; Account Data</h3>
+                <p class="text-xs text-zinc-400 mt-1">Inspect stored profile data, download a JSON export, review the Privacy Policy, or permanently delete your account.</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <a href="/privacy-policy" onclick="openPrivacyPolicyPage(event)" class="px-3.5 py-2 rounded-xl bg-[#161622] hover:bg-white/[0.08] border border-white/15 text-xs font-semibold text-zinc-200 hover:text-white transition-colors cursor-pointer inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-file-shield text-[#873EFF]"></i>
+                <span>Privacy Policy</span>
+              </a>
+              <button type="button" onclick="openPrivacyCentreModal()" class="px-4 py-2 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white transition-colors cursor-pointer inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-sliders"></i>
+                <span>Privacy Centre</span>
+              </button>
+            </div>
           </section>
 
           <!-- 1. FULL-WIDTH PROFILE HEADER BANNER -->
@@ -4876,17 +4926,78 @@
             </div>
           </div>
 
+          <!-- 5. Privacy Policy Versioning & Legal Settings (Owner Only) -->
+          <div class="bg-[#0E0E14] rounded-2xl p-5 sm:p-6 border border-white/10 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/35 flex items-center justify-center text-[#873EFF] text-lg shrink-0">
+                  <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="min-w-0">
+                  <h4 class="text-sm font-bold text-white font-display">Privacy Policy Versioning &amp; Metadata</h4>
+                  <p class="text-xs text-zinc-400">Publish version updates, last-updated dates, optional contact email, and re-acknowledgement rules</p>
+                </div>
+              </div>
+              <a href="/privacy-policy" onclick="openPrivacyPolicyPage(event)" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#161622] hover:bg-white/[0.08] border border-white/15 text-white transition-colors inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-arrow-up-right-from-square text-[#873EFF] text-[10px]"></i>
+                <span>Open Privacy Policy</span>
+              </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="admin-privacy-version-input" class="block text-[11px] font-bold uppercase text-zinc-300 mb-1">Policy Version</label>
+                <input id="admin-privacy-version-input" type="text" maxlength="24" placeholder="1.0.0" class="w-full p-2.5 text-xs bg-[#08080B] border border-white/15 rounded-xl text-white font-mono focus:outline-none focus:border-[#873EFF]" />
+              </div>
+              <div>
+                <label for="admin-privacy-date-input" class="block text-[11px] font-bold uppercase text-zinc-300 mb-1">Last Updated Date</label>
+                <input id="admin-privacy-date-input" type="text" maxlength="40" placeholder="December 4, 2026" class="w-full p-2.5 text-xs bg-[#08080B] border border-white/15 rounded-xl text-white focus:outline-none focus:border-[#873EFF]" />
+              </div>
+              <div>
+                <label for="admin-privacy-contact-input" class="block text-[11px] font-bold uppercase text-zinc-300 mb-1">Privacy Contact Email (Optional)</label>
+                <input id="admin-privacy-contact-input" type="email" maxlength="120" placeholder="Leave blank if none" class="w-full p-2.5 text-xs bg-[#08080B] border border-white/15 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:border-[#873EFF]" />
+              </div>
+            </div>
+
+            <div>
+              <label for="admin-privacy-summary-input" class="block text-[11px] font-bold uppercase text-zinc-300 mb-1">Update Summary Note</label>
+              <input id="admin-privacy-summary-input" type="text" maxlength="300" placeholder="Describe what changed in this Privacy Policy update..." class="w-full p-2.5 text-xs bg-[#08080B] border border-white/15 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:border-[#873EFF]" />
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <label class="inline-flex items-center gap-2.5 text-xs text-zinc-300 cursor-pointer select-none">
+                <input id="admin-privacy-reack-checkbox" type="checkbox" class="w-4 h-4 rounded border-white/25 bg-[#08080B] accent-[#873EFF]" />
+                <span>Ask existing signed-in members to re-acknowledge when this version is published</span>
+              </label>
+              <button type="button" onclick="adminSavePrivacyPolicyConfig()" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#873EFF] hover:bg-[#995CFF] transition-colors cursor-pointer shrink-0">
+                Save Policy Version
+              </button>
+            </div>
+
+            <div id="admin-privacy-history-list" class="space-y-2 pt-2 border-t border-white/10 text-xs text-zinc-400"></div>
+          </div>
+
         </div>
 
       </section>
 
       <!-- Bottom Footer -->
-      <footer id="dashboard-footer" class="mt-auto w-full py-5 pb-[calc(4.5rem+env(safe-area-inset-bottom,0px))] md:pb-5 px-4 sm:px-8 border-t border-white/10 bg-[#0B0B10] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-400 shrink-0">
+      <footer id="dashboard-footer" class="mt-auto w-full py-5 pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:pb-5 px-4 sm:px-8 border-t border-white/10 bg-[#0B0B10] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400 shrink-0">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-atom text-[#873EFF]"></i>
           <span>&copy; 2026 Soranix &middot; Anime Streaming Platform</span>
         </div>
-        <div class="flex items-center gap-4">
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+          <a href="/privacy-policy" onclick="openPrivacyPolicyPage(event)" class="text-zinc-300 hover:text-white transition-colors cursor-pointer inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-shield-halved text-[#873EFF]"></i>
+            <span>Privacy Policy</span>
+          </a>
+          <span class="text-zinc-600">&middot;</span>
+          <button type="button" onclick="openPrivacyCentreModal()" class="text-zinc-400 hover:text-white transition-colors cursor-pointer inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-user-shield text-[#873EFF]"></i>
+            <span>Privacy Centre</span>
+          </button>
+          <span class="text-zinc-600">&middot;</span>
           <button onclick="openBugReportModal()" class="text-zinc-400 hover:text-white transition-colors cursor-pointer flex items-center gap-1.5">
             <i class="fa-solid fa-bug text-[#873EFF]"></i>
             <span>Report Bug</span>
@@ -4900,6 +5011,200 @@
 
     </div>
 
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- VIEW 3: DEDICATED PRIVACY POLICY PAGE (/privacy-policy)    -->
+  <!-- ========================================================== -->
+  <div id="view-privacy-policy" class="relative z-20 min-h-[100dvh] w-full hidden flex-col bg-[#08080B] text-white">
+    <!-- Top Header -->
+    <header class="w-full border-b border-white/10 bg-[#0B0B10] sticky top-0 z-30 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" onclick="exitPrivacyPolicyView()" class="px-3 py-2 rounded-xl bg-[#161622] hover:bg-white/[0.08] border border-white/15 text-xs font-semibold text-white transition-colors cursor-pointer inline-flex items-center gap-2 shrink-0">
+          <i class="fa-solid fa-arrow-left text-[#873EFF] text-xs"></i>
+          <span>Back to Soranix</span>
+        </button>
+        <span class="font-display font-bold tracking-wider text-sm sm:text-base text-white truncate">SORANIX</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openPrivacyCentreModal()" class="px-3.5 py-2 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white transition-colors cursor-pointer inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-user-shield text-xs"></i>
+          <span>Privacy Centre</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Policy Document -->
+    <main class="w-full max-w-4xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-8 flex-1">
+      <!-- Title Hero Card -->
+      <section class="bg-[#0E0E14] rounded-2xl p-6 sm:p-8 border border-white/10 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex items-start gap-3.5 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] text-lg shrink-0">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div class="min-w-0 space-y-1.5">
+              <h1 class="text-2xl sm:text-4xl font-display font-black text-white tracking-tight">Your Privacy Matters.</h1>
+              <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">Learn how Soranix collects, uses and protects your information.</p>
+            </div>
+          </div>
+          <div class="flex flex-col items-start sm:items-end gap-1.5 text-xs font-mono shrink-0">
+            <span class="px-3 py-1 rounded-lg bg-[#08080B] border border-white/15 text-white font-semibold">
+              Version <span id="privacy-page-version">1.0.0</span>
+            </span>
+            <span class="text-zinc-400">
+              Last Updated: <span id="privacy-page-last-updated" class="text-zinc-200 font-semibold">December 4, 2026</span>
+            </span>
+          </div>
+        </div>
+
+        <div id="privacy-page-summary-banner" class="p-3.5 rounded-xl bg-[#08080B] border border-white/10 text-xs text-zinc-300 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <i class="fa-solid fa-circle-info text-[#873EFF] mt-0.5 shrink-0"></i>
+            <span id="privacy-page-summary-note">Initial Soranix Privacy Policy detailing Firebase storage, local browser state, external anime catalog requests, and account deletion controls.</span>
+          </div>
+          <button id="privacy-page-ack-btn" type="button" onclick="acknowledgeCurrentPrivacyPolicyFromPage()" class="hidden px-3.5 py-2 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white transition-colors cursor-pointer shrink-0">
+            Acknowledge Policy
+          </button>
+        </div>
+
+        <!-- Section Navigation -->
+        <nav aria-label="Privacy Policy Sections" class="pt-2 flex flex-wrap gap-2 text-xs">
+          <a href="#pp-collect" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">1. Data We Collect</a>
+          <a href="#pp-use" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">2. How We Use It</a>
+          <a href="#pp-firebase" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">3. Firebase &amp; Storage</a>
+          <a href="#pp-history" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">4. Watch History &amp; Favourites</a>
+          <a href="#pp-community" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">5. Community &amp; Referrals</a>
+          <a href="#pp-external" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">6. External Services</a>
+          <a href="#pp-retention" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">7. Retention &amp; Deletion</a>
+          <a href="#pp-rights" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">8. Your Controls</a>
+          <a href="#pp-updates" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">9. Updates &amp; Contact</a>
+        </nav>
+      </section>
+
+      <!-- 9 Factual Policy Sections -->
+      <div class="space-y-5 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+        <section id="pp-collect" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
+          <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
+            <span class="text-[#873EFF] font-mono text-xs">01</span>
+            <span>Information We Collect</span>
+          </h2>
+          <p>Soranix only collects the information needed to operate accounts, streaming allowances, social features, and personal customization. Guests can browse the catalog and stream without creating an account.</p>
+          <ul class="list-disc pl-5 space-y-1.5 text-zinc-300">
+            <li><strong class="text-white">Account &amp; Identity:</strong> Email address, Firebase Authentication user ID (UID), username, display name, and sign-in provider metadata (Email/Password or Google Sign-In).</li>
+            <li><strong class="text-white">Profile Customization:</strong> Optional bio text, avatar and banner images you upload, equipped cosmetic frames/badges/name glows, and owned Cosmic Shop items.</li>
+            <li><strong class="text-white">Streaming &amp; Progress:</strong> Daily episode count (`episodesWatchedToday`), daily episode keys, total episodes/series watched, watch-time Stardust/XP/level, daily login streak, favourited anime, and local watchlist / continue-watching progress.</li>
+            <li><strong class="text-white">Referrals:</strong> Your unique referral code, redeemed referral link/code (`referredBy`), and successful referral count.</li>
+            <li><strong class="text-white">Voluntary Community &amp; Support Content:</strong> Messages you send in Global Chat, Direct Messages, Watch Together rooms, friend requests, and any bug reports or ban appeals you submit.</li>
+            <li><strong class="text-white">Policy Acknowledgement Record:</strong> The Privacy Policy version (`privacyPolicyVersion`) and timestamp (`privacyAcknowledgedAt`) when you acknowledge our policy.</li>
+          </ul>
+        </section>
+
+        <section id="pp-use" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
+          <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
+            <span class="text-[#873EFF] font-mono text-xs">02</span>
+            <span>How We Use Your Information</span>
+          </h2>
+          <ul class="list-disc pl-5 space-y-1.5 text-zinc-300">
+            <li>Create, authenticate, and maintain your Soranix account across sessions and devices.</li>
+            <li>Provide anime catalog browsing, video playback, and server-verified daily episode allowance or unlimited streaming enforcement.</li>
+            <li>Store and sync your profile settings, Cosmic Shop inventory, Stardust balance, favourites, watchlist, and viewing progress.</li>
+            <li>Operate the referral system (validating referral codes and granting permanent unlimited streaming to both accounts upon valid redemption).</li>
+            <li>Power social features you choose to use, including Friends, Direct Messages, Global Chat, and Watch Together rooms.</li>
+            <li>Protect platform integrity through staff moderation, bug triage, maintenance notices, and ban appeal review.</li>
+          </ul>
+        </section>
+
+        <section id="pp-firebase" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
+          <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
+            <span class="text-[#873EFF] font-mono text-xs">03</span>
+            <span>Firebase, Cloud Storage &amp; Local Storage</span>
+          </h2>
+          <p>Soranix uses <strong class="text-white">Firebase Authentication</strong> and <strong class="text-white">Cloud Firestore</strong> (by Google Firebase) for account authentication and cross-device cloud data persistence, alongside your browser's <strong class="text-white">localStorage</strong> for immediate local caching and guest state.</p>
+          <ul class="list-disc pl-5 space-y-1.5 text-zinc-300">
+            <li><strong class="text-white">Authentication:</strong> Email/password and Google Sign-In credentials are processed by Firebase Authentication; Soranix does not store plaintext Firebase passwords in Firestore.</li>
+            <li><strong class="text-white">Firestore Database &amp; Security Rules:</strong> Private account fields (such as your email, Stardust balance, daily allowance state, and policy acknowledgement) live in `users/{uid}` protected by Firestore Security Rules so other regular members cannot read or modify them.</li>
+            <li><strong class="text-white">Public Directory (`publicProfiles/{uid}`):</strong> Displays non-sensitive showcase data (username, display name, level, avatar/banner, bio, equipped cosmetics, referral code, and showcase favourites) to signed-in members for Friends and profile previews.</li>
+            <li><strong class="text-white">Transport &amp; Rules:</strong> Communications between your browser, Firebase, and Soranix API endpoints occur over HTTPS/TLS, and backend streaming access checks verify Firebase ID tokens before issuing playback allowances.</li>
+          </ul>
+        </section>
+
+        <section id="pp-history" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
+          <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
+            <span class="text-[#873EFF] font-mono text-xs">04</span>
+            <span>Watch History, Watchlist &amp; Favourites</span>
+          </h2>
+          <p>To help you pick up where you left off and manage daily allowances:</p>
+          <ul class="list-disc pl-5 space-y-1.5 text-zinc-300">
+            <li><strong class="text-white">Continue Watching &amp; Episode Watched Markers:</strong> Saved in your browser's `localStorage` per account/guest key so resume timestamps load instantly.</li>
+            <li><strong class="text-white">Favourites &amp; Watchlist:</strong> Favourited series sync to your account profile (`users/{uid}` &amp; `publicProfiles/{uid}` showcase), while your local Watchlist shelf and UI preferences are stored in `localStorage`.</li>
+            <li><strong class="text-white">Daily Episode Allowance:</strong> For signed-in accounts without unlimited streaming, Soranix tracks up to 10 distinct episodes per UTC day in Cloud Firestore (`episodesWatchedToday`, `lastEpisodeDate`, `countedEpisodeKeysToday`) and verifies playback server-side.</li>
+          </ul>
+        </section>
+
+        <section id="pp-community" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
+          <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
+            <span class="text-[#873EFF] font-mono text-xs">05</span>
+            <span>Community, Social &amp; Referrals</span>
+          </h2>
+          <p>When you interact with community features, the content you send is shared with the relevant participants:</p>
+          <ul class="list-disc pl-5 space-y-1.5 text-zinc-300">
+            <li><strong class="text-white">Global Chat:</strong> Messages you send are visible to signed-in Soranix members along with your username, avatar, frame, and badges.</li>
+            <li><strong class="text-white">Friends &amp; Direct Messages:</strong> Friend requests, friendships, and private Direct Messages are stored in Firestore and restricted by security rules to the two participating accounts.</li>
+            <li><strong class="text-white">Referrals:</strong> When you redeem another user's referral code, a record linking both UIDs and usernames is stored in `referrals/{redeemerUid}` so both accounts receive unlimited streaming and prevents duplicate redemptions.</li>
+          </ul>
+        </section>
+
+        <section id="pp-external" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
+          <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
+            <span class="text-[#873EFF] font-mono text-xs">06</span>
+            <span>External Requests &amp; No Tracking Analytics</span>
+          </h2>
+          <p>Soranix does <strong class="text-white">not</strong> use Google Analytics, third-party advertising networks, behavioral tracking pixels, or data brokers.</p>
+          <p>To display anime metadata, trailers, and video streams, your browser or Soranix's server routes make direct media/metadata requests to:</p>
+          <ul class="list-disc pl-5 space-y-1.5 text-zinc-300">
+            <li><strong class="text-white">AniList GraphQL API &amp; Jikan API:</strong> For anime catalog discovery, titles, descriptions, artwork, and episode listings.</li>
+            <li><strong class="text-white">YouTube Embeds:</strong> When you open an anime details modal with an available trailer, YouTube serves the embedded trailer player.</li>
+            <li><strong class="text-white">Soranix Stream Proxy Routes:</strong> Server-side stream endpoints fetch episode video streams and subtitles while checking your daily/unlimited allowance.</li>
+          </ul>
+        </section>
+
+        <section id="pp-retention" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
+          <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
+            <span class="text-[#873EFF] font-mono text-xs">07</span>
+            <span>Data Retention &amp; Account Deletion</span>
+          </h2>
+          <p>We keep your account data while your account remains active so your Stardust, favourites, friends, and streaming unlock persist across sessions.</p>
+          <p>You can permanently delete your account at any time from the <button type="button" onclick="openPrivacyCentreModal()" class="text-[#873EFF] hover:underline font-semibold cursor-pointer">Privacy Centre</button>. Deleting your account requires fresh authentication (your current password or Google re-authentication) and removes your Firebase Auth account, `users/{uid}`, `publicProfiles/{uid}`, personal favourites subcollection, your referral redemption record, your Global Chat messages, your Direct Messages/friendships/requests, your bug reports, and your hosted Watch Together rooms, as well as local browser storage keys—without altering other users' independent referral rewards.</p>
+        </section>
+
+        <section id="pp-rights" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
+          <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
+            <span class="text-[#873EFF] font-mono text-xs">08</span>
+            <span>Your Privacy Rights &amp; Controls</span>
+          </h2>
+          <ul class="list-disc pl-5 space-y-1.5 text-zinc-300">
+            <li><strong class="text-white">Access &amp; Export:</strong> Open the Privacy Centre to view a summary of stored data and download a JSON export (<strong class="text-white">Download My Data</strong>) containing your profile, favourites, continue-watching list, watchlist, notifications, and settings.</li>
+            <li><strong class="text-white">Correction:</strong> Update your username, bio, avatar, and banner anytime via Customize Profile.</li>
+            <li><strong class="text-white">Password Management:</strong> Email/password users can change their password from Profile Hub &rarr; Account Security.</li>
+            <li><strong class="text-white">Deletion:</strong> Permanently erase your Soranix account and user-owned records from the Privacy Centre.</li>
+          </ul>
+        </section>
+
+        <section id="pp-updates" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
+          <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
+            <span class="text-[#873EFF] font-mono text-xs">09</span>
+            <span>Policy Updates &amp; Contact</span>
+          </h2>
+          <p>If Soranix changes how information is handled, the Owner publishes a new Privacy Policy version and updates the Last Updated date above. When major updates require review, signed-in members may be prompted to acknowledge the updated version.</p>
+          <div id="privacy-contact-section" class="hidden p-3.5 rounded-xl bg-[#08080B] border border-white/10 text-xs text-zinc-200 flex items-center gap-2.5">
+            <i class="fa-regular fa-envelope text-[#873EFF]"></i>
+            <span>Privacy Contact: <a id="privacy-contact-email-link" href="mailto:" class="text-[#873EFF] hover:underline font-semibold"></a></span>
+          </div>
+          <div id="privacy-version-history-wrap" class="space-y-1.5 pt-1 text-xs text-zinc-400"></div>
+        </section>
+      </div>
+    </main>
   </div>
 
   <!-- ========================================================== -->
@@ -5007,13 +5312,13 @@
           <button onclick="insertGlobalEmoji('>!  !<')" class="ml-auto text-[10px] px-2.5 py-1 rounded-lg bg-[#873EFF]/20 hover:bg-[#873EFF] border border-[#873EFF]/40 text-white transition-colors cursor-pointer font-mono" title="Insert Spoiler Tag">Spoiler</button>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 min-w-0">
           <input 
             id="global-chat-input" 
             type="text" 
             maxlength="280"
             placeholder="Transmit message to all voyagers..." 
-            class="flex-1 bg-[#0E0E14] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#873EFF] transition-colors"
+            class="flex-1 min-w-0 bg-[#0E0E14] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#873EFF] transition-colors"
             onkeydown="if(event.key === 'Enter') sendGlobalChatMessage();"
           />
           <button 
@@ -5134,13 +5439,13 @@
         <button onclick="insertDMEmoji('[CHILL] ')" class="px-2 py-1 rounded-lg bg-[#161622] hover:bg-white/10 border border-white/10 text-[10px] font-bold text-zinc-200 hover:text-white transition-colors cursor-pointer">[CHILL]</button>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 min-w-0">
         <input 
           id="dm-chat-input" 
           type="text" 
           maxlength="280"
           placeholder="Transmit private direct message..." 
-          class="flex-1 bg-[#0E0E14] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#873EFF] transition-colors"
+          class="flex-1 min-w-0 bg-[#0E0E14] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-[#873EFF] transition-colors"
           onkeydown="if(event.key === 'Enter') sendDirectMessage();"
         />
         <button 
@@ -5482,6 +5787,18 @@
           </div>
         </div>
 
+        <!-- Privacy Consent Checkbox (Required on Sign Up) -->
+        <div id="auth-privacy-consent-group" class="hidden p-3 rounded-xl bg-[#08080B] border border-white/10">
+          <label for="auth-privacy-checkbox" class="flex items-start gap-2.5 text-xs text-zinc-300 cursor-pointer select-none leading-relaxed">
+            <input id="auth-privacy-checkbox" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-white/25 bg-[#0E0E14] accent-[#873EFF] shrink-0" />
+            <span>
+              I have read and acknowledge the
+              <a href="/privacy-policy" onclick="openPrivacyPolicyFromModal(event)" class="text-[#873EFF] hover:underline font-semibold">Soranix Privacy Policy</a>
+              (Version <span id="auth-privacy-version-label">1.0.0</span>).
+            </span>
+          </label>
+        </div>
+
         <!-- Submit Button -->
         <button 
           id="auth-submit-btn" 
@@ -5513,14 +5830,18 @@
         <span>Sign in with Google</span>
       </button>
 
-      <!-- Guest Entry Option -->
-      <div class="text-center">
+      <!-- Guest Entry & Privacy Link -->
+      <div class="text-center space-y-2">
         <button 
           onclick="closeAuthModal(); continueAsGuest();" 
           class="text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer"
         >
           <i class="fa-solid fa-arrow-right mr-1"></i> Continue as Guest Explorer (0 Coins &bull; Level 1)
         </button>
+        <p class="text-[11px] text-zinc-500">
+          By signing in, you acknowledge our
+          <a href="/privacy-policy" onclick="openPrivacyPolicyFromModal(event)" class="text-[#873EFF] hover:underline font-medium">Privacy Policy</a>.
+        </p>
       </div>
 
     </div>
@@ -5794,22 +6115,28 @@
         </div>
 
         <!-- Modal Action Buttons -->
-        <div class="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
-          <button 
-            type="button" 
-            onclick="closeEditProfileModal()" 
-            class="px-5 py-2.5 text-xs font-semibold text-zinc-400 hover:text-white transition-colors cursor-pointer"
-          >
-            Cancel
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/10">
+          <button type="button" onclick="closeEditProfileModal(); openPrivacyCentreModal();" class="text-xs font-semibold text-[#873EFF] hover:underline cursor-pointer inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-user-shield text-[11px]"></i>
+            <span>Privacy Centre &amp; Account Data</span>
           </button>
-          <button 
-            id="btn-save-profile"
-            type="button" 
-            onclick="saveProfileChanges()" 
-            class="px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-[#873EFF] hover:bg-[#995CFF] rounded-xl transition-colors cursor-pointer min-h-[42px]"
-          >
-            Save Changes
-          </button>
+          <div class="flex items-center gap-3 ml-auto">
+            <button 
+              type="button" 
+              onclick="closeEditProfileModal()" 
+              class="px-5 py-2.5 text-xs font-semibold text-zinc-400 hover:text-white transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button 
+              id="btn-save-profile"
+              type="button" 
+              onclick="saveProfileChanges()" 
+              class="px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white bg-[#873EFF] hover:bg-[#995CFF] rounded-xl transition-colors cursor-pointer min-h-[42px]"
+            >
+              Save Changes
+            </button>
+          </div>
         </div>
 
       </div>
@@ -5887,6 +6214,210 @@
   </div>
 
   <!-- ========================================================== -->
+  <!-- MODAL: SORANIX PRIVACY CENTRE                              -->
+  <!-- ========================================================== -->
+  <div id="privacy-centre-modal" class="fixed inset-0 z-[105] hidden items-center justify-center p-3 sm:p-5 bg-black/80 overflow-y-auto">
+    <div class="w-full max-w-2xl bg-[#0E0E14] rounded-2xl p-5 sm:p-7 relative shadow-2xl border border-white/10 my-auto max-h-[92dvh] overflow-y-auto space-y-5">
+      <button type="button" onclick="closePrivacyCentreModal()" class="absolute top-4 right-4 p-2 text-zinc-400 hover:text-white transition-colors cursor-pointer" title="Close Privacy Centre">
+        <i class="fa-solid fa-xmark text-base"></i>
+      </button>
+
+      <div class="flex items-start gap-3 pb-4 border-b border-white/10 pr-8">
+        <div class="w-11 h-11 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] text-lg shrink-0">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <div class="min-w-0">
+          <h3 class="text-lg sm:text-xl font-display font-bold text-white">Soranix Privacy Centre</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">Manage your personal data, export a copy, review our policy, or delete your account.</p>
+        </div>
+      </div>
+
+      <!-- Policy Status Strip -->
+      <div class="p-4 rounded-2xl bg-[#08080B] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1 text-xs">
+          <div class="font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-shield-halved text-[#873EFF]"></i>
+            <span>Privacy Policy v<span id="pc-policy-version">1.0.0</span></span>
+            <span class="text-zinc-500">&bull;</span>
+            <span class="text-zinc-400">Updated <span id="pc-policy-date" class="text-zinc-200">December 4, 2026</span></span>
+          </div>
+          <p id="pc-ack-status" class="text-[11px] text-zinc-400">Sign in to view your account acknowledgement record.</p>
+        </div>
+        <a href="/privacy-policy" onclick="openPrivacyPolicyFromModal(event)" class="px-3.5 py-2 rounded-xl bg-[#161622] hover:bg-white/[0.08] border border-white/15 text-xs font-semibold text-white transition-colors inline-flex items-center gap-1.5 shrink-0 self-start sm:self-auto">
+          <span>Read Full Policy</span>
+          <i class="fa-solid fa-arrow-right text-[#873EFF] text-[10px]"></i>
+        </a>
+      </div>
+
+      <!-- Stored Data Overview -->
+      <div class="space-y-2.5">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-300">Data Associated With Your Session</h4>
+        <div id="pc-data-summary-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs"></div>
+      </div>
+
+      <!-- Quick Data Actions -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+        <div class="p-4 rounded-2xl bg-[#08080B] border border-white/10 flex flex-col justify-between gap-3">
+          <div>
+            <h5 class="text-xs font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-file-export text-[#873EFF]"></i>
+              <span>Download My Data</span>
+            </h5>
+            <p class="text-[11px] text-zinc-400 mt-1 leading-relaxed">Export a JSON file containing your Soranix profile, favourites, watchlist, continue watching progress, and settings.</p>
+          </div>
+          <button type="button" onclick="exportUserPrivacyDataJson()" class="w-full py-2.5 px-4 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white transition-colors cursor-pointer inline-flex items-center justify-center gap-2 min-h-[42px]">
+            <i class="fa-solid fa-download"></i>
+            <span>Download JSON Export</span>
+          </button>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[#08080B] border border-white/10 flex flex-col justify-between gap-3">
+          <div>
+            <h5 class="text-xs font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-user-pen text-[#873EFF]"></i>
+              <span>Update Profile Details</span>
+            </h5>
+            <p class="text-[11px] text-zinc-400 mt-1 leading-relaxed">Edit your username, bio, avatar, banner, or global chat visibility preference.</p>
+          </div>
+          <button id="pc-edit-profile-btn" type="button" onclick="closePrivacyCentreModal(); if (AppState.isGuest) { openAuthModal('login'); } else { openEditProfileModal(); }" class="w-full py-2.5 px-4 rounded-xl bg-[#161622] hover:bg-white/[0.08] border border-white/15 text-xs font-semibold text-white transition-colors cursor-pointer inline-flex items-center justify-center gap-2 min-h-[42px]">
+            <i class="fa-solid fa-sliders text-[#873EFF]"></i>
+            <span>Customize Profile</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Account Deletion Section -->
+      <div id="pc-delete-account-card" class="p-4 rounded-2xl bg-[#08080B] border border-red-500/35 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h5 class="text-xs font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-trash-can text-red-400"></i>
+            <span>Delete My Account</span>
+          </h5>
+          <p id="pc-delete-desc" class="text-[11px] text-zinc-400 leading-relaxed">Permanently delete your Soranix authentication account and your personal Firestore &amp; local data. This cannot be undone.</p>
+        </div>
+        <button id="pc-delete-account-btn" type="button" onclick="openDeleteAccountModal()" class="px-4 py-2.5 rounded-xl bg-red-600/20 hover:bg-red-600 border border-red-500/40 text-xs font-bold text-red-200 hover:text-white transition-colors cursor-pointer shrink-0 min-h-[42px]">
+          Delete My Account
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- MODAL: PERMANENT ACCOUNT DELETION                          -->
+  <!-- ========================================================== -->
+  <div id="delete-account-modal" class="fixed inset-0 z-[115] hidden items-center justify-center p-3 sm:p-5 bg-black/85 overflow-y-auto">
+    <div class="w-full max-w-md bg-[#0E0E14] rounded-2xl p-6 relative shadow-2xl border border-red-500/40 my-auto max-h-[92dvh] overflow-y-auto space-y-4">
+      <button type="button" onclick="closeDeleteAccountModal()" class="absolute top-4 right-4 p-2 text-zinc-400 hover:text-white transition-colors cursor-pointer" title="Cancel Deletion">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-start gap-3 pr-6">
+        <div class="w-11 h-11 rounded-xl bg-red-500/15 border border-red-500/40 flex items-center justify-center text-red-400 text-lg shrink-0">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+          <h3 class="text-lg font-display font-bold text-white">Permanently Delete Account</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">This action permanently removes your account and cannot be undone.</p>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-[#08080B] border border-white/10 text-xs text-zinc-300 space-y-1.5 leading-relaxed">
+        <p class="font-semibold text-white">What will be removed:</p>
+        <ul class="list-disc pl-4 space-y-1 text-[11px] text-zinc-400">
+          <li>Your Firebase Authentication sign-in account (<span id="delete-account-email-label" class="text-white font-mono"></span>).</li>
+          <li>Your profile, Stardust, XP, cosmetics, favourites, referral record, chat messages, direct messages, friendships, bug reports, and local browser history.</li>
+          <li>Other users' earned referral rewards will not be revoked.</li>
+        </ul>
+      </div>
+
+      <form id="delete-account-form" onsubmit="handleDeleteAccountSubmit(event)" class="space-y-3.5">
+        <div id="delete-account-password-group" class="hidden">
+          <label for="delete-account-password-input" class="block text-xs font-semibold text-zinc-300 mb-1.5">Confirm Current Password</label>
+          <input id="delete-account-password-input" type="password" autocomplete="current-password" class="w-full px-3.5 py-2.5 rounded-xl bg-[#08080B] border border-white/15 text-xs text-white focus:outline-none focus:border-red-400" placeholder="Enter your current password" />
+        </div>
+
+        <div id="delete-account-google-note" class="hidden p-3 rounded-xl bg-[#08080B] border border-white/10 text-[11px] text-zinc-300">
+          <i class="fa-brands fa-google text-[#873EFF] mr-1.5"></i>
+          <span>A Google sign-in window will open to verify your identity before deleting your account.</span>
+        </div>
+
+        <div>
+          <label for="delete-account-confirm-input" class="block text-xs font-semibold text-zinc-300 mb-1.5">Type <span class="text-white font-mono">DELETE</span> to confirm</label>
+          <input id="delete-account-confirm-input" type="text" required autocomplete="off" class="w-full px-3.5 py-2.5 rounded-xl bg-[#08080B] border border-white/15 text-xs text-white font-mono uppercase focus:outline-none focus:border-red-400" placeholder="DELETE" />
+        </div>
+
+        <label for="delete-account-ack-checkbox" class="flex items-start gap-2.5 text-xs text-zinc-300 cursor-pointer select-none">
+          <input id="delete-account-ack-checkbox" type="checkbox" required class="mt-0.5 w-4 h-4 rounded border-white/25 bg-[#08080B] accent-red-500 shrink-0" />
+          <span>I understand my Soranix account and personal data will be permanently deleted.</span>
+        </label>
+
+        <div class="flex items-center gap-2.5 pt-1">
+          <button type="button" onclick="closeDeleteAccountModal()" class="flex-1 py-2.5 rounded-xl bg-[#161622] hover:bg-white/[0.08] border border-white/10 text-xs font-semibold text-white transition-colors cursor-pointer min-h-[42px]">
+            Cancel
+          </button>
+          <button id="delete-account-submit-btn" type="submit" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-bold text-white transition-colors cursor-pointer min-h-[42px]">
+            Delete Forever
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- MODAL: ACCOUNT DELETED CONFIRMATION                        -->
+  <!-- ========================================================== -->
+  <div id="account-deleted-modal" class="fixed inset-0 z-[120] hidden items-center justify-center p-4 bg-black/85 overflow-y-auto">
+    <div class="w-full max-w-md bg-[#0E0E14] rounded-2xl p-6 sm:p-7 relative shadow-2xl border border-white/10 text-center space-y-4 my-auto">
+      <div class="w-12 h-12 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] text-xl mx-auto">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <div class="space-y-1.5">
+        <h3 class="text-xl font-display font-bold text-white">Account Deleted</h3>
+        <p class="text-xs text-zinc-300 leading-relaxed">
+          Your Soranix account and associated personal data have been permanently deleted. You are now viewing Soranix as a Guest.
+        </p>
+      </div>
+      <button type="button" onclick="closeAccountDeletedModal()" class="w-full py-2.5 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white transition-colors cursor-pointer min-h-[42px]">
+        Return to Soranix
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
+  <!-- MODAL: PRIVACY POLICY ACKNOWLEDGEMENT PROMPT               -->
+  <!-- ========================================================== -->
+  <div id="privacy-ack-prompt-modal" class="fixed inset-0 z-[115] hidden items-center justify-center p-4 bg-black/85 overflow-y-auto">
+    <div class="w-full max-w-md bg-[#0E0E14] rounded-2xl p-6 relative shadow-2xl border border-[#873EFF]/40 space-y-4 my-auto">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] text-lg shrink-0">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div class="min-w-0">
+          <h3 class="text-base font-display font-bold text-white">Privacy Policy Acknowledgement</h3>
+          <p class="text-[11px] font-mono text-[#873EFF] mt-0.5">Version <span id="privacy-prompt-version">1.0.0</span></p>
+        </div>
+      </div>
+      <p id="privacy-prompt-message" class="text-xs text-zinc-300 leading-relaxed">
+        Please review and acknowledge the current Soranix Privacy Policy explaining what account and streaming data we store.
+      </p>
+      <div class="flex items-center justify-between text-xs pt-1">
+        <a href="/privacy-policy" onclick="openPrivacyPolicyFromModal(event)" class="text-[#873EFF] hover:underline font-semibold inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-file-shield text-[11px]"></i>
+          <span>Read Privacy Policy</span>
+        </a>
+      </div>
+      <div class="flex items-center gap-2.5 pt-2 border-t border-white/10">
+        <button id="privacy-prompt-decline-btn" type="button" onclick="declinePrivacyPromptAndSignOut()" class="px-4 py-2.5 rounded-xl bg-[#161622] hover:bg-white/[0.08] border border-white/10 text-xs font-semibold text-zinc-300 hover:text-white transition-colors cursor-pointer min-h-[42px]">
+          Sign Out
+        </button>
+        <button type="button" onclick="acceptPrivacyPrompt()" class="flex-1 py-2.5 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-xs font-bold text-white transition-colors cursor-pointer min-h-[42px]">
+          I Acknowledge
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================== -->
   <!-- JAVASCRIPT SYSTEM ENGINE (Single-File Architecture)        -->
   <!-- ========================================================== -->
   <script>
@@ -5949,7 +6480,9 @@
       sendFirestoreWatchRoomMessage,
       fetchPublicProfileByReferralCode,
       redeemFirestoreReferralCode,
-      subscribeToReferralGrants
+      subscribeToReferralGrants,
+      recordPrivacyAcknowledgement,
+      deleteCurrentUserAccountAndData
     } from '/src/firebase.ts';
     import { onAuthStateChanged } from 'firebase/auth';
     import { mountVideoPlayer, unmountVideoPlayer, getActiveHlsVideoElement } from '/src/mountVideoPlayer.tsx';
@@ -6008,6 +6541,40 @@
       vip: { label: 'VIP', unlimitedEpisodeAccess: false, isSystem: false }
     });
 
+    const DEFAULT_PRIVACY_POLICY = Object.freeze({
+      version: '1.0.0',
+      lastUpdated: 'December 4, 2026',
+      contactEmail: '',
+      summaryNote: 'Initial Soranix Privacy Policy detailing Firebase storage, local browser state, external anime catalog requests, and account deletion controls.',
+      requireReackOnUpdate: false,
+      history: [
+        {
+          version: '1.0.0',
+          date: 'December 4, 2026',
+          note: 'Initial Privacy Policy published.'
+        }
+      ]
+    });
+
+    function normalizePrivacyPolicyConfig(rawPolicy) {
+      const src = rawPolicy && typeof rawPolicy === 'object' ? rawPolicy : {};
+      const version = String(src.version || DEFAULT_PRIVACY_POLICY.version).trim().slice(0, 24) || DEFAULT_PRIVACY_POLICY.version;
+      const lastUpdated = String(src.lastUpdated || DEFAULT_PRIVACY_POLICY.lastUpdated).trim().slice(0, 40) || DEFAULT_PRIVACY_POLICY.lastUpdated;
+      const contactEmail = String(src.contactEmail || '').trim().slice(0, 120);
+      const summaryNote = String(src.summaryNote || DEFAULT_PRIVACY_POLICY.summaryNote).trim().slice(0, 300) || DEFAULT_PRIVACY_POLICY.summaryNote;
+      const requireReackOnUpdate = Boolean(src.requireReackOnUpdate);
+      const rawHistory = Array.isArray(src.history) && src.history.length > 0 ? src.history : DEFAULT_PRIVACY_POLICY.history;
+      const history = rawHistory
+        .filter(item => item && typeof item === 'object')
+        .slice(0, 10)
+        .map(item => ({
+          version: String(item.version || version).trim().slice(0, 24),
+          date: String(item.date || lastUpdated).trim().slice(0, 40),
+          note: String(item.note || '').trim().slice(0, 300)
+        }));
+      return { version, lastUpdated, contactEmail, summaryNote, requireReackOnUpdate, history };
+    }
+
     function getAdminConfig() {
       try {
         const raw = localStorage.getItem(ADMIN_CONFIG_KEY);
@@ -6022,7 +6589,8 @@
             rolePermissions: {
               ...DEFAULT_ROLE_PERMISSIONS,
               ...(parsed.rolePermissions && typeof parsed.rolePermissions === 'object' ? parsed.rolePermissions : {})
-            }
+            },
+            privacyPolicy: normalizePrivacyPolicyConfig(parsed.privacyPolicy)
           };
         }
       } catch (e) {}
@@ -6031,8 +6599,13 @@
         maintenanceReason: 'Soranix engineers are conducting scheduled upgrades across galactic relay nodes. Access will be restored shortly.',
         announcementBanner: null, // { text, type, active: true, time }
         watchMultiplier: 1.0,
-        rolePermissions: { ...DEFAULT_ROLE_PERMISSIONS }
+        rolePermissions: { ...DEFAULT_ROLE_PERMISSIONS },
+        privacyPolicy: normalizePrivacyPolicyConfig(null)
       };
+    }
+
+    function getPrivacyPolicyMeta() {
+      return normalizePrivacyPolicyConfig(getAdminConfig().privacyPolicy);
     }
 
     function getRolePermissionsMap() {
@@ -6660,6 +7233,7 @@
       saveAdminConfig({ ...getAdminConfig(), ...config });
       renderAnnouncementBannerUI();
       updateMaintenanceGuardUI();
+      if (typeof syncPrivacyPolicyUI === 'function') syncPrivacyPolicyUI();
       if (!AppState.isGuest) {
         updateStatsCounters();
         if (AppState.currentTab === 'referrals') renderReferralsUI();
@@ -6748,6 +7322,15 @@
           updateViewableProfileUI();
         }
 
+        syncPrivacyPolicyUI();
+
+        // Direct route check for /privacy-policy
+        if (window.location.pathname === '/privacy-policy') {
+          finishOpeningAnimation();
+          openPrivacyPolicyPage(null, false);
+          return;
+        }
+
         // CRITICAL: Always stay on the Main Menu screen on initial boot!
         // NEVER automatically navigate away or remove the Main Menu screen!
         returnToSplash();
@@ -6757,7 +7340,12 @@
         AppState.isGuest = true;
         AppState.user = createInitialUser('Guest Explorer');
         updateViewableProfileUI();
-        returnToSplash();
+        if (window.location.pathname === '/privacy-policy') {
+          finishOpeningAnimation();
+          openPrivacyPolicyPage(null, false);
+        } else {
+          returnToSplash();
+        }
       }
     }
 
@@ -6789,6 +7377,10 @@
     function playOpeningAnimation() {
       const curtain = $('soranix-opening-curtain');
       if (!curtain) return;
+      if (window.location.pathname === '/privacy-policy') {
+        finishOpeningAnimation();
+        return;
+      }
       const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (prefersReduced) {
         finishOpeningAnimation();
@@ -6830,9 +7422,145 @@
       }, 80);
     }
 
+    let previousNonPrivacyView = 'splash';
+
+    function hidePrivacyPolicyViewElement() {
+      const privacyView = $('view-privacy-policy');
+      if (privacyView) {
+        privacyView.classList.add('hidden');
+        privacyView.classList.remove('flex');
+      }
+    }
+
+    function syncPrivacyPolicyUI() {
+      const meta = getPrivacyPolicyMeta();
+      const setText = (id, value) => {
+        const el = $(id);
+        if (el) el.textContent = value;
+      };
+      setText('privacy-page-version', meta.version);
+      setText('privacy-page-last-updated', meta.lastUpdated);
+      setText('privacy-page-summary-note', meta.summaryNote);
+      setText('pc-policy-version', meta.version);
+      setText('pc-policy-date', meta.lastUpdated);
+      setText('auth-privacy-version-label', meta.version);
+      setText('privacy-prompt-version', meta.version);
+
+      const contactWrap = $('privacy-contact-section');
+      const contactLink = $('privacy-contact-email-link');
+      if (contactWrap && contactLink) {
+        if (meta.contactEmail) {
+          contactWrap.classList.remove('hidden');
+          contactLink.href = `mailto:${meta.contactEmail}`;
+          contactLink.textContent = meta.contactEmail;
+        } else {
+          contactWrap.classList.add('hidden');
+          contactLink.href = 'mailto:';
+          contactLink.textContent = '';
+        }
+      }
+
+      const historyWrap = $('privacy-version-history-wrap');
+      if (historyWrap) {
+        const rows = Array.isArray(meta.history) ? meta.history : [];
+        if (rows.length > 0) {
+          historyWrap.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider text-zinc-300 mb-1">Revision History</div>` +
+            rows.map(item => `
+              <div class="p-2.5 rounded-xl bg-[#08080B] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                <div class="text-xs text-white font-semibold">v${escapeSoranixText(item.version)} <span class="text-zinc-400 font-normal">&mdash; ${escapeSoranixText(item.note || 'Policy update')}</span></div>
+                <div class="text-[11px] font-mono text-zinc-400 shrink-0">${escapeSoranixText(item.date)}</div>
+              </div>
+            `).join('');
+        } else {
+          historyWrap.innerHTML = '';
+        }
+      }
+
+      const ackBtn = $('privacy-page-ack-btn');
+      if (ackBtn) {
+        const isSignedIn = Boolean(!AppState.isGuest && auth.currentUser && !auth.currentUser.isAnonymous);
+        const alreadyAcked = AppState.user?.privacyPolicyVersion === meta.version;
+        ackBtn.classList.toggle('hidden', !isSignedIn || alreadyAcked);
+      }
+    }
+
+    function openPrivacyPolicyPage(event, updateHistory = true) {
+      if (event && typeof event.preventDefault === 'function') {
+        event.preventDefault();
+      }
+      if (AppState.currentView !== 'privacy-policy') {
+        previousNonPrivacyView = AppState.currentView === 'dashboard' ? 'dashboard' : 'splash';
+      }
+      const splash = $('view-splash');
+      const dash = $('view-dashboard');
+      const privacyView = $('view-privacy-policy');
+      if (splash) {
+        splash.classList.add('hidden');
+        splash.classList.remove('flex');
+      }
+      if (dash) {
+        dash.classList.add('hidden');
+        dash.classList.remove('flex');
+      }
+      if (privacyView) {
+        privacyView.classList.remove('hidden');
+        privacyView.classList.add('flex');
+      }
+      AppState.currentView = 'privacy-policy';
+      closeGearMenu();
+      syncPrivacyPolicyUI();
+      if (updateHistory && window.location.pathname !== '/privacy-policy') {
+        try {
+          window.history.pushState({ view: 'privacy-policy' }, '', '/privacy-policy');
+        } catch (e) {}
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function openPrivacyPolicyFromModal(event) {
+      if (event && typeof event.preventDefault === 'function') {
+        event.preventDefault();
+      }
+      closeAuthModal();
+      closeReferralWelcomeModal();
+      closePrivacyCentreModal();
+      const promptModal = $('privacy-ack-prompt-modal');
+      if (promptModal) {
+        promptModal.classList.add('hidden');
+        promptModal.classList.remove('flex');
+      }
+      openPrivacyPolicyPage(null, true);
+    }
+
+    function exitPrivacyPolicyView(updateHistory = true) {
+      hidePrivacyPolicyViewElement();
+      if (updateHistory && window.location.pathname === '/privacy-policy') {
+        try {
+          window.history.pushState({ view: previousNonPrivacyView || 'splash' }, '', '/');
+        } catch (e) {}
+      }
+      if (previousNonPrivacyView === 'dashboard') {
+        enterDashboard(AppState.currentTab || 'home');
+      } else {
+        returnToSplash();
+      }
+    }
+
+    window.addEventListener('popstate', () => {
+      if (window.location.pathname === '/privacy-policy') {
+        openPrivacyPolicyPage(null, false);
+      } else if (AppState.currentView === 'privacy-policy') {
+        exitPrivacyPolicyView(false);
+      }
+    });
+
     function enterDashboard(tabToOpen = 'home') {
       const splash = $('view-splash');
       const dash = $('view-dashboard');
+      hidePrivacyPolicyViewElement();
+      if (window.location.pathname === '/privacy-policy') {
+        try { window.history.replaceState({ view: 'dashboard' }, '', '/'); } catch (e) {}
+      }
 
       if (splash && dash) {
         splash.classList.add('hidden');
@@ -6840,6 +7568,7 @@
         dash.classList.remove('hidden');
         dash.classList.add('flex');
         AppState.currentView = 'dashboard';
+        previousNonPrivacyView = 'dashboard';
         switchDashboardTab(tabToOpen);
         renderContinueWatchingUI();
         startWatchTracker();
@@ -6850,6 +7579,10 @@
     function returnToSplash() {
       const splash = $('view-splash');
       const dash = $('view-dashboard');
+      hidePrivacyPolicyViewElement();
+      if (window.location.pathname === '/privacy-policy') {
+        try { window.history.replaceState({ view: 'splash' }, '', '/'); } catch (e) {}
+      }
 
       if (splash && dash) {
         dash.classList.add('hidden');
@@ -6857,6 +7590,7 @@
         splash.classList.remove('hidden');
         splash.classList.add('flex');
         AppState.currentView = 'splash';
+        previousNonPrivacyView = 'splash';
         closeGearMenu();
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
@@ -6954,7 +7688,7 @@
 
       const dashFooter = $('dashboard-footer');
       if (dashFooter) {
-        dashFooter.classList.toggle('hidden', tabName === 'home');
+        dashFooter.classList.remove('hidden');
       }
 
       const breadcrumb = $('header-breadcrumb');
@@ -6989,7 +7723,7 @@
         if (!btn) return;
         if (k === 'admin') {
           if (!hasAdminClearance) {
-            btn.className = 'sidebar-tab-btn hidden w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl shrink-0';
+            btn.className = 'sidebar-tab-btn hidden w-10 h-10 sm:w-11 sm:h-11 rounded-xl shrink-0';
             btn.style.setProperty('display', 'none', 'important');
             return;
           } else {
@@ -6998,12 +7732,12 @@
           }
         }
         if (k === tabName) {
-          btn.className = 'sidebar-tab-btn w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-white bg-[#873EFF] transition-colors cursor-pointer relative shrink-0';
+          btn.className = 'sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-white bg-[#873EFF] transition-colors cursor-pointer relative shrink-0';
         } else {
           if (k === 'admin') {
-            btn.className = 'sidebar-tab-btn w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-[#873EFF] hover:text-white hover:bg-white/5 border border-[#873EFF]/30 transition-colors cursor-pointer relative shrink-0';
+            btn.className = 'sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-[#873EFF] hover:text-white hover:bg-white/5 border border-[#873EFF]/30 transition-colors cursor-pointer relative shrink-0';
           } else {
-            btn.className = 'sidebar-tab-btn w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer relative shrink-0';
+            btn.className = 'sidebar-tab-btn w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer relative shrink-0';
           }
         }
       });
@@ -7365,6 +8099,17 @@
             showToast('Passwords do not match. Please re-enter.', 'error');
             return;
           }
+          const privacyCheckbox = $('auth-privacy-checkbox');
+          if (!privacyCheckbox || !privacyCheckbox.checked) {
+            showToast('Please read and accept the Soranix Privacy Policy before creating an account.', 'error');
+            return;
+          }
+
+          const policyMeta = getPrivacyPolicyMeta();
+          AppState.pendingSignupPrivacyAck = {
+            version: policyMeta.version,
+            acknowledgedAt: new Date().toISOString()
+          };
 
           showToast('Creating your secure Soranix account...', 'info');
           const firebaseUser = await createEmailAccount(emailInput, passwordInput, usernameInput);
@@ -7459,16 +8204,21 @@
       const tabSignUp = $('auth-tab-signup');
       const emailGroup = $('auth-email-group');
       const confirmGroup = $('auth-confirm-group');
+      const privacyGroup = $('auth-privacy-consent-group');
+      const privacyCheckbox = $('auth-privacy-checkbox');
       const submitBtn = $('auth-submit-btn');
       const modalTitle = $('auth-modal-title');
 
       validateAuthUsernameRealtime();
+      syncPrivacyPolicyUI();
+      if (privacyCheckbox) privacyCheckbox.checked = false;
 
       if (mode === 'login') {
         if (tabLogin) tabLogin.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-colors bg-[#873EFF] text-white cursor-pointer';
         if (tabSignUp) tabSignUp.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-colors text-zinc-400 hover:text-white cursor-pointer';
         if (emailGroup) emailGroup.classList.add('hidden');
         if (confirmGroup) confirmGroup.classList.add('hidden');
+        if (privacyGroup) privacyGroup.classList.add('hidden');
         if (submitBtn) submitBtn.textContent = 'Log In to Soranix';
         if (modalTitle) modalTitle.textContent = 'Log In to Soranix';
       } else {
@@ -7476,6 +8226,7 @@
         if (tabLogin) tabLogin.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition-colors text-zinc-400 hover:text-white cursor-pointer';
         if (emailGroup) emailGroup.classList.remove('hidden');
         if (confirmGroup) confirmGroup.classList.remove('hidden');
+        if (privacyGroup) privacyGroup.classList.remove('hidden');
         if (submitBtn) submitBtn.textContent = 'Create Cosmic Account';
         if (modalTitle) modalTitle.textContent = 'Join Soranix Galaxy';
       }
@@ -9645,10 +10396,12 @@
         startCloudSync(firebaseUser);
         updateViewableProfileUI();
         updateMaintenanceGuardUI();
-        if (navigate) {
+        syncPrivacyPolicyUI();
+        if (navigate && AppState.currentView !== 'privacy-policy') {
           closeAuthModal();
           enterDashboard('profile');
         }
+        maybePromptPrivacyAcknowledgement(AppState.user);
         return;
       }
 
@@ -9710,6 +10463,12 @@
         AppState.user = profile;
         setActiveSession({ username, isGuest: false });
 
+        if (AppState.pendingSignupPrivacyAck) {
+          profile.privacyPolicyVersion = AppState.pendingSignupPrivacyAck.version;
+          profile.privacyAcknowledgedAt = AppState.pendingSignupPrivacyAck.acknowledgedAt;
+          AppState.pendingSignupPrivacyAck = null;
+        }
+
         const localFavs = getFavoritesList();
         if (Array.isArray(profile.favorites) && profile.favorites.length > 0 && localFavs.length === 0) {
           localStorage.setItem(getFavoritesStorageKey(), JSON.stringify(profile.favorites));
@@ -9728,6 +10487,7 @@
         updateViewableProfileUI();
         renderDailyRewardsUI();
         updateMaintenanceGuardUI();
+        syncPrivacyPolicyUI();
         if (navigate || authNavigationRequested) enterDashboard('profile');
 
         if (AppState.pendingWatchParty && typeof joinWatchTogetherRoom === 'function') {
@@ -9744,10 +10504,384 @@
         } else {
           showToast(`Signed in successfully. Welcome, ${username}!`, 'success');
         }
+        maybePromptPrivacyAcknowledgement(profile);
       } finally {
         processingFirebaseAuthUid = '';
         authNavigationRequested = false;
       }
+    }
+
+    function maybePromptPrivacyAcknowledgement(profile) {
+      if (!profile || AppState.isGuest || !auth.currentUser || auth.currentUser.isAnonymous) return;
+      const meta = getPrivacyPolicyMeta();
+      const ackedVersion = String(profile.privacyPolicyVersion || '').trim();
+      const needsInitialAck = !ackedVersion;
+      const needsUpdateAck = Boolean(meta.requireReackOnUpdate && ackedVersion !== meta.version);
+      if (!needsInitialAck && !needsUpdateAck) return;
+
+      const modal = $('privacy-ack-prompt-modal');
+      const versionEl = $('privacy-prompt-version');
+      const msgEl = $('privacy-prompt-message');
+      if (versionEl) versionEl.textContent = meta.version;
+      if (msgEl) {
+        msgEl.textContent = needsInitialAck
+          ? 'Welcome to Soranix. Please review and acknowledge our Privacy Policy explaining what account and streaming data we store.'
+          : `Our Privacy Policy has been updated to Version ${meta.version} (${meta.lastUpdated}). Please review and acknowledge the updated terms.`;
+      }
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    async function persistPrivacyAcknowledgement() {
+      const meta = getPrivacyPolicyMeta();
+      const nowIso = new Date().toISOString();
+      if (!AppState.isGuest && AppState.user) {
+        AppState.user.privacyPolicyVersion = meta.version;
+        AppState.user.privacyAcknowledgedAt = nowIso;
+        saveUserToLocalStorage();
+      }
+      if (auth.currentUser && !auth.currentUser.isAnonymous) {
+        await recordPrivacyAcknowledgement(meta.version, nowIso);
+      }
+      syncPrivacyPolicyUI();
+    }
+
+    async function acceptPrivacyPrompt() {
+      try {
+        await persistPrivacyAcknowledgement();
+        const modal = $('privacy-ack-prompt-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+        showToast(`Privacy Policy v${getPrivacyPolicyMeta().version} acknowledged.`, 'success');
+      } catch (err) {
+        console.error('Privacy acknowledgement error:', err);
+        showToast(err?.message || 'Could not save privacy acknowledgement. Please try again.', 'error');
+      }
+    }
+
+    async function declinePrivacyPromptAndSignOut() {
+      const modal = $('privacy-ack-prompt-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      await handleLogout();
+    }
+
+    async function acknowledgeCurrentPrivacyPolicyFromPage() {
+      try {
+        await persistPrivacyAcknowledgement();
+        showToast(`Privacy Policy v${getPrivacyPolicyMeta().version} acknowledged.`, 'success');
+      } catch (err) {
+        console.error('Privacy acknowledgement error:', err);
+        showToast(err?.message || 'Could not record acknowledgement.', 'error');
+      }
+    }
+
+    function openPrivacyCentreModal() {
+      syncPrivacyPolicyUI();
+      const meta = getPrivacyPolicyMeta();
+      const ackStatus = $('pc-ack-status');
+      const summaryGrid = $('pc-data-summary-grid');
+      const deleteBtn = $('pc-delete-account-btn');
+      const deleteDesc = $('pc-delete-desc');
+      const isSignedIn = Boolean(!AppState.isGuest && auth.currentUser && !auth.currentUser.isAnonymous);
+
+      if (ackStatus) {
+        if (!isSignedIn) {
+          ackStatus.textContent = 'Guest session active. Personal profile data is only saved locally in this browser.';
+        } else if (AppState.user?.privacyPolicyVersion) {
+          const ackDate = AppState.user.privacyAcknowledgedAt
+            ? new Date(AppState.user.privacyAcknowledgedAt).toLocaleDateString()
+            : 'Recorded';
+          ackStatus.textContent = `Acknowledged Policy v${AppState.user.privacyPolicyVersion} (${ackDate}).`;
+        } else {
+          ackStatus.textContent = `Current policy v${meta.version} has not yet been acknowledged on this account.`;
+        }
+      }
+
+      const favCount = getFavoritesList().length;
+      const watchCount = getAnimeWatchlist().length;
+      const continueCount = getContinueWatchingList().length;
+      const accessDetails = getUserStreamingAccessDetails(AppState.user);
+
+      if (summaryGrid) {
+        const items = [
+          {
+            label: 'Account Identity',
+            value: isSignedIn ? `${escapeSoranixText(AppState.user?.username || 'Member')} (${escapeSoranixText(AppState.user?.email || 'Firebase Auth')})` : 'Guest Explorer (No Cloud Account)'
+          },
+          {
+            label: 'Streaming Allowance',
+            value: escapeSoranixText(accessDetails.label || 'Standard (10 / day)')
+          },
+          {
+            label: 'Referral Code & Referrals',
+            value: isSignedIn ? `${escapeSoranixText(AppState.user?.referralCode || 'Pending')} (${Number(AppState.user?.successfulReferrals) || 0} successful)` : 'Not available in Guest mode'
+          },
+          {
+            label: 'Saved Lists (Local & Synced)',
+            value: `${favCount} Favourites • ${watchCount} Watchlist • ${continueCount} Continue Watching`
+          }
+        ];
+        summaryGrid.innerHTML = items.map(card => `
+          <div class="p-3 rounded-xl bg-[#08080B] border border-white/10">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">${card.label}</div>
+            <div class="text-xs font-semibold text-white mt-1 break-words">${card.value}</div>
+          </div>
+        `).join('');
+      }
+
+      if (deleteBtn && deleteDesc) {
+        if (!isSignedIn) {
+          deleteBtn.disabled = true;
+          deleteBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          deleteDesc.textContent = 'Sign in with a registered Soranix account to permanently delete an account. Guest browsing data only resides in this browser.';
+        } else {
+          deleteBtn.disabled = false;
+          deleteBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+          deleteDesc.textContent = 'Permanently delete your Soranix authentication account and your personal Firestore & local data. This cannot be undone.';
+        }
+      }
+
+      const modal = $('privacy-centre-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closePrivacyCentreModal() {
+      const modal = $('privacy-centre-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function exportUserPrivacyDataJson() {
+      try {
+        const sanitizedUser = { ...(AppState.user || {}) };
+        delete sanitizedUser.password;
+        const username = String(sanitizedUser.username || 'guest');
+        let watchedEpisodes = {};
+        try {
+          watchedEpisodes = JSON.parse(localStorage.getItem('soranix_watched_episodes') || '{}');
+        } catch (e) {}
+
+        const exportPayload = {
+          exportedAt: new Date().toISOString(),
+          platform: 'Soranix',
+          sessionMode: AppState.isGuest ? 'guest' : 'authenticated',
+          privacyPolicy: getPrivacyPolicyMeta(),
+          account: sanitizedUser,
+          favorites: getFavoritesList(),
+          watchlist: getAnimeWatchlist(),
+          continueWatching: getContinueWatchingList(),
+          watchedEpisodes,
+          notifications: AppState.isGuest ? [] : getNotifications(username),
+          preferences: {
+            theme: localStorage.getItem('soranix_theme') || AppState.theme || 'violet',
+            hideGlobalChat: localStorage.getItem(HIDE_GLOBAL_CHAT_KEY) === 'true',
+            preferredTrack: localStorage.getItem('soranix_preferred_track') || 'sub'
+          }
+        };
+
+        const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement('a');
+        const dateTag = new Date().toISOString().slice(0, 10);
+        anchor.href = url;
+        anchor.download = `soranix-data-export-${dateTag}.json`;
+        document.body.appendChild(anchor);
+        anchor.click();
+        document.body.removeChild(anchor);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Your Soranix data export JSON has been downloaded.', 'success');
+      } catch (err) {
+        console.error('Data export error:', err);
+        showToast('Could not generate data export. Please try again.', 'error');
+      }
+    }
+
+    function openDeleteAccountModal() {
+      const currentUser = auth.currentUser;
+      if (AppState.isGuest || !currentUser || currentUser.isAnonymous) {
+        showToast('Sign in to a Soranix account before deleting an account.', 'info');
+        return;
+      }
+
+      const providerIds = (currentUser.providerData || []).map(p => p.providerId);
+      const usesPassword = providerIds.includes('password');
+      const usesGoogle = providerIds.includes('google.com');
+
+      const emailLabel = $('delete-account-email-label');
+      const pwdGroup = $('delete-account-password-group');
+      const pwdInput = $('delete-account-password-input');
+      const googleNote = $('delete-account-google-note');
+      const confirmInput = $('delete-account-confirm-input');
+      const ackCheckbox = $('delete-account-ack-checkbox');
+      const submitBtn = $('delete-account-submit-btn');
+
+      if (emailLabel) emailLabel.textContent = currentUser.email || AppState.user?.email || 'your account';
+      if (pwdGroup) pwdGroup.classList.toggle('hidden', !usesPassword);
+      if (pwdInput) {
+        pwdInput.value = '';
+        pwdInput.required = usesPassword;
+      }
+      if (googleNote) googleNote.classList.toggle('hidden', usesPassword || !usesGoogle);
+      if (confirmInput) confirmInput.value = '';
+      if (ackCheckbox) ackCheckbox.checked = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Delete Forever';
+      }
+
+      closePrivacyCentreModal();
+      const modal = $('delete-account-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeDeleteAccountModal() {
+      const modal = $('delete-account-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function cleanupLocalUserDataAfterDeletion(uid, username) {
+      try {
+        setActiveSession(null);
+        const lowerName = String(username || '').toLowerCase().trim();
+        const keysToRemove = [
+          'soranix_pending_ref',
+          'soranix_continue_watching',
+          'soranix_watched_episodes',
+          'soranix_anime_search_history'
+        ];
+        if (uid) {
+          keysToRemove.push(
+            `soranix_favorites_${uid}`,
+            `soranix_watchlist_${uid}`,
+            `soranix_continue_${uid}`
+          );
+        }
+        if (lowerName) {
+          keysToRemove.push(
+            `soranix_favorites_${lowerName}`,
+            `soranix_watchlist_${lowerName}`,
+            `soranix_continue_${lowerName}`,
+            `${NOTIFICATIONS_PREFIX}${lowerName}`,
+            `${NOTIFICATIONS_PREFIX}${username}`
+          );
+        }
+        keysToRemove.forEach(k => localStorage.removeItem(k));
+
+        const users = getUsersDB();
+        Object.keys(users).forEach(k => {
+          const entry = users[k];
+          if (k === lowerName || (uid && entry?.authUid === uid)) {
+            delete users[k];
+          }
+        });
+        saveUsersDB(users);
+      } catch (e) {
+        console.warn('Local user cleanup warning:', e);
+      }
+    }
+
+    async function handleDeleteAccountSubmit(event) {
+      event.preventDefault();
+      const currentUser = auth.currentUser;
+      if (!currentUser || currentUser.isAnonymous) {
+        showToast('No authenticated account found to delete.', 'error');
+        return;
+      }
+
+      const confirmVal = String($('delete-account-confirm-input')?.value || '').trim().toUpperCase();
+      const ackChecked = Boolean($('delete-account-ack-checkbox')?.checked);
+      const pwdInput = $('delete-account-password-input');
+      const usesPassword = (currentUser.providerData || []).some(p => p.providerId === 'password');
+      const currentPassword = pwdInput ? pwdInput.value : '';
+
+      if (confirmVal !== 'DELETE') {
+        showToast('Type DELETE in all caps to confirm account deletion.', 'error');
+        return;
+      }
+      if (!ackChecked) {
+        showToast('Confirm the permanent deletion acknowledgement checkbox.', 'error');
+        return;
+      }
+      if (usesPassword && !currentPassword) {
+        showToast('Enter your current password to verify your identity.', 'error');
+        return;
+      }
+
+      const submitBtn = $('delete-account-submit-btn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Deleting...';
+      }
+
+      const uid = currentUser.uid;
+      const username = AppState.user?.username || currentUser.displayName || '';
+
+      try {
+        stopCloudSync();
+        if (activeDMUnsubscribe) {
+          try { activeDMUnsubscribe(); } catch (e) {}
+          activeDMUnsubscribe = null;
+        }
+        activeDMFirestoreThreadKey = '';
+
+        await deleteCurrentUserAccountAndData({ currentPassword });
+
+        cleanupLocalUserDataAfterDeletion(uid, username);
+        AppState.isGuest = true;
+        AppState.currentUserKey = null;
+        AppState.user = createInitialUser('Guest Explorer');
+        updateViewableProfileUI();
+        renderPersonalFavouriteShelves();
+        closeDeleteAccountModal();
+        closePrivacyCentreModal();
+
+        const deletedModal = $('account-deleted-modal');
+        if (deletedModal) {
+          deletedModal.classList.remove('hidden');
+          deletedModal.classList.add('flex');
+        }
+      } catch (err) {
+        console.error('Account deletion error:', err);
+        const errorMap = {
+          'auth/wrong-password': 'Incorrect current password.',
+          'auth/invalid-credential': 'Incorrect current password.',
+          'auth/popup-closed-by-user': 'Google verification window was closed before completing.',
+          'auth/requires-recent-login': 'Please complete re-authentication to continue.'
+        };
+        showToast(errorMap[err?.code] || err?.message || 'Could not delete account. Please try again.', 'error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Delete Forever';
+        }
+      }
+    }
+
+    function closeAccountDeletedModal() {
+      const modal = $('account-deleted-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+      returnToSplash();
     }
 
     async function triggerFirebaseGoogleLogin() {
@@ -9787,9 +10921,10 @@
         return;
       }
 
+      const isViewingPrivacy = window.location.pathname === '/privacy-policy' || AppState.currentView === 'privacy-policy';
       const savedSession = getActiveSession();
       if (!savedSession || savedSession.isGuest || !AppState.user?.authUid) {
-        processSuccessfulFirebaseAuth(firebaseUser, !savedSession || savedSession.isGuest)
+        processSuccessfulFirebaseAuth(firebaseUser, (!savedSession || savedSession.isGuest) && !isViewingPrivacy)
           .catch(error => console.warn('Firebase session restore notice:', error));
       }
     });
@@ -13752,6 +14887,99 @@
           multBtn.className = 'py-3 px-4 rounded-xl text-xs font-bold border transition-all cursor-pointer text-center bg-[#08080B] border-white/10 text-zinc-300 hover:text-white';
         }
       });
+
+      const policyMeta = getPrivacyPolicyMeta();
+      const versionInput = $('admin-privacy-version-input');
+      const dateInput = $('admin-privacy-date-input');
+      const contactInput = $('admin-privacy-contact-input');
+      const summaryInput = $('admin-privacy-summary-input');
+      const reackCheckbox = $('admin-privacy-reack-checkbox');
+      const historyList = $('admin-privacy-history-list');
+
+      if (versionInput) versionInput.value = policyMeta.version;
+      if (dateInput) dateInput.value = policyMeta.lastUpdated;
+      if (contactInput) contactInput.value = policyMeta.contactEmail;
+      if (summaryInput) summaryInput.value = policyMeta.summaryNote;
+      if (reackCheckbox) reackCheckbox.checked = policyMeta.requireReackOnUpdate;
+      if (historyList) {
+        const historyRows = Array.isArray(policyMeta.history) ? policyMeta.history : [];
+        historyList.innerHTML = historyRows.length
+          ? `<div class="text-[11px] font-bold uppercase tracking-wider text-zinc-300">Published Versions</div>` +
+            historyRows.map(entry => `
+              <div class="p-2.5 rounded-xl bg-[#08080B] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <span class="text-white font-semibold">v${escapeSoranixText(entry.version)} <span class="text-zinc-400 font-normal">&mdash; ${escapeSoranixText(entry.note || 'Update')}</span></span>
+                <span class="text-[11px] font-mono text-zinc-400 shrink-0">${escapeSoranixText(entry.date)}</span>
+              </div>
+            `).join('')
+          : '<p class="text-xs text-zinc-500">No revision history entries yet.</p>';
+      }
+    }
+
+    async function adminSavePrivacyPolicyConfig() {
+      const currentUserEmail = (auth.currentUser?.email || AppState.user?.email || '').trim().toLowerCase();
+      const isOwnerUser = currentUserEmail === OWNER_EMAIL || isOwner(AppState.user);
+      if (!isOwnerUser) {
+        showToast('Only the Platform Owner can update Privacy Policy metadata.', 'error');
+        return;
+      }
+      if (!auth.currentUser || auth.currentUser.isAnonymous) {
+        showToast('Please sign in with your Owner account before publishing Privacy Policy updates.', 'error');
+        openAuthModal('login');
+        return;
+      }
+
+      const version = String($('admin-privacy-version-input')?.value || '').trim().slice(0, 24);
+      const lastUpdated = String($('admin-privacy-date-input')?.value || '').trim().slice(0, 40);
+      const contactEmail = String($('admin-privacy-contact-input')?.value || '').trim().slice(0, 120);
+      const summaryNote = String($('admin-privacy-summary-input')?.value || '').trim().slice(0, 300);
+      const requireReackOnUpdate = Boolean($('admin-privacy-reack-checkbox')?.checked);
+
+      if (!version || !lastUpdated) {
+        showToast('Enter both a Policy Version and Last Updated Date.', 'error');
+        return;
+      }
+      if (contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
+        showToast('Enter a valid contact email address or leave it blank.', 'error');
+        return;
+      }
+
+      const cfg = getAdminConfig();
+      const prevPolicy = normalizePrivacyPolicyConfig(cfg.privacyPolicy);
+      const nextHistory = Array.isArray(prevPolicy.history) ? [...prevPolicy.history] : [];
+      if (prevPolicy.version !== version) {
+        nextHistory.unshift({
+          version,
+          date: lastUpdated,
+          note: summaryNote || `Updated to version ${version}.`
+        });
+      } else if (nextHistory.length > 0) {
+        nextHistory[0] = {
+          version,
+          date: lastUpdated,
+          note: summaryNote || nextHistory[0].note
+        };
+      }
+
+      const nextPolicy = normalizePrivacyPolicyConfig({
+        version,
+        lastUpdated,
+        contactEmail,
+        summaryNote: summaryNote || prevPolicy.summaryNote,
+        requireReackOnUpdate,
+        history: nextHistory.slice(0, 10)
+      });
+
+      const nextCfg = { ...cfg, privacyPolicy: nextPolicy };
+      try {
+        await saveAdminConfigToFirestore(nextCfg);
+        saveAdminConfig(nextCfg);
+        syncPrivacyPolicyUI();
+        initAdminPlatformUI();
+        showToast(`Privacy Policy v${nextPolicy.version} published.`, 'success');
+      } catch (err) {
+        console.error('Failed to publish Privacy Policy metadata:', err);
+        showToast(`Could not publish Privacy Policy update: ${err?.message || 'Permission denied.'}`, 'error');
+      }
     }
 
     async function adminToggleMaintenanceMode() {
@@ -18306,6 +19534,20 @@
     }, 50);
 
     // Expose all functions to global window for HTML onclick / oninput bindings
+    window.openPrivacyPolicyPage = openPrivacyPolicyPage;
+    window.openPrivacyPolicyFromModal = openPrivacyPolicyFromModal;
+    window.exitPrivacyPolicyView = exitPrivacyPolicyView;
+    window.openPrivacyCentreModal = openPrivacyCentreModal;
+    window.closePrivacyCentreModal = closePrivacyCentreModal;
+    window.exportUserPrivacyDataJson = exportUserPrivacyDataJson;
+    window.openDeleteAccountModal = openDeleteAccountModal;
+    window.closeDeleteAccountModal = closeDeleteAccountModal;
+    window.handleDeleteAccountSubmit = handleDeleteAccountSubmit;
+    window.closeAccountDeletedModal = closeAccountDeletedModal;
+    window.acceptPrivacyPrompt = acceptPrivacyPrompt;
+    window.declinePrivacyPromptAndSignOut = declinePrivacyPromptAndSignOut;
+    window.acknowledgeCurrentPrivacyPolicyFromPage = acknowledgeCurrentPrivacyPolicyFromPage;
+    window.adminSavePrivacyPolicyConfig = adminSavePrivacyPolicyConfig;
     window.renderReferralsUI = renderReferralsUI;
     window.copyReferralCode = copyReferralCode;
     window.copyReferralLink = copyReferralLink;

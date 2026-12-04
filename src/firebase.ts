@@ -11,6 +11,8 @@ import {
   updateProfile,
   EmailAuthProvider,
   reauthenticateWithCredential,
+  reauthenticateWithPopup,
+  deleteUser,
   updatePassword,
   signInAnonymously,
   signOut as fbSignOut,
@@ -251,6 +253,8 @@ export interface UserProfileData {
   episodesWatchedToday?: number;
   lastEpisodeDate?: string;
   countedEpisodeKeysToday?: string[];
+  privacyPolicyVersion?: string;
+  privacyAcknowledgedAt?: string;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -541,6 +545,13 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
 
     if (typeof userData.referralCode === 'string' && userData.referralCode.trim().length >= 4) {
       payload.referralCode = userData.referralCode.trim().toUpperCase().slice(0, 32);
+    }
+
+    if (typeof userData.privacyPolicyVersion === 'string' && userData.privacyPolicyVersion.trim()) {
+      payload.privacyPolicyVersion = userData.privacyPolicyVersion.trim().slice(0, 32);
+    }
+    if (typeof userData.privacyAcknowledgedAt === 'string' && userData.privacyAcknowledgedAt.trim()) {
+      payload.privacyAcknowledgedAt = userData.privacyAcknowledgedAt.trim().slice(0, 64);
     }
 
     if (isVerifiedOwner) {
@@ -1250,4 +1261,149 @@ export async function sendFirestoreWatchRoomMessage(roomId: string, message: Wat
   const messages = [...(room.messages || []).slice(-40), message];
   await updateFirestoreWatchRoom(roomId, { messages });
 }
+
+export async function recordPrivacyAcknowledgement(version: string, acknowledgedAt?: string): Promise<void> {
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.isAnonymous) return;
+  const cleanVersion = String(version || '').trim().slice(0, 32);
+  if (!cleanVersion) return;
+  const isoTime = String(acknowledgedAt || new Date().toISOString()).trim().slice(0, 64);
+  await setDoc(
+    doc(db, 'users', currentUser.uid),
+    {
+      privacyPolicyVersion: cleanVersion,
+      privacyAcknowledgedAt: isoTime,
+      updatedAt: new Date().toISOString()
+    },
+    { merge: true }
+  );
+}
+
+async function deleteDocRefsInBatches(refs: Array<ReturnType<typeof doc>>): Promise<number> {
+  let deleted = 0;
+  for (let i = 0; i < refs.length; i += 400) {
+    const chunk = refs.slice(i, i + 400);
+    const batch = writeBatch(db);
+    chunk.forEach((ref) => batch.delete(ref));
+    await batch.commit();
+    deleted += chunk.length;
+  }
+  return deleted;
+}
+
+export async function deleteCurrentUserAccountAndData(
+  options?: { currentPassword?: string }
+): Promise<{ deletedFirestoreCounts: Record<string, number> }> {
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.isAnonymous) {
+    throw new Error('Sign in with your account before requesting deletion.');
+  }
+
+  const providerIds = (currentUser.providerData || []).map((p) => p.providerId);
+  const usesPassword = providerIds.includes('password');
+  const usesGoogle = providerIds.includes('google.com');
+
+  // 1. Fresh re-authentication BEFORE modifying or deleting any data
+  if (usesPassword) {
+    const currentPassword = String(options?.currentPassword || '');
+    if (!currentPassword || !currentUser.email) {
+      throw new Error('Enter your current password to verify account deletion.');
+    }
+    const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
+    await reauthenticateWithCredential(currentUser, credential);
+  } else if (usesGoogle) {
+    await reauthenticateWithPopup(currentUser, googleProvider);
+  } else {
+    throw new Error('Re-authentication is unavailable for this sign-in method.');
+  }
+
+  const uid = currentUser.uid;
+  const counts: Record<string, number> = {
+    favorites: 0,
+    referrals: 0,
+    friendRequests: 0,
+    friendships: 0,
+    directMessages: 0,
+    globalChat: 0,
+    bugReports: 0,
+    watchRooms: 0,
+    publicProfiles: 0,
+    users: 0
+  };
+
+  // 2. Delete user-owned Firestore documents strictly scoped to this UID
+  //    (Never alter other users' referral counters or accounts)
+  const favSnap = await getDocs(collection(db, 'users', uid, 'favorites')).catch(() => null);
+  if (favSnap && !favSnap.empty) {
+    counts.favorites = await deleteDocRefsInBatches(favSnap.docs.map((d) => d.ref));
+  }
+
+  const referralRef = doc(db, 'referrals', uid);
+  const referralSnap = await getDoc(referralRef).catch(() => null);
+  if (referralSnap && referralSnap.exists()) {
+    await deleteDoc(referralRef);
+    counts.referrals = 1;
+  }
+
+  const reqSnap = await getDocs(
+    query(collection(db, 'friendRequests'), where('participantUids', 'array-contains', uid))
+  ).catch(() => null);
+  if (reqSnap && !reqSnap.empty) {
+    counts.friendRequests = await deleteDocRefsInBatches(reqSnap.docs.map((d) => d.ref));
+  }
+
+  const frSnap = await getDocs(
+    query(collection(db, 'friendships'), where('memberUids', 'array-contains', uid))
+  ).catch(() => null);
+  if (frSnap && !frSnap.empty) {
+    counts.friendships = await deleteDocRefsInBatches(frSnap.docs.map((d) => d.ref));
+  }
+
+  const dmSnap = await getDocs(
+    query(collection(db, 'directMessages'), where('participantUids', 'array-contains', uid))
+  ).catch(() => null);
+  if (dmSnap && !dmSnap.empty) {
+    counts.directMessages = await deleteDocRefsInBatches(dmSnap.docs.map((d) => d.ref));
+  }
+
+  const chatSnap = await getDocs(
+    query(collection(db, 'globalChat'), where('senderUid', '==', uid))
+  ).catch(() => null);
+  if (chatSnap && !chatSnap.empty) {
+    counts.globalChat = await deleteDocRefsInBatches(chatSnap.docs.map((d) => d.ref));
+  }
+
+  const bugSnap = await getDocs(
+    query(collection(db, 'bugReports'), where('reporterUid', '==', uid))
+  ).catch(() => null);
+  if (bugSnap && !bugSnap.empty) {
+    counts.bugReports = await deleteDocRefsInBatches(bugSnap.docs.map((d) => d.ref));
+  }
+
+  const roomSnap = await getDocs(
+    query(collection(db, 'watchRooms'), where('hostUid', '==', uid))
+  ).catch(() => null);
+  if (roomSnap && !roomSnap.empty) {
+    counts.watchRooms = await deleteDocRefsInBatches(roomSnap.docs.map((d) => d.ref));
+  }
+
+  const pubRef = doc(db, 'publicProfiles', uid);
+  const pubSnap = await getDoc(pubRef).catch(() => null);
+  if (pubSnap && pubSnap.exists()) {
+    await deleteDoc(pubRef);
+    counts.publicProfiles = 1;
+  }
+
+  const userRef = doc(db, 'users', uid);
+  const userSnap = await getDoc(userRef).catch(() => null);
+  if (userSnap && userSnap.exists()) {
+    await deleteDoc(userRef);
+    counts.users = 1;
+  }
+
+  // 3. Permanently delete Firebase Auth account last
+  await deleteUser(currentUser);
+  return { deletedFirestoreCounts: counts };
+}
+
 
