@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { AVAILABLE_PROVIDERS, extractEpisodeStream } from './streamService.ts';
 import { handleProxyRequest } from './proxyService.ts';
 import { verifyStreamAccess, recordEpisodePlaybackUsage } from './accessControl.ts';
+import { handleShopCatalogRequest, handleShopMutationRequest } from './shopService.ts';
 
 function sendJson(res: ServerResponse, statusCode: number, body: unknown): void {
   res.statusCode = statusCode;
@@ -19,6 +20,18 @@ export function healthHandler(_req: IncomingMessage, res: ServerResponse): void 
 
 export async function proxyHandler(req: IncomingMessage, res: ServerResponse): Promise<void> {
   await handleProxyRequest(req, res);
+}
+
+export async function shopCatalogHandler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  await handleShopCatalogRequest(req, res);
+}
+
+export async function shopPurchaseHandler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  await handleShopMutationRequest(req, res, 'purchase');
+}
+
+export async function shopEquipHandler(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  await handleShopMutationRequest(req, res, 'equip');
 }
 
 export async function streamHandler(req: IncomingMessage, res: ServerResponse): Promise<void> {

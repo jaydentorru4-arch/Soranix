@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <linearGradient id="soranixBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#08080B"/>
+      <stop offset="52%" stop-color="#140B24"/>
+      <stop offset="100%" stop-color="#08080B"/>
+    </linearGradient>
+    <radialGradient id="soranixGlow" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#873EFF" stop-opacity="0.45"/>
+      <stop offset="60%" stop-color="#5B21B6" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#08080B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#soranixBg)"/>
+  <rect width="1600" height="900" fill="url(#soranixGlow)"/>
+  <g fill="#FFFFFF" opacity="0.55">
+    <circle cx="210" cy="180" r="2.2"/>
+    <circle cx="460" cy="120" r="1.6"/>
+    <circle cx="690" cy="240" r="2"/>
+    <circle cx="980" cy="145" r="2.5"/>
+    <circle cx="1290" cy="210" r="1.8"/>
+    <circle cx="1410" cy="390" r="2.1"/>
+    <circle cx="320" cy="640" r="1.9"/>
+    <circle cx="1180" cy="690" r="2.2"/>
+  </g>
+  <g transform="translate(800 430)">
+    <circle cx="0" cy="0" r="132" fill="#0E0E14" stroke="#873EFF" stroke-opacity="0.55" stroke-width="3"/>
+    <circle cx="0" cy="0" r="102" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5" stroke-dasharray="10 10"/>
+    <path d="M0 -64 L17 -17 L64 0 L17 17 L0 64 L-17 17 L-64 0 L-17 -17 Z" fill="#873EFF" fill-opacity="0.9"/>
+    <circle cx="0" cy="0" r="16" fill="#FFFFFF"/>
+  </g>
+  <text x="800" y="645" text-anchor="middle" fill="#FFFFFF" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800" letter-spacing="10">SORANIX COSMIC VAULT</text>
+</svg>

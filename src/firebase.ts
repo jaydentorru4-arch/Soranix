@@ -229,6 +229,7 @@ export interface UserProfileData {
   equippedFrame?: string;
   equippedNameGlow?: string | null;
   equippedChatBadge?: string | null;
+  equippedStickerPack?: string | null;
   inventory?: string[];
   bio?: string;
   friends?: string[];
@@ -308,6 +309,7 @@ function buildPublicProfile(uid: string, profile: any, includeReferralMeta = fal
     equippedFrame: String(profile.equippedFrame || 'galaxy').slice(0, 64),
     equippedNameGlow: profile.equippedNameGlow ? String(profile.equippedNameGlow).slice(0, 64) : null,
     equippedChatBadge: profile.equippedChatBadge ? String(profile.equippedChatBadge).slice(0, 64) : null,
+    equippedStickerPack: profile.equippedStickerPack ? String(profile.equippedStickerPack).slice(0, 64) : null,
     bio: String(profile.bio || 'Exploring the anime multiverse.').slice(0, 500),
     level: Math.max(1, Math.min(9999, Number(profile.level) || 1)),
     title: String(profile.title || 'Novice Voyager').slice(0, 80),
@@ -439,12 +441,13 @@ export async function syncUserProfile(user: User): Promise<UserProfileData> {
       equippedFrame: legacyProfile.equippedFrame || (isOwner ? 'void' : 'galaxy'),
       equippedNameGlow: legacyProfile.equippedNameGlow || (isOwner ? 'name-glow-rainbow' : null),
       equippedChatBadge: legacyProfile.equippedChatBadge || (isOwner ? 'Soranix Admin' : null),
+      equippedStickerPack: legacyProfile.equippedStickerPack || null,
       bio: legacyProfile.bio || 'Stargazing through infinite space, collecting rare celestial soundtracks, and indexing anime classics.',
       animeWatched: Number(legacyProfile.animeWatched) || 0,
       episodesWatched: Number(legacyProfile.episodesWatched) || 0,
       favorites: sanitizePublicFavorites(legacyProfile.favorites),
       lastClaimedDate: legacyProfile.lastClaimedDate || '',
-      inventory: Array.isArray(legacyProfile.inventory) ? legacyProfile.inventory : ['frame_galaxy', 'theme_violet'],
+      inventory: ['frame_galaxy', 'theme_violet'],
       friends: Array.isArray(legacyProfile.friends) ? legacyProfile.friends : [],
       incomingRequests: [],
       outgoingRequests: [],
@@ -571,7 +574,7 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
       equippedFrame: userData.equippedFrame || 'galaxy',
       equippedNameGlow: userData.equippedNameGlow || null,
       equippedChatBadge: userData.equippedChatBadge || null,
-      inventory: Array.isArray(userData.inventory) ? userData.inventory : ['frame_galaxy', 'theme_violet'],
+      equippedStickerPack: userData.equippedStickerPack || null,
       bio: String(userData.bio || '').slice(0, 500),
       animeWatched: Math.max(0, Number(userData.animeWatched) || 0),
       episodesWatched: Math.max(0, Number(userData.episodesWatched) || 0),
@@ -580,6 +583,10 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
       lastClaimedDate: userData.lastClaimedDate || '',
       updatedAt: new Date().toISOString()
     };
+
+    if (isVerifiedOwner && Array.isArray(userData.inventory)) {
+      payload.inventory = Array.from(new Set(userData.inventory.map((id: any) => String(id).trim()).filter(Boolean)));
+    }
 
     if (typeof userData.lastEpisodeDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(userData.lastEpisodeDate.trim())) {
       payload.episodesWatchedToday = Math.max(0, Number(userData.episodesWatchedToday) || 0);
@@ -1451,5 +1458,78 @@ export async function deleteCurrentUserAccountAndData(
   await deleteUser(currentUser);
   return { deletedFirestoreCounts: counts };
 }
+
+export interface ShopApiMutationResponse {
+  ok: boolean;
+  code?: string;
+  message?: string;
+  error?: string;
+  item?: any;
+  authoritativeState?: {
+    stardust: number;
+    inventory: string[];
+    equippedFrame: string;
+    bannerDataUrl: string | null;
+    equippedNameGlow: string | null;
+    equippedChatBadge: string | null;
+    equippedStickerPack: string | null;
+  } | null;
+}
+
+async function callAuthenticatedShopEndpoint(
+  endpoint: '/api/shop/purchase' | '/api/shop/equip',
+  itemId: string
+): Promise<ShopApiMutationResponse> {
+  const currentUser = auth.currentUser;
+  if (!currentUser || currentUser.isAnonymous) {
+    return {
+      ok: false,
+      code: 'AUTH_REQUIRED',
+      error: 'Please sign in with your Soranix account first.'
+    };
+  }
+  const idToken = await currentUser.getIdToken();
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${idToken}`
+    },
+    body: JSON.stringify({ itemId })
+  });
+  let payload: ShopApiMutationResponse | null = null;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+  if (!payload || typeof payload !== 'object') {
+    return {
+      ok: false,
+      code: 'NETWORK_ERROR',
+      error: `Unexpected server response (${response.status}).`
+    };
+  }
+  return payload;
+}
+
+export async function purchaseShopItemServer(itemId: string): Promise<ShopApiMutationResponse> {
+  return callAuthenticatedShopEndpoint('/api/shop/purchase', itemId);
+}
+
+export async function equipShopItemServer(itemId: string): Promise<ShopApiMutationResponse> {
+  return callAuthenticatedShopEndpoint('/api/shop/equip', itemId);
+}
+
+export async function fetchShopCatalogServer(): Promise<{ ok: boolean; items: any[] }> {
+  const response = await fetch('/api/shop/catalog');
+  if (!response.ok) return { ok: false, items: [] };
+  const data = await response.json();
+  return {
+    ok: Boolean(data?.ok),
+    items: Array.isArray(data?.items) ? data.items : []
+  };
+}
+
 
 

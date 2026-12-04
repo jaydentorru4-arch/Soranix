@@ -95,6 +95,214 @@ service cloud.firestore {
         ));
     }
 
+    function shopItemCost(itemId) {
+      return {
+        'frame_standard': 0,
+        'frame_cyberpunk': 250,
+        'frame_galaxy': 300,
+        'frame_flame': 350,
+        'frame_crown': 500,
+        'frame_void': 450,
+        'frame_supersaiyan': 600,
+        'frame_sharingan': 650,
+        'frame_waterdragon': 550,
+        'frame_cursedenergy': 600,
+        'frame_sandevistan': 700,
+        'frame_sakura': 350,
+        'frame_lightning': 500,
+        'frame_blooddemon': 650,
+        'frame_iceempress': 550,
+        'frame_solarflare': 600,
+        'frame_neondemon': 750,
+        'frame_phoenix': 800,
+        'frame_prism': 500,
+        'frame_cybergrid': 400,
+        'frame_moonlight': 450,
+        'frame_toxic': 450,
+        'frame_angel': 850,
+        'frame_dragonslayer': 900,
+        'frame_titanarmor': 700,
+        'frame_ninetails': 950,
+        'banner_nebula': 200,
+        'banner_tokyo_cyber': 350,
+        'banner_shinjuku': 400,
+        'banner_dragon_temple': 450,
+        'banner_supernova': 500,
+        'banner_sakura_moon': 400,
+        'banner_synthwave': 350,
+        'banner_singularity': 600,
+        'banner_coral_ruins': 400,
+        'banner_valhalla': 500,
+        'banner_cyber_alley': 350,
+        'banner_stargate': 550,
+        'banner_solar_eruption': 450,
+        'banner_astral_portal': 650,
+        'banner_mech_hangar': 500,
+        'glow_cyan': 300,
+        'glow_gold': 400,
+        'glow_crimson': 450,
+        'glow_purple': 350,
+        'glow_emerald': 300,
+        'glow_pink': 350,
+        'glow_rainbow': 800,
+        'glow_ice': 400,
+        'glow_fire': 450,
+        'glow_white': 500,
+        'glow_lime': 300,
+        'glow_lavender': 350,
+        'badge_voyager': 200,
+        'badge_anime_god': 1000,
+        'badge_demon_king': 800,
+        'badge_hokage': 750,
+        'badge_hunter_x': 600,
+        'badge_titan_shifter': 700,
+        'badge_sorcerer': 850,
+        'badge_captain': 500,
+        'badge_otaku': 400,
+        'badge_bankai': 750,
+        'badge_cyber_ronin': 600,
+        'badge_pirate_king': 900,
+        'badge_alchemist': 700,
+        'badge_ghost': 650,
+        'badge_shadow_monarch': 1200,
+        'badge_stand_user': 650,
+        'badge_saiyan_prince': 800,
+        'badge_celestial': 950,
+        'pack_chibi': 150,
+        'pack_kawaii': 150,
+        'pack_battle': 200,
+        'pack_food': 150,
+        'pack_magic': 200,
+        'pack_rage': 150,
+        'pack_nani': 150,
+        'pack_senpai': 200,
+        'pack_gg': 150,
+        'pack_tea': 150,
+        'pack_sweat': 150,
+        'pack_hearts': 150,
+        'pack_ninja': 200,
+        'pack_power': 250,
+        'pack_victory': 150
+      }.get(itemId, -1);
+    }
+
+    function shopBannerItemIdForUrl(url) {
+      return {
+        'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1600&q=80': 'banner_nebula',
+        'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1600&q=80': 'banner_tokyo_cyber',
+        'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=1600&q=80': 'banner_shinjuku',
+        'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1600&q=80': 'banner_dragon_temple',
+        'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1600&q=80': 'banner_supernova',
+        '/assets/images/banner_sakura_moon_1796408670420.jpg': 'banner_sakura_moon',
+        'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80': 'banner_synthwave',
+        'https://images.unsplash.com/photo-1502134249126-9f3755a50d78?auto=format&fit=crop&w=1600&q=80': 'banner_singularity',
+        'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1600&q=80': 'banner_coral_ruins',
+        'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1600&q=80': 'banner_valhalla',
+        'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1600&q=80': 'banner_cyber_alley',
+        'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1600&q=80': 'banner_stargate',
+        'https://images.unsplash.com/photo-1447433589675-4aaa569f3e05?auto=format&fit=crop&w=1600&q=80': 'banner_solar_eruption',
+        'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1600&q=80': 'banner_astral_portal',
+        'https://images.unsplash.com/photo-1464802686167-b939a6910659?auto=format&fit=crop&w=1600&q=80': 'banner_mech_hangar'
+      }.get(url, '');
+    }
+
+    function shopGlowItemIdForClass(glowClass) {
+      return {
+        'name-glow-cyan': 'glow_cyan',
+        'name-glow-gold': 'glow_gold',
+        'name-glow-crimson': 'glow_crimson',
+        'name-glow-purple': 'glow_purple',
+        'name-glow-emerald': 'glow_emerald',
+        'name-glow-pink': 'glow_pink',
+        'name-glow-rainbow': 'glow_rainbow',
+        'name-glow-ice': 'glow_ice',
+        'name-glow-fire': 'glow_fire',
+        'name-glow-white': 'glow_white',
+        'name-glow-lime': 'glow_lime',
+        'name-glow-lavender': 'glow_lavender'
+      }.get(glowClass, '');
+    }
+
+    function shopBadgeItemIdForTitle(badgeTitle) {
+      return {
+        'VIP Voyager': 'badge_voyager',
+        'Anime God': 'badge_anime_god',
+        'Demon King': 'badge_demon_king',
+        'Hokage': 'badge_hokage',
+        'Hunter X': 'badge_hunter_x',
+        'Titan Shifter': 'badge_titan_shifter',
+        'Sorcerer Supreme': 'badge_sorcerer',
+        'Space Captain': 'badge_captain',
+        'Otaku Master': 'badge_otaku',
+        'Bankai Master': 'badge_bankai',
+        'Cyber Ronin': 'badge_cyber_ronin',
+        'Pirate King': 'badge_pirate_king',
+        'Fullmetal Alchemist': 'badge_alchemist',
+        'Cyber Ghost': 'badge_ghost',
+        'Shadow Monarch': 'badge_shadow_monarch',
+        'Stand User': 'badge_stand_user',
+        'Saiyan Prince': 'badge_saiyan_prince',
+        'Celestial Being': 'badge_celestial'
+      }.get(badgeTitle, '');
+    }
+
+    function isValidShopEconomyUpdate() {
+      let prevInv = ('inventory' in resource.data && resource.data.inventory is list) ? resource.data.inventory : ['frame_galaxy', 'theme_violet'];
+      let prevBal = ('stardust' in resource.data && resource.data.stardust is number) ? resource.data.stardust : 0;
+      let nextBal = request.resource.data.stardust;
+      let nextInv = request.resource.data.inventory;
+      let invUnchanged = !('inventory' in request.resource.data) || (nextInv is list && nextInv == prevInv);
+      return nextBal is number &&
+        nextBal >= 0 &&
+        (
+          (
+            invUnchanged &&
+            nextBal <= prevBal + 2000
+          ) ||
+          (
+            nextInv is list &&
+            nextInv.size() == prevInv.size() + 1 &&
+            nextInv.hasAll(prevInv) &&
+            !(nextInv[nextInv.size() - 1] in prevInv) &&
+            shopItemCost(nextInv[nextInv.size() - 1]) >= 0 &&
+            nextBal == prevBal - shopItemCost(nextInv[nextInv.size() - 1])
+          )
+        );
+    }
+
+    function isValidOwnedCosmeticsFor(data, inv) {
+      let frameOk = !('equippedFrame' in data) || data.equippedFrame == null || data.equippedFrame == 'galaxy' || data.equippedFrame == 'default' ||
+        (data.equippedFrame is string && ('frame_' + data.equippedFrame) in inv);
+      let bannerOk = !('bannerDataUrl' in data) || data.bannerDataUrl == null ||
+        (data.bannerDataUrl is string && (
+          shopBannerItemIdForUrl(data.bannerDataUrl) == '' ||
+          shopBannerItemIdForUrl(data.bannerDataUrl) in inv
+        ));
+      let glowOk = !('equippedNameGlow' in data) || data.equippedNameGlow == null ||
+        (data.equippedNameGlow is string && shopGlowItemIdForClass(data.equippedNameGlow) in inv);
+      let badgeOk = !('equippedChatBadge' in data) || data.equippedChatBadge == null ||
+        (data.equippedChatBadge is string && shopBadgeItemIdForTitle(data.equippedChatBadge) in inv);
+      let stickerOk = !('equippedStickerPack' in data) || data.equippedStickerPack == null ||
+        (data.equippedStickerPack is string && data.equippedStickerPack in inv && shopItemCost(data.equippedStickerPack) >= 0);
+      return frameOk && bannerOk && glowOk && badgeOk && stickerOk;
+    }
+
+    function isValidSelfCosmeticsUpdate() {
+      let nextInv = ('inventory' in request.resource.data && request.resource.data.inventory is list)
+        ? request.resource.data.inventory
+        : (('inventory' in resource.data && resource.data.inventory is list) ? resource.data.inventory : ['frame_galaxy', 'theme_violet']);
+      let frameChanged = 'equippedFrame' in request.resource.data && request.resource.data.equippedFrame != resource.data.get('equippedFrame', 'galaxy');
+      let bannerChanged = 'bannerDataUrl' in request.resource.data && request.resource.data.bannerDataUrl != resource.data.get('bannerDataUrl', null);
+      let glowChanged = 'equippedNameGlow' in request.resource.data && request.resource.data.equippedNameGlow != resource.data.get('equippedNameGlow', null);
+      let badgeChanged = 'equippedChatBadge' in request.resource.data && request.resource.data.equippedChatBadge != resource.data.get('equippedChatBadge', null);
+      let stickerChanged = 'equippedStickerPack' in request.resource.data && request.resource.data.equippedStickerPack != resource.data.get('equippedStickerPack', null);
+      return (!frameChanged || request.resource.data.equippedFrame == 'galaxy' || request.resource.data.equippedFrame == 'default' || ('frame_' + request.resource.data.equippedFrame) in nextInv) &&
+        (!bannerChanged || request.resource.data.bannerDataUrl == null || shopBannerItemIdForUrl(request.resource.data.bannerDataUrl) == '' || shopBannerItemIdForUrl(request.resource.data.bannerDataUrl) in nextInv) &&
+        (!glowChanged || request.resource.data.equippedNameGlow == null || shopGlowItemIdForClass(request.resource.data.equippedNameGlow) in nextInv) &&
+        (!badgeChanged || request.resource.data.equippedChatBadge == null || shopBadgeItemIdForTitle(request.resource.data.equippedChatBadge) in nextInv) &&
+        (!stickerChanged || request.resource.data.equippedStickerPack == null || (request.resource.data.equippedStickerPack in nextInv && shopItemCost(request.resource.data.equippedStickerPack) >= 0));
+    }
+
     function isOwnProfile(uid) {
       return signedIn() &&
         request.auth.uid == uid &&
@@ -103,6 +311,8 @@ service cloud.firestore {
         isValidDailyUsageUpdate() &&
         isValidReferralCodeUpdate() &&
         isValidPrivacyAckFields() &&
+        isValidShopEconomyUpdate() &&
+        isValidSelfCosmeticsUpdate() &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'displayName',
           'username',
@@ -118,6 +328,7 @@ service cloud.firestore {
           'equippedFrame',
           'equippedNameGlow',
           'equippedChatBadge',
+          'equippedStickerPack',
           'inventory',
           'bio',
           'friends',
@@ -143,6 +354,18 @@ service cloud.firestore {
         request.resource.data.email == request.auth.token.email &&
         request.resource.data.staffRole == '' &&
         request.resource.data.role == '' &&
+        request.resource.data.stardust is number &&
+        request.resource.data.stardust >= 0 &&
+        request.resource.data.stardust <= 100 &&
+        (!('inventory' in request.resource.data) || (
+          request.resource.data.inventory is list &&
+          request.resource.data.inventory.size() <= 2 &&
+          request.resource.data.inventory.hasOnly(['frame_galaxy', 'theme_violet'])
+        )) &&
+        (!('equippedFrame' in request.resource.data) || request.resource.data.equippedFrame == 'galaxy') &&
+        (!('equippedNameGlow' in request.resource.data) || request.resource.data.equippedNameGlow == null) &&
+        (!('equippedChatBadge' in request.resource.data) || request.resource.data.equippedChatBadge == null) &&
+        (!('equippedStickerPack' in request.resource.data) || request.resource.data.equippedStickerPack == null) &&
         (!('assignedRoles' in request.resource.data) || (request.resource.data.assignedRoles is list && request.resource.data.assignedRoles.size() == 0)) &&
         request.resource.data.isAdmin == false &&
         request.resource.data.isOwner == false &&
@@ -268,6 +491,7 @@ service cloud.firestore {
         (!('equippedFrame' in data) || data.equippedFrame == null || (data.equippedFrame is string && data.equippedFrame.size() <= 64)) &&
         (!('equippedNameGlow' in data) || data.equippedNameGlow == null || (data.equippedNameGlow is string && data.equippedNameGlow.size() <= 64)) &&
         (!('equippedChatBadge' in data) || data.equippedChatBadge == null || (data.equippedChatBadge is string && data.equippedChatBadge.size() <= 64)) &&
+        (!('equippedStickerPack' in data) || data.equippedStickerPack == null || (data.equippedStickerPack is string && data.equippedStickerPack.size() <= 64)) &&
         (!('bio' in data) || data.bio == null || (data.bio is string && data.bio.size() <= 500)) &&
         data.level is number &&
         data.level >= 1 &&
@@ -290,10 +514,14 @@ service cloud.firestore {
     }
 
     function isOwnPublicProfileUpdate(uid) {
+      let inv = exists(userProfilePath(uid)) && ('inventory' in get(userProfilePath(uid)).data) && get(userProfilePath(uid)).data.inventory is list
+        ? get(userProfilePath(uid)).data.inventory
+        : ['frame_galaxy', 'theme_violet'];
       return signedIn() &&
         request.auth.uid == uid &&
         resource.data.authUid == uid &&
         isValidPublicProfile(request.resource.data, uid) &&
+        isValidOwnedCosmeticsFor(request.resource.data, inv) &&
         isValidReferralCodeUpdate() &&
         (!('successfulReferrals' in request.resource.data) ||
           request.resource.data.successfulReferrals == (('successfulReferrals' in resource.data) ? resource.data.successfulReferrals : 0)) &&
@@ -307,6 +535,7 @@ service cloud.firestore {
           'equippedFrame',
           'equippedNameGlow',
           'equippedChatBadge',
+          'equippedStickerPack',
           'bio',
           'level',
           'title',
@@ -328,6 +557,7 @@ service cloud.firestore {
         signedIn() &&
         request.auth.uid == uid &&
         isValidPublicProfile(request.resource.data, uid) &&
+        isValidOwnedCosmeticsFor(request.resource.data, ['frame_galaxy', 'theme_violet']) &&
         (!('hasUnlimitedStreaming' in request.resource.data) || request.resource.data.hasUnlimitedStreaming == false) &&
         (!('successfulReferrals' in request.resource.data) || request.resource.data.successfulReferrals == 0) &&
         request.resource.data.keys().hasAll([
@@ -349,6 +579,7 @@ service cloud.firestore {
           'equippedFrame',
           'equippedNameGlow',
           'equippedChatBadge',
+          'equippedStickerPack',
           'bio',
           'level',
           'title',

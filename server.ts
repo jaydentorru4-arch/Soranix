@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { AVAILABLE_PROVIDERS, extractEpisodeStream } from './server/streamService.ts';
 import { handleProxyRequest } from './server/proxyService.ts';
 import { verifyStreamAccess, recordEpisodePlaybackUsage } from './server/accessControl.ts';
+import { handleShopCatalogRequest, handleShopMutationRequest } from './server/shopService.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -76,6 +77,27 @@ async function startServer() {
   });
   app.get('/api/proxy', (req, res) => {
     void handleProxyRequest(req, res);
+  });
+
+  app.options('/api/shop/catalog', (req, res) => {
+    void handleShopCatalogRequest(req, res);
+  });
+  app.get('/api/shop/catalog', (req, res) => {
+    void handleShopCatalogRequest(req, res);
+  });
+
+  app.options('/api/shop/purchase', (req, res) => {
+    void handleShopMutationRequest(req, res, 'purchase');
+  });
+  app.post('/api/shop/purchase', (req, res) => {
+    void handleShopMutationRequest(req, res, 'purchase');
+  });
+
+  app.options('/api/shop/equip', (req, res) => {
+    void handleShopMutationRequest(req, res, 'equip');
+  });
+  app.post('/api/shop/equip', (req, res) => {
+    void handleShopMutationRequest(req, res, 'equip');
   });
 
   const isProd = process.env.NODE_ENV === 'production';

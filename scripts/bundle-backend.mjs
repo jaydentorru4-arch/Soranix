@@ -27,9 +27,14 @@ async function bundleBackend() {
     { name: 'health', exportName: 'healthHandler', extraConfig: '' },
     { name: 'proxy', exportName: 'proxyHandler', extraConfig: 'export const config = { maxDuration: 30 };\n' },
     { name: 'stream', exportName: 'streamHandler', extraConfig: 'export const config = { maxDuration: 30 };\n' },
+    { name: 'shop/catalog', exportName: 'shopCatalogHandler', extraConfig: '' },
+    { name: 'shop/purchase', exportName: 'shopPurchaseHandler', extraConfig: 'export const config = { maxDuration: 15 };\n' },
+    { name: 'shop/equip', exportName: 'shopEquipHandler', extraConfig: 'export const config = { maxDuration: 15 };\n' },
   ];
 
   for (const endpoint of apiEndpoints) {
+    const outFilePath = path.join(apiDir, `${endpoint.name}.mjs`);
+    fs.mkdirSync(path.dirname(outFilePath), { recursive: true });
     const stdinContents = `
       import { ${endpoint.exportName} } from './server/apiHandlers.ts';
       ${endpoint.extraConfig}
@@ -39,10 +44,10 @@ async function bundleBackend() {
       stdin: {
         contents: stdinContents,
         resolveDir: rootDir,
-        sourcefile: `api_${endpoint.name}_entry.ts`,
+        sourcefile: `api_${endpoint.name.replace(/[^a-z0-9]/gi, '_')}_entry.ts`,
         loader: 'ts',
       },
-      outfile: path.join(apiDir, `${endpoint.name}.mjs`),
+      outfile: outFilePath,
       bundle: true,
       platform: 'node',
       format: 'esm',

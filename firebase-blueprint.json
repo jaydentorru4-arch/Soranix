@@ -100,6 +100,15 @@
           "description": "Currently equipped chat badge tag",
           "maxLength": 64
         },
+        "equippedStickerPack": {
+          "type": "string",
+          "description": "Currently equipped sticker pack ID",
+          "maxLength": 64
+        },
+        "inventory": {
+          "type": "array",
+          "description": "List of owned Cosmic Shop item IDs"
+        },
         "bio": {
           "type": "string",
           "description": "Cadet profile transmission biography",
@@ -226,6 +235,11 @@
         "equippedChatBadge": {
           "type": "string",
           "description": "Equipped chat badge title",
+          "maxLength": 64
+        },
+        "equippedStickerPack": {
+          "type": "string",
+          "description": "Equipped sticker pack ID",
           "maxLength": 64
         },
         "bio": {
