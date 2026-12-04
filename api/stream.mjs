@@ -814,6 +814,27 @@ async function verifyFirebaseIdToken(idToken) {
     return null;
   }
 }
+function getDailyDateString(date = /* @__PURE__ */ new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/London",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+async function fetchFirestoreDocVersion(docPath, idToken) {
+  const response = await fetch(`${getFirestoreBaseUrl()}/${docPath}`, {
+    headers: { Authorization: `Bearer ${idToken}` }
+  });
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`Firestore usage read failed (${response.status})`);
+  const json = await response.json();
+  const data = decodeFirestoreDoc(json);
+  if (!data || !json.updateTime) throw new Error("Firestore usage document is missing its version.");
+  return { data, updateTime: String(json.updateTime) };
+}
 async function fetchFirestoreDoc(docPath, idToken) {
   try {
     const res = await fetch(`${getFirestoreBaseUrl()}/${docPath}`, {
@@ -868,14 +889,11 @@ async function verifyStreamAccess(req, params) {
   ]);
   if (!userDoc) {
     return {
-      allowed: true,
+      allowed: false,
+      statusCode: 503,
+      code: "PROFILE_NOT_READY",
+      error: "Your account profile is not ready yet. Please try again shortly.",
       uid,
-      idToken,
-      unlimited: false,
-      watchedToday: 0,
-      remainingToday: DAILY_EPISODE_LIMIT,
-      lastEpisodeDate: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
-      countedEpisodeKeysToday: [],
       episodeKey,
       isGuest: false
     };
@@ -905,7 +923,7 @@ async function verifyStreamAccess(req, params) {
       break;
     }
   }
-  const hasReferralUnlimited = userDoc.hasUnlimitedStreaming === true || Boolean(userDoc.referredBy) || Number(userDoc.successfulReferrals || 0) > 0;
+  const hasReferralUnlimited = userDoc.hasUnlimitedStreaming === true || Number(userDoc.successfulReferrals || 0) > 0;
   if (hasRoleUnlimited || hasReferralUnlimited) {
     return {
       allowed: true,
@@ -916,7 +934,7 @@ async function verifyStreamAccess(req, params) {
       isGuest: false
     };
   }
-  const todayStr = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const todayStr = getDailyDateString();
   const storedDate = String(userDoc.lastEpisodeDate || "");
   const isSameDay = storedDate === todayStr;
   const countedKeys = isSameDay && Array.isArray(userDoc.countedEpisodeKeysToday) ? userDoc.countedEpisodeKeysToday.map((k) => String(k)) : [];
@@ -952,7 +970,7 @@ async function verifyStreamAccess(req, params) {
 }
 async function recordEpisodePlaybackUsage(access) {
   if (!access.uid || !access.idToken || access.isGuest) return void 0;
-  const todayStr = access.lastEpisodeDate || (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  const todayStr = getDailyDateString();
   if (access.unlimited) {
     return {
       unlimited: true,
@@ -963,53 +981,70 @@ async function recordEpisodePlaybackUsage(access) {
       countedEpisodeKeysToday: []
     };
   }
-  const countedKeys = [...access.countedEpisodeKeysToday || []];
-  let watchedToday = access.watchedToday || 0;
   const epKey = access.episodeKey;
-  if (epKey && !countedKeys.includes(epKey)) {
-    countedKeys.push(epKey);
-    watchedToday = Math.max(watchedToday + 1, countedKeys.length);
-    try {
-      const updateMask = [
-        "updateMask.fieldPaths=episodesWatchedToday",
-        "updateMask.fieldPaths=lastEpisodeDate",
-        "updateMask.fieldPaths=countedEpisodeKeysToday",
-        "updateMask.fieldPaths=updatedAt"
-      ].join("&");
-      await fetch(
-        `${getFirestoreBaseUrl()}/users/${encodeURIComponent(access.uid)}?${updateMask}`,
-        {
-          method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${access.idToken}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            fields: {
-              episodesWatchedToday: { integerValue: String(watchedToday) },
-              lastEpisodeDate: { stringValue: todayStr },
-              countedEpisodeKeysToday: {
-                arrayValue: {
-                  values: countedKeys.slice(0, 50).map((k) => ({ stringValue: k }))
-                }
-              },
-              updatedAt: { stringValue: (/* @__PURE__ */ new Date()).toISOString() }
-            }
-          })
-        }
-      );
-    } catch (err) {
-      console.warn("[Soranix] Failed to persist backend daily usage count:", err);
+  if (!epKey) throw new Error("Episode usage could not be identified. Please retry.");
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const current = await fetchFirestoreDocVersion(`users/${encodeURIComponent(access.uid)}`, access.idToken);
+    if (!current) throw new Error("Your account profile is not ready. Please sign in again.");
+    const sameDay = String(current.data.lastEpisodeDate || "") === todayStr;
+    const countedKeys = sameDay && Array.isArray(current.data.countedEpisodeKeysToday)
+      ? Array.from(new Set(current.data.countedEpisodeKeysToday.map((key) => String(key))))
+      : [];
+    const storedCount = sameDay ? Math.max(0, Number(current.data.episodesWatchedToday) || 0) : 0;
+    const watchedToday = Math.max(storedCount, countedKeys.length);
+    if (countedKeys.includes(epKey)) {
+      return {
+        unlimited: false,
+        watchedToday,
+        limit: DAILY_EPISODE_LIMIT,
+        remaining: Math.max(0, DAILY_EPISODE_LIMIT - watchedToday),
+        lastEpisodeDate: todayStr,
+        countedEpisodeKeysToday: countedKeys
+      };
     }
+    if (watchedToday >= DAILY_EPISODE_LIMIT) {
+      const error = new Error(`Daily episode limit reached (${DAILY_EPISODE_LIMIT}/${DAILY_EPISODE_LIMIT}). Invite a friend or redeem a referral code in Referrals to unlock unlimited streaming!`);
+      error.code = "DAILY_LIMIT_REACHED";
+      throw error;
+    }
+    const nextKeys = [...countedKeys, epKey];
+    const nextCount = watchedToday + 1;
+    const response = await fetch(
+      `${getFirestoreBaseUrl()}/users/${encodeURIComponent(access.uid)}?updateMask.fieldPaths=episodesWatchedToday&updateMask.fieldPaths=lastEpisodeDate&updateMask.fieldPaths=countedEpisodeKeysToday&updateMask.fieldPaths=updatedAt`,
+      {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${access.idToken}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          currentDocument: { updateTime: current.updateTime },
+          fields: {
+            episodesWatchedToday: { integerValue: String(nextCount) },
+            lastEpisodeDate: { stringValue: todayStr },
+            countedEpisodeKeysToday: {
+              arrayValue: { values: nextKeys.map((key) => ({ stringValue: key })) }
+            },
+            updatedAt: { stringValue: (/* @__PURE__ */ new Date()).toISOString() }
+          }
+        })
+      }
+    );
+    if (response.ok) {
+      return {
+        unlimited: false,
+        watchedToday: nextCount,
+        limit: DAILY_EPISODE_LIMIT,
+        remaining: Math.max(0, DAILY_EPISODE_LIMIT - nextCount),
+        lastEpisodeDate: todayStr,
+        countedEpisodeKeysToday: nextKeys
+      };
+    }
+    if (response.status === 409 || response.status === 412) continue;
+    const detail = await response.text().catch(() => "");
+    throw new Error(`Your episode usage could not be saved (${response.status}): ${detail.slice(0, 250)}`);
   }
-  return {
-    unlimited: false,
-    watchedToday,
-    limit: DAILY_EPISODE_LIMIT,
-    remaining: Math.max(0, DAILY_EPISODE_LIMIT - watchedToday),
-    lastEpisodeDate: todayStr,
-    countedEpisodeKeysToday: countedKeys
-  };
+  throw new Error("Your watch limit is being updated on another device. Please retry in a moment.");
 }
 
 // server/shopCatalog.ts
@@ -1171,8 +1206,10 @@ async function streamHandler(req, res) {
     sendJson(res, 200, dailyUsage ? { ...payload, dailyUsage } : payload);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to extract stream";
-    sendJson(res, 502, {
+    const code = error && typeof error === "object" ? error.code : void 0;
+    sendJson(res, code === "DAILY_LIMIT_REACHED" ? 403 : 502, {
       error: message,
+      ...(code ? { code } : {}),
       availableProviders: AVAILABLE_PROVIDERS
     });
   }

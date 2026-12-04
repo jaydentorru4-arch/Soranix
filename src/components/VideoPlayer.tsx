@@ -158,6 +158,57 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     onDailyUsageRef.current = onDailyUsage;
   }, [onDailyUsage]);
 
+  // Count real playback time, not stream URL requests. Heartbeats are sent
+  // only while the video is advancing in a visible, playing tab.
+  useEffect(() => {
+    let inFlight = false;
+    let lastMediaTime = videoRef.current?.currentTime || 0;
+    const timer = window.setInterval(async () => {
+      const video = videoRef.current;
+      const user = auth.currentUser;
+      if (!video || !user || user.isAnonymous || video.paused || video.seeking ||
+          document.visibilityState !== 'visible' || inFlight) {
+        lastMediaTime = video?.currentTime || lastMediaTime;
+        return;
+      }
+
+      const currentMediaTime = video.currentTime;
+      const playedSeconds = Math.max(0, Math.min(20, currentMediaTime - lastMediaTime));
+      lastMediaTime = currentMediaTime;
+      if (playedSeconds < 1) return;
+
+      inFlight = true;
+      try {
+        const idToken = await user.getIdToken();
+        const response = await fetch('/api/watch-progress', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            title: animeTitle,
+            anilistId: anilistId == null ? undefined : String(anilistId),
+            episode: episodeNumber,
+            playedSeconds,
+          }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (result.dailyUsage) onDailyUsageRef.current?.(result.dailyUsage);
+        if (response.status === 403 && result.code === 'DAILY_LIMIT_REACHED') {
+          video.pause();
+          onStreamErrorRef.current?.(result.error || 'Daily episode limit reached (10/10).', result.code);
+        }
+      } catch {
+        // A missed heartbeat is not counted. The next valid heartbeat retries.
+      } finally {
+        inFlight = false;
+      }
+    }, 15000);
+
+    return () => window.clearInterval(timer);
+  }, [animeTitle, anilistId, episodeNumber]);
+
   const [selectedProvider, setSelectedProvider] = useState<string>(initialProvider || '');
   const [reloadNonce, setReloadNonce] = useState(0);
 

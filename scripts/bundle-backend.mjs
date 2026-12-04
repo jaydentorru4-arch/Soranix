@@ -27,6 +27,7 @@ async function bundleBackend() {
     { name: 'health', exportName: 'healthHandler', extraConfig: '' },
     { name: 'proxy', exportName: 'proxyHandler', extraConfig: 'export const config = { maxDuration: 30 };\n' },
     { name: 'stream', exportName: 'streamHandler', extraConfig: 'export const config = { maxDuration: 30 };\n' },
+    { name: 'watch-progress', exportName: 'watchProgressHandler', extraConfig: 'export const config = { maxDuration: 15 };\n' },
     { name: 'shop/catalog', exportName: 'shopCatalogHandler', extraConfig: '' },
     { name: 'shop/purchase', exportName: 'shopPurchaseHandler', extraConfig: 'export const config = { maxDuration: 15 };\n' },
     { name: 'shop/equip', exportName: 'shopEquipHandler', extraConfig: 'export const config = { maxDuration: 15 };\n' },
