@@ -393,3 +393,66 @@ export async function recordEpisodePlaybackUsage(access: StreamAccessCheckResult
 
   throw new Error('Your watch limit is being updated on another device. Please retry in a moment.');
 }
+
+
+export async function recordPlaybackHeartbeat(
+  req: IncomingMessage,
+  params: { title?: string; anilistId?: string; episode: number; playedSeconds: number }
+): Promise<{ allowed: boolean; code?: string; error?: string; watchedSeconds?: number; dailyUsage?: Awaited<ReturnType<typeof recordEpisodePlaybackUsage>>; guest?: boolean }> {
+  const access = await verifyStreamAccess(req, params);
+  if (!access.allowed) return { allowed: false, code: access.code, error: access.error };
+  if (access.isGuest) return { allowed: true, guest: true, watchedSeconds: 0 };
+  if (access.unlimited) {
+    return { allowed: true, watchedSeconds: 300, dailyUsage: await recordEpisodePlaybackUsage(access) };
+  }
+  if (!access.uid || !access.idToken || !access.episodeKey) {
+    return { allowed: false, code: 'PROFILE_NOT_READY', error: 'Your account profile is not ready yet.' };
+  }
+
+  const requestedSeconds = Number(params.playedSeconds);
+  const safePlayedSeconds = Number.isFinite(requestedSeconds) ? Math.min(20, Math.max(0, requestedSeconds)) : 0;
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const current = await fetchFirestoreDocVersion(`users/${encodeURIComponent(access.uid)}`, access.idToken);
+    if (!current) return { allowed: false, code: 'PROFILE_NOT_READY', error: 'Your account profile is not ready yet.' };
+
+    const now = Date.now();
+    const sameEpisode = String(current.data.watchProgressEpisodeKey || '') === access.episodeKey;
+    const previousAt = Number(current.data.watchProgressLastHeartbeatAt || 0);
+    const elapsedMs = previousAt > 0 ? now - previousAt : 0;
+    // Only accrue a heartbeat when it arrives at a realistic interval. This
+    // prevents one request from claiming minutes of playback after a long pause.
+    const acceptedSeconds = sameEpisode && elapsedMs >= 8000 && elapsedMs <= 35000
+      ? Math.min(safePlayedSeconds, Math.ceil(elapsedMs / 1000) + 2)
+      : 0;
+    const watchedSeconds = (sameEpisode ? Math.max(0, Number(current.data.watchProgressSeconds) || 0) : 0) + acceptedSeconds;
+
+    const response = await fetch(
+      `${getFirestoreBaseUrl()}/users/${encodeURIComponent(access.uid)}?updateMask.fieldPaths=watchProgressEpisodeKey&updateMask.fieldPaths=watchProgressSeconds&updateMask.fieldPaths=watchProgressLastHeartbeatAt&updateMask.fieldPaths=updatedAt`,
+      {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${access.idToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentDocument: { updateTime: current.updateTime },
+          fields: {
+            watchProgressEpisodeKey: { stringValue: access.episodeKey },
+            watchProgressSeconds: { integerValue: String(Math.min(300, watchedSeconds)) },
+            watchProgressLastHeartbeatAt: { integerValue: String(now) },
+            updatedAt: { stringValue: new Date(now).toISOString() },
+          },
+        }),
+      }
+    );
+    if (response.status === 409 || response.status === 412) continue;
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      throw new Error(`Playback progress could not be saved (${response.status}): ${detail.slice(0, 200)}`);
+    }
+
+    if (watchedSeconds >= 300) {
+      const dailyUsage = await recordEpisodePlaybackUsage(access);
+      return { allowed: true, watchedSeconds: 300, dailyUsage };
+    }
+    return { allowed: true, watchedSeconds, dailyUsage: undefined };
+  }
+  throw new Error('Playback progress is updating on another device. Please retry.');
+}
