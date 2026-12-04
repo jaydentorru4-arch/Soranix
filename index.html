@@ -6728,14 +6728,14 @@
       return Array.from(roles);
     }
 
-    function getTodayUtcDateStr() {
+    function getTodayDateStr() {
       const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
       const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
       return `${values.year}-${values.month}-${values.day}`;
     }
 
     function getUserDailyEpisodeProgress(u) {
-      const todayStr = getTodayUtcDateStr();
+      const todayStr = getTodayDateStr();
       const isSameDay = String(u?.lastEpisodeDate || '') === todayStr;
       const countedKeys = isSameDay && Array.isArray(u?.countedEpisodeKeysToday)
         ? u.countedEpisodeKeysToday.map(k => String(k))
@@ -17422,7 +17422,7 @@
           if (!usage || AppState.isGuest || !AppState.user) return;
           if (!usage.unlimited) {
             AppState.user.episodesWatchedToday = Number(usage.watchedToday) || 0;
-            AppState.user.lastEpisodeDate = usage.lastEpisodeDate || getTodayUtcDateStr();
+            AppState.user.lastEpisodeDate = usage.lastEpisodeDate || getTodayDateStr();
             if (Array.isArray(usage.countedEpisodeKeysToday)) {
               AppState.user.countedEpisodeKeysToday = usage.countedEpisodeKeysToday;
             }
@@ -17438,7 +17438,7 @@
           if (errCode === 'DAILY_LIMIT_REACHED') {
             if (AppState.user) {
               AppState.user.episodesWatchedToday = 10;
-              AppState.user.lastEpisodeDate = getTodayUtcDateStr();
+              AppState.user.lastEpisodeDate = getTodayDateStr();
             }
             showToast(msg || 'Daily episode limit reached (10/10)! Unlock unlimited streaming via Referrals.', 'error');
             closeAnimePlayerModal();
