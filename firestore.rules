@@ -50,6 +50,9 @@ service cloud.firestore {
           request.resource.data.lastEpisodeDate is string &&
           request.resource.data.lastEpisodeDate.size() <= 32
         )) &&
+        (!('watchProgressEpisodeKey' in request.resource.data) || (request.resource.data.watchProgressEpisodeKey is string && request.resource.data.watchProgressEpisodeKey.size() <= 128)) &&
+        (!('watchProgressSeconds' in request.resource.data) || (request.resource.data.watchProgressSeconds is number && request.resource.data.watchProgressSeconds >= 0 && request.resource.data.watchProgressSeconds <= 300)) &&
+        (!('watchProgressLastHeartbeatAt' in request.resource.data) || (request.resource.data.watchProgressLastHeartbeatAt is number && request.resource.data.watchProgressLastHeartbeatAt >= 0)) &&
         (!('countedEpisodeKeysToday' in request.resource.data) || (
           request.resource.data.countedEpisodeKeysToday is list &&
           request.resource.data.countedEpisodeKeysToday.size() <= 50
@@ -340,6 +343,9 @@ service cloud.firestore {
           'episodesWatchedToday',
           'lastEpisodeDate',
           'countedEpisodeKeysToday',
+          'watchProgressEpisodeKey',
+          'watchProgressSeconds',
+          'watchProgressLastHeartbeatAt',
           'privacyPolicyVersion',
           'privacyAcknowledgedAt',
           'createdAt',
