@@ -90,8 +90,10 @@ export async function streamHandler(req: IncomingMessage, res: ServerResponse): 
     sendJson(res, 200, dailyUsage ? { ...payload, dailyUsage } : payload);
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Failed to extract stream';
-    sendJson(res, 502, {
+    const code = (error as Error & { code?: string }).code;
+    sendJson(res, code === 'DAILY_LIMIT_REACHED' ? 403 : 502, {
       error: message,
+      ...(code ? { code } : {}),
       availableProviders: AVAILABLE_PROVIDERS,
     });
   }
