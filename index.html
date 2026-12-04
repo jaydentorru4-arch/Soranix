@@ -5020,10 +5020,10 @@
     <!-- Top Header -->
     <header class="w-full border-b border-white/10 bg-[#0B0B10] sticky top-0 z-30 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <button type="button" onclick="exitPrivacyPolicyView()" class="px-3 py-2 rounded-xl bg-[#161622] hover:bg-white/[0.08] border border-white/15 text-xs font-semibold text-white transition-colors cursor-pointer inline-flex items-center gap-2 shrink-0">
+        <a href="/" onclick="event.preventDefault(); exitPrivacyPolicyView();" class="px-3 py-2 rounded-xl bg-[#161622] hover:bg-white/[0.08] border border-white/15 text-xs font-semibold text-white transition-colors cursor-pointer inline-flex items-center gap-2 shrink-0">
           <i class="fa-solid fa-arrow-left text-[#873EFF] text-xs"></i>
           <span>Back to Soranix</span>
-        </button>
+        </a>
         <span class="font-display font-bold tracking-wider text-sm sm:text-base text-white truncate">SORANIX</span>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -5044,8 +5044,10 @@
               <i class="fa-solid fa-shield-halved"></i>
             </div>
             <div class="min-w-0 space-y-1.5">
-              <h1 class="text-2xl sm:text-4xl font-display font-black text-white tracking-tight">Your Privacy Matters.</h1>
-              <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">Learn how Soranix collects, uses and protects your information.</p>
+              <h1 class="text-2xl sm:text-4xl font-display font-black text-white tracking-tight">Privacy Policy</h1>
+              <p class="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                This Privacy Policy covers how the Soranix web application handles account details, browser storage, streaming features, and third-party API requests when you browse or sign in.
+              </p>
             </div>
           </div>
           <div class="flex flex-col items-start sm:items-end gap-1.5 text-xs font-mono shrink-0">
@@ -5070,139 +5072,151 @@
 
         <!-- Section Navigation -->
         <nav aria-label="Privacy Policy Sections" class="pt-2 flex flex-wrap gap-2 text-xs">
-          <a href="#pp-collect" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">1. Data We Collect</a>
-          <a href="#pp-use" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">2. How We Use It</a>
-          <a href="#pp-firebase" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">3. Firebase &amp; Storage</a>
-          <a href="#pp-history" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">4. Watch History &amp; Favourites</a>
-          <a href="#pp-community" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">5. Community &amp; Referrals</a>
-          <a href="#pp-external" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">6. External Services</a>
-          <a href="#pp-retention" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">7. Retention &amp; Deletion</a>
-          <a href="#pp-rights" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">8. Your Controls</a>
-          <a href="#pp-updates" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">9. Updates &amp; Contact</a>
+          <a href="#pp-collect" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">1. Information We Collect</a>
+          <a href="#pp-use" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">2. How Information Is Used</a>
+          <a href="#pp-account" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">3. Account Information</a>
+          <a href="#pp-cookies" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">4. Cookies &amp; Local Storage</a>
+          <a href="#pp-storage" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">5. Data Storage &amp; Security</a>
+          <a href="#pp-third-party" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">6. Third-Party Services</a>
+          <a href="#pp-rights" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">7. User Privacy Rights</a>
+          <a href="#pp-contact" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">8. Contact Information</a>
+          <a href="#pp-updates" class="px-2.5 py-1.5 rounded-lg bg-[#08080B] hover:bg-white/[0.06] border border-white/10 text-zinc-300 hover:text-white transition-colors">9. Policy Updates</a>
         </nav>
       </section>
 
-      <!-- 9 Factual Policy Sections -->
+      <!-- 9 Structured Policy Sections -->
       <div class="space-y-5 text-xs sm:text-sm text-zinc-300 leading-relaxed">
         <section id="pp-collect" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
           <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
             <span class="text-[#873EFF] font-mono text-xs">01</span>
             <span>Information We Collect</span>
           </h2>
-          <p>Soranix only collects the information needed to operate accounts, streaming allowances, social features, and personal customization. Guests can browse the catalog and stream without creating an account.</p>
+          <p>Depending on whether you browse as a Guest or sign in with an account, Soranix handles only the data used by its features:</p>
           <ul class="list-disc pl-5 space-y-1.5 text-zinc-300">
-            <li><strong class="text-white">Account &amp; Identity:</strong> Email address, Firebase Authentication user ID (UID), username, display name, and sign-in provider metadata (Email/Password or Google Sign-In).</li>
-            <li><strong class="text-white">Profile Customization:</strong> Optional bio text, avatar and banner images you upload, equipped cosmetic frames/badges/name glows, and owned Cosmic Shop items.</li>
-            <li><strong class="text-white">Streaming &amp; Progress:</strong> Daily episode count (`episodesWatchedToday`), daily episode keys, total episodes/series watched, watch-time Stardust/XP/level, daily login streak, favourited anime, and local watchlist / continue-watching progress.</li>
-            <li><strong class="text-white">Referrals:</strong> Your unique referral code, redeemed referral link/code (`referredBy`), and successful referral count.</li>
-            <li><strong class="text-white">Voluntary Community &amp; Support Content:</strong> Messages you send in Global Chat, Direct Messages, Watch Together rooms, friend requests, and any bug reports or ban appeals you submit.</li>
-            <li><strong class="text-white">Policy Acknowledgement Record:</strong> The Privacy Policy version (`privacyPolicyVersion`) and timestamp (`privacyAcknowledgedAt`) when you acknowledge our policy.</li>
+            <li><strong class="text-white">Account &amp; Profile Details:</strong> Email address, Firebase Authentication user ID (UID), username, display name, sign-in method (Email/Password or Google), optional bio, uploaded avatar/banner images, and cosmetic items.</li>
+            <li><strong class="text-white">Streaming &amp; Progress Data:</strong> Daily episode allowance count (`episodesWatchedToday`), counted daily episode keys, total watched counters, XP/Stardust/level, daily login streak, favourites, watchlist, and continue-watching timestamps.</li>
+            <li><strong class="text-white">Referral Activity:</strong> Your generated referral code, any redeemed referral code (`referredBy`), and successful referral count.</li>
+            <li><strong class="text-white">Community &amp; Support Submissions:</strong> Messages sent in Global Chat, Direct Messages, Watch Together rooms, friend requests, and any bug reports or ban appeals you submit.</li>
+            <li><strong class="text-white">Policy Acknowledgement Record:</strong> The policy version (`privacyPolicyVersion`) and timestamp (`privacyAcknowledgedAt`) recorded when you acknowledge this policy.</li>
           </ul>
+          <p class="text-[11px] text-zinc-400">[Note: Soranix does not include third-party advertising trackers or Google Analytics in the application code. Any server access logging at the hosting layer is to be confirmed by the website owner.]</p>
         </section>
 
         <section id="pp-use" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
           <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
             <span class="text-[#873EFF] font-mono text-xs">02</span>
-            <span>How We Use Your Information</span>
+            <span>How Information Is Used</span>
           </h2>
           <ul class="list-disc pl-5 space-y-1.5 text-zinc-300">
-            <li>Create, authenticate, and maintain your Soranix account across sessions and devices.</li>
-            <li>Provide anime catalog browsing, video playback, and server-verified daily episode allowance or unlimited streaming enforcement.</li>
-            <li>Store and sync your profile settings, Cosmic Shop inventory, Stardust balance, favourites, watchlist, and viewing progress.</li>
-            <li>Operate the referral system (validating referral codes and granting permanent unlimited streaming to both accounts upon valid redemption).</li>
-            <li>Power social features you choose to use, including Friends, Direct Messages, Global Chat, and Watch Together rooms.</li>
-            <li>Protect platform integrity through staff moderation, bug triage, maintenance notices, and ban appeal review.</li>
+            <li>Authenticate your account and maintain signed-in sessions across devices.</li>
+            <li>Provide anime catalog browsing, episode playback, and daily episode allowance or unlimited streaming checks.</li>
+            <li>Save favourites, watchlists, resume positions, cosmetic unlocks, and rewards.</li>
+            <li>Validate referral redemptions and unlock referral benefits for eligible accounts.</li>
+            <li>Deliver user-initiated social features (Friends, Direct Messages, Global Chat, Watch Together) and respond to submitted bug reports or moderation appeals.</li>
           </ul>
         </section>
 
-        <section id="pp-firebase" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
+        <section id="pp-account" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
           <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
             <span class="text-[#873EFF] font-mono text-xs">03</span>
-            <span>Firebase, Cloud Storage &amp; Local Storage</span>
+            <span>Account Information</span>
           </h2>
-          <p>Soranix uses <strong class="text-white">Firebase Authentication</strong> and <strong class="text-white">Cloud Firestore</strong> (by Google Firebase) for account authentication and cross-device cloud data persistence, alongside your browser's <strong class="text-white">localStorage</strong> for immediate local caching and guest state.</p>
+          <p>You can browse anime and watch as a Guest with data stored only in your browser, or register an account via Email/Password or Google Sign-In through Firebase Authentication.</p>
           <ul class="list-disc pl-5 space-y-1.5 text-zinc-300">
-            <li><strong class="text-white">Authentication:</strong> Email/password and Google Sign-In credentials are processed by Firebase Authentication; Soranix does not store plaintext Firebase passwords in Firestore.</li>
-            <li><strong class="text-white">Firestore Database &amp; Security Rules:</strong> Private account fields (such as your email, Stardust balance, daily allowance state, and policy acknowledgement) live in `users/{uid}` protected by Firestore Security Rules so other regular members cannot read or modify them.</li>
-            <li><strong class="text-white">Public Directory (`publicProfiles/{uid}`):</strong> Displays non-sensitive showcase data (username, display name, level, avatar/banner, bio, equipped cosmetics, referral code, and showcase favourites) to signed-in members for Friends and profile previews.</li>
-            <li><strong class="text-white">Transport &amp; Rules:</strong> Communications between your browser, Firebase, and Soranix API endpoints occur over HTTPS/TLS, and backend streaming access checks verify Firebase ID tokens before issuing playback allowances.</li>
+            <li><strong class="text-white">Private Account Document (`users/{uid}`):</strong> Stores your email, account status, daily episode tracking, currency/inventory, and policy acknowledgement.</li>
+            <li><strong class="text-white">Public Member Profile (`publicProfiles/{uid}`):</strong> Shares display details (username, level, avatar/banner, bio, equipped cosmetics, referral code, and showcase favourites) with other signed-in members for social discovery and referrals.</li>
           </ul>
+          <p class="text-[11px] text-zinc-400">[To be confirmed by the website owner: minimum age requirements and rules for inactive accounts.]</p>
         </section>
 
-        <section id="pp-history" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
+        <section id="pp-cookies" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
           <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
             <span class="text-[#873EFF] font-mono text-xs">04</span>
-            <span>Watch History, Watchlist &amp; Favourites</span>
+            <span>Cookies and Similar Technologies</span>
           </h2>
-          <p>To help you pick up where you left off and manage daily allowances:</p>
+          <p>Soranix relies primarily on browser <strong class="text-white">localStorage</strong> and the Firebase Authentication SDK's browser persistence rather than advertising cookies:</p>
           <ul class="list-disc pl-5 space-y-1.5 text-zinc-300">
-            <li><strong class="text-white">Continue Watching &amp; Episode Watched Markers:</strong> Saved in your browser's `localStorage` per account/guest key so resume timestamps load instantly.</li>
-            <li><strong class="text-white">Favourites &amp; Watchlist:</strong> Favourited series sync to your account profile (`users/{uid}` &amp; `publicProfiles/{uid}` showcase), while your local Watchlist shelf and UI preferences are stored in `localStorage`.</li>
-            <li><strong class="text-white">Daily Episode Allowance:</strong> For signed-in accounts without unlimited streaming, Soranix tracks up to 10 distinct episodes per UTC day in Cloud Firestore (`episodesWatchedToday`, `lastEpisodeDate`, `countedEpisodeKeysToday`) and verifies playback server-side.</li>
+            <li><strong class="text-white">Local Browser Storage (`localStorage`):</strong> Stores UI preferences (theme, audio track, Global Chat visibility), search history, watchlist, continue-watching progress, watched episode markers, and local session state (`soranix_active_session`).</li>
+            <li><strong class="text-white">Authentication Persistence:</strong> Firebase Authentication maintains your active sign-in token in browser storage so you stay signed in across page reloads.</li>
           </ul>
+          <p class="text-[11px] text-zinc-400">[To be confirmed by the website owner: whether the hosting platform or CDN sets strictly necessary infrastructure cookies.]</p>
         </section>
 
-        <section id="pp-community" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
+        <section id="pp-storage" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
           <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
             <span class="text-[#873EFF] font-mono text-xs">05</span>
-            <span>Community, Social &amp; Referrals</span>
+            <span>Data Storage and Security</span>
           </h2>
-          <p>When you interact with community features, the content you send is shared with the relevant participants:</p>
+          <p>Account data is stored in Google Cloud Firestore and Firebase Authentication, while browser state is stored locally on your device in `localStorage`.</p>
           <ul class="list-disc pl-5 space-y-1.5 text-zinc-300">
-            <li><strong class="text-white">Global Chat:</strong> Messages you send are visible to signed-in Soranix members along with your username, avatar, frame, and badges.</li>
-            <li><strong class="text-white">Friends &amp; Direct Messages:</strong> Friend requests, friendships, and private Direct Messages are stored in Firestore and restricted by security rules to the two participating accounts.</li>
-            <li><strong class="text-white">Referrals:</strong> When you redeem another user's referral code, a record linking both UIDs and usernames is stored in `referrals/{redeemerUid}` so both accounts receive unlimited streaming and prevents duplicate redemptions.</li>
+            <li><strong class="text-white">Access Controls Implemented:</strong> Cloud Firestore Security Rules restrict private `users/{uid}` records, Direct Messages, friend requests, friendships, and referral redemptions to authorized UIDs or staff roles, and stream endpoints validate Firebase ID tokens on the server.</li>
+            <li><strong class="text-white">Retention:</strong> Account records stay stored while your account remains active or until you delete your account through the Privacy Centre.</li>
           </ul>
+          <p class="text-[11px] text-zinc-400">[To be confirmed by the website owner: specific data retention timeframes for logs/support submissions, backup schedules, and formal security/compliance policies.]</p>
         </section>
 
-        <section id="pp-external" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
+        <section id="pp-third-party" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
           <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
             <span class="text-[#873EFF] font-mono text-xs">06</span>
-            <span>External Requests &amp; No Tracking Analytics</span>
+            <span>Third-Party Services</span>
           </h2>
-          <p>Soranix does <strong class="text-white">not</strong> use Google Analytics, third-party advertising networks, behavioral tracking pixels, or data brokers.</p>
-          <p>To display anime metadata, trailers, and video streams, your browser or Soranix's server routes make direct media/metadata requests to:</p>
+          <p>To operate Soranix features, the application communicates with the following external services:</p>
           <ul class="list-disc pl-5 space-y-1.5 text-zinc-300">
-            <li><strong class="text-white">AniList GraphQL API &amp; Jikan API:</strong> For anime catalog discovery, titles, descriptions, artwork, and episode listings.</li>
-            <li><strong class="text-white">YouTube Embeds:</strong> When you open an anime details modal with an available trailer, YouTube serves the embedded trailer player.</li>
-            <li><strong class="text-white">Soranix Stream Proxy Routes:</strong> Server-side stream endpoints fetch episode video streams and subtitles while checking your daily/unlimited allowance.</li>
+            <li><strong class="text-white">Google Firebase (Authentication &amp; Cloud Firestore):</strong> Provides account login and database storage.</li>
+            <li><strong class="text-white">AniList GraphQL API &amp; Jikan API:</strong> Provides anime catalog metadata, synopsis, artwork, and episode listings.</li>
+            <li><strong class="text-white">YouTube Embeds:</strong> Loads embedded anime trailers when you open trailer previews.</li>
+            <li><strong class="text-white">Server Stream &amp; Proxy Endpoints:</strong> Retrieves anime video streams and subtitles from third-party streaming providers.</li>
           </ul>
-        </section>
-
-        <section id="pp-retention" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
-          <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
-            <span class="text-[#873EFF] font-mono text-xs">07</span>
-            <span>Data Retention &amp; Account Deletion</span>
-          </h2>
-          <p>We keep your account data while your account remains active so your Stardust, favourites, friends, and streaming unlock persist across sessions.</p>
-          <p>You can permanently delete your account at any time from the <button type="button" onclick="openPrivacyCentreModal()" class="text-[#873EFF] hover:underline font-semibold cursor-pointer">Privacy Centre</button>. Deleting your account requires fresh authentication (your current password or Google re-authentication) and removes your Firebase Auth account, `users/{uid}`, `publicProfiles/{uid}`, personal favourites subcollection, your referral redemption record, your Global Chat messages, your Direct Messages/friendships/requests, your bug reports, and your hosted Watch Together rooms, as well as local browser storage keys—without altering other users' independent referral rewards.</p>
+          <p class="text-[11px] text-zinc-400">[To be confirmed by the website owner: hosting/deployment providers and any additional third-party services connected outside this codebase.]</p>
         </section>
 
         <section id="pp-rights" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
           <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
-            <span class="text-[#873EFF] font-mono text-xs">08</span>
-            <span>Your Privacy Rights &amp; Controls</span>
+            <span class="text-[#873EFF] font-mono text-xs">07</span>
+            <span>User Privacy Rights</span>
           </h2>
+          <p>Depending on your region, you may have rights to access, update, export, or delete your personal data. Within Soranix today you can:</p>
           <ul class="list-disc pl-5 space-y-1.5 text-zinc-300">
-            <li><strong class="text-white">Access &amp; Export:</strong> Open the Privacy Centre to view a summary of stored data and download a JSON export (<strong class="text-white">Download My Data</strong>) containing your profile, favourites, continue-watching list, watchlist, notifications, and settings.</li>
-            <li><strong class="text-white">Correction:</strong> Update your username, bio, avatar, and banner anytime via Customize Profile.</li>
-            <li><strong class="text-white">Password Management:</strong> Email/password users can change their password from Profile Hub &rarr; Account Security.</li>
-            <li><strong class="text-white">Deletion:</strong> Permanently erase your Soranix account and user-owned records from the Privacy Centre.</li>
+            <li><strong class="text-white">Review &amp; Export:</strong> Open the <button type="button" onclick="openPrivacyCentreModal()" class="text-[#873EFF] hover:underline font-semibold cursor-pointer">Privacy Centre</button> to view a data summary or download a JSON export of your account data.</li>
+            <li><strong class="text-white">Update Details:</strong> Edit your username, bio, avatar, banner, or password from your profile settings.</li>
+            <li><strong class="text-white">Delete Your Account:</strong> Permanently delete your Firebase Authentication account and user-scoped Firestore and local records from the Privacy Centre after re-authentication.</li>
           </ul>
+          <p class="text-[11px] text-zinc-400">[To be confirmed by the website owner: applicable jurisdictional privacy rights (such as GDPR/UK GDPR/CCPA) and formal manual request procedures.]</p>
+        </section>
+
+        <section id="pp-contact" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
+          <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
+            <span class="text-[#873EFF] font-mono text-xs">08</span>
+            <span>Contact Information</span>
+          </h2>
+          <div id="privacy-contact-section" class="hidden p-3.5 rounded-xl bg-[#08080B] border border-white/10 text-xs text-zinc-200 flex items-center gap-2.5">
+            <i class="fa-regular fa-envelope text-[#873EFF]"></i>
+            <span>Privacy Contact: <a id="privacy-contact-email-link" href="mailto:" class="text-[#873EFF] hover:underline font-semibold"></a></span>
+          </div>
+          <div id="privacy-contact-placeholder" class="p-3.5 rounded-xl bg-[#08080B] border border-white/10 text-xs text-zinc-300 space-y-1">
+            <p class="font-semibold text-white">Operator &amp; Privacy Contact Details</p>
+            <p class="text-zinc-400">[To be confirmed by the website owner: operator/company legal name, privacy contact email address, and official support contact channel.]</p>
+          </div>
         </section>
 
         <section id="pp-updates" class="bg-[#0E0E14] rounded-2xl p-6 border border-white/10 space-y-3">
           <h2 class="text-base sm:text-lg font-display font-bold text-white flex items-center gap-2">
             <span class="text-[#873EFF] font-mono text-xs">09</span>
-            <span>Policy Updates &amp; Contact</span>
+            <span>Policy Updates</span>
           </h2>
-          <p>If Soranix changes how information is handled, the Owner publishes a new Privacy Policy version and updates the Last Updated date above. When major updates require review, signed-in members may be prompted to acknowledge the updated version.</p>
-          <div id="privacy-contact-section" class="hidden p-3.5 rounded-xl bg-[#08080B] border border-white/10 text-xs text-zinc-200 flex items-center gap-2.5">
-            <i class="fa-regular fa-envelope text-[#873EFF]"></i>
-            <span>Privacy Contact: <a id="privacy-contact-email-link" href="mailto:" class="text-[#873EFF] hover:underline font-semibold"></a></span>
-          </div>
+          <p>When Soranix updates this Privacy Policy, the policy version number and Last Updated date at the top of this page are updated.</p>
+          <p class="text-[11px] text-zinc-400">[To be confirmed by the website owner: how users will be notified in advance of significant policy changes.]</p>
           <div id="privacy-version-history-wrap" class="space-y-1.5 pt-1 text-xs text-zinc-400"></div>
         </section>
+      </div>
+
+      <!-- Bottom Return Action -->
+      <div class="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
+        <span>&copy; 2026 Soranix</span>
+        <a href="/" onclick="event.preventDefault(); exitPrivacyPolicyView();" class="px-4 py-2.5 rounded-xl bg-[#161622] hover:bg-white/[0.08] border border-white/15 text-white font-semibold transition-colors inline-flex items-center gap-2">
+          <i class="fa-solid fa-house text-[#873EFF] text-[11px]"></i>
+          <span>Return to Soranix Homepage</span>
+        </a>
       </div>
     </main>
   </div>
@@ -7325,7 +7339,8 @@
         syncPrivacyPolicyUI();
 
         // Direct route check for /privacy-policy
-        if (window.location.pathname === '/privacy-policy') {
+        const currentPathname = String(window.location.pathname || '/').replace(/\/+$/, '') || '/';
+        if (currentPathname === '/privacy-policy') {
           finishOpeningAnimation();
           openPrivacyPolicyPage(null, false);
           return;
@@ -7340,7 +7355,8 @@
         AppState.isGuest = true;
         AppState.user = createInitialUser('Guest Explorer');
         updateViewableProfileUI();
-        if (window.location.pathname === '/privacy-policy') {
+        const fallbackPath = String(window.location.pathname || '/').replace(/\/+$/, '') || '/';
+        if (fallbackPath === '/privacy-policy') {
           finishOpeningAnimation();
           openPrivacyPolicyPage(null, false);
         } else {
@@ -7377,7 +7393,8 @@
     function playOpeningAnimation() {
       const curtain = $('soranix-opening-curtain');
       if (!curtain) return;
-      if (window.location.pathname === '/privacy-policy') {
+      const currentPathname = String(window.location.pathname || '/').replace(/\/+$/, '') || '/';
+      if (currentPathname === '/privacy-policy') {
         finishOpeningAnimation();
         return;
       }
@@ -7433,54 +7450,61 @@
     }
 
     function syncPrivacyPolicyUI() {
-      const meta = getPrivacyPolicyMeta();
-      const setText = (id, value) => {
-        const el = $(id);
-        if (el) el.textContent = value;
-      };
-      setText('privacy-page-version', meta.version);
-      setText('privacy-page-last-updated', meta.lastUpdated);
-      setText('privacy-page-summary-note', meta.summaryNote);
-      setText('pc-policy-version', meta.version);
-      setText('pc-policy-date', meta.lastUpdated);
-      setText('auth-privacy-version-label', meta.version);
-      setText('privacy-prompt-version', meta.version);
+      try {
+        const meta = getPrivacyPolicyMeta();
+        const setText = (id, value) => {
+          const el = $(id);
+          if (el) el.textContent = value;
+        };
+        setText('privacy-page-version', meta.version);
+        setText('privacy-page-last-updated', meta.lastUpdated);
+        setText('privacy-page-summary-note', meta.summaryNote);
+        setText('pc-policy-version', meta.version);
+        setText('pc-policy-date', meta.lastUpdated);
+        setText('auth-privacy-version-label', meta.version);
+        setText('privacy-prompt-version', meta.version);
 
-      const contactWrap = $('privacy-contact-section');
-      const contactLink = $('privacy-contact-email-link');
-      if (contactWrap && contactLink) {
-        if (meta.contactEmail) {
-          contactWrap.classList.remove('hidden');
-          contactLink.href = `mailto:${meta.contactEmail}`;
-          contactLink.textContent = meta.contactEmail;
-        } else {
-          contactWrap.classList.add('hidden');
-          contactLink.href = 'mailto:';
-          contactLink.textContent = '';
+        const contactWrap = $('privacy-contact-section');
+        const contactLink = $('privacy-contact-email-link');
+        const contactPlaceholder = $('privacy-contact-placeholder');
+        if (contactWrap && contactLink) {
+          if (meta.contactEmail) {
+            contactWrap.classList.remove('hidden');
+            contactLink.href = `mailto:${meta.contactEmail}`;
+            contactLink.textContent = meta.contactEmail;
+            if (contactPlaceholder) contactPlaceholder.classList.add('hidden');
+          } else {
+            contactWrap.classList.add('hidden');
+            contactLink.href = 'mailto:';
+            contactLink.textContent = '';
+            if (contactPlaceholder) contactPlaceholder.classList.remove('hidden');
+          }
         }
-      }
 
-      const historyWrap = $('privacy-version-history-wrap');
-      if (historyWrap) {
-        const rows = Array.isArray(meta.history) ? meta.history : [];
-        if (rows.length > 0) {
-          historyWrap.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider text-zinc-300 mb-1">Revision History</div>` +
-            rows.map(item => `
-              <div class="p-2.5 rounded-xl bg-[#08080B] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-                <div class="text-xs text-white font-semibold">v${escapeSoranixText(item.version)} <span class="text-zinc-400 font-normal">&mdash; ${escapeSoranixText(item.note || 'Policy update')}</span></div>
-                <div class="text-[11px] font-mono text-zinc-400 shrink-0">${escapeSoranixText(item.date)}</div>
-              </div>
-            `).join('');
-        } else {
-          historyWrap.innerHTML = '';
+        const historyWrap = $('privacy-version-history-wrap');
+        if (historyWrap) {
+          const rows = Array.isArray(meta.history) ? meta.history : [];
+          if (rows.length > 0) {
+            historyWrap.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider text-zinc-300 mb-1">Revision History</div>` +
+              rows.map(item => `
+                <div class="p-2.5 rounded-xl bg-[#08080B] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                  <div class="text-xs text-white font-semibold">v${escapeSoranixText(item.version)} <span class="text-zinc-400 font-normal">&mdash; ${escapeSoranixText(item.note || 'Policy update')}</span></div>
+                  <div class="text-[11px] font-mono text-zinc-400 shrink-0">${escapeSoranixText(item.date)}</div>
+                </div>
+              `).join('');
+          } else {
+            historyWrap.innerHTML = '';
+          }
         }
-      }
 
-      const ackBtn = $('privacy-page-ack-btn');
-      if (ackBtn) {
-        const isSignedIn = Boolean(!AppState.isGuest && auth.currentUser && !auth.currentUser.isAnonymous);
-        const alreadyAcked = AppState.user?.privacyPolicyVersion === meta.version;
-        ackBtn.classList.toggle('hidden', !isSignedIn || alreadyAcked);
+        const ackBtn = $('privacy-page-ack-btn');
+        if (ackBtn) {
+          const isSignedIn = Boolean(!AppState.isGuest && auth.currentUser && !auth.currentUser.isAnonymous);
+          const alreadyAcked = AppState.user?.privacyPolicyVersion === meta.version;
+          ackBtn.classList.toggle('hidden', !isSignedIn || alreadyAcked);
+        }
+      } catch (err) {
+        console.warn('syncPrivacyPolicyUI notice:', err);
       }
     }
 
@@ -7547,7 +7571,8 @@
     }
 
     window.addEventListener('popstate', () => {
-      if (window.location.pathname === '/privacy-policy') {
+      const normalizedPath = String(window.location.pathname || '/').replace(/\/+$/, '') || '/';
+      if (normalizedPath === '/privacy-policy') {
         openPrivacyPolicyPage(null, false);
       } else if (AppState.currentView === 'privacy-policy') {
         exitPrivacyPolicyView(false);
