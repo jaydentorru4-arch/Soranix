@@ -1333,13 +1333,13 @@ export async function deleteCurrentUserAccountAndData(
 
   // 2. Delete user-owned Firestore documents strictly scoped to this UID
   //    (Never alter other users' referral counters or accounts)
-  const favSnap = await getDocs(collection(db, 'users', uid, 'favorites')).catch(() => null);
+  const favSnap = await getDocs(collection(db, 'users', uid, 'favorites'));
   if (favSnap && !favSnap.empty) {
     counts.favorites = await deleteDocRefsInBatches(favSnap.docs.map((d) => d.ref));
   }
 
   const referralRef = doc(db, 'referrals', uid);
-  const referralSnap = await getDoc(referralRef).catch(() => null);
+  const referralSnap = await getDoc(referralRef);
   if (referralSnap && referralSnap.exists()) {
     await deleteDoc(referralRef);
     counts.referrals = 1;
@@ -1347,55 +1347,55 @@ export async function deleteCurrentUserAccountAndData(
 
   const reqSnap = await getDocs(
     query(collection(db, 'friendRequests'), where('participantUids', 'array-contains', uid))
-  ).catch(() => null);
+  );
   if (reqSnap && !reqSnap.empty) {
     counts.friendRequests = await deleteDocRefsInBatches(reqSnap.docs.map((d) => d.ref));
   }
 
   const frSnap = await getDocs(
     query(collection(db, 'friendships'), where('memberUids', 'array-contains', uid))
-  ).catch(() => null);
+  );
   if (frSnap && !frSnap.empty) {
     counts.friendships = await deleteDocRefsInBatches(frSnap.docs.map((d) => d.ref));
   }
 
   const dmSnap = await getDocs(
     query(collection(db, 'directMessages'), where('participantUids', 'array-contains', uid))
-  ).catch(() => null);
+  );
   if (dmSnap && !dmSnap.empty) {
     counts.directMessages = await deleteDocRefsInBatches(dmSnap.docs.map((d) => d.ref));
   }
 
   const chatSnap = await getDocs(
     query(collection(db, 'globalChat'), where('senderUid', '==', uid))
-  ).catch(() => null);
+  );
   if (chatSnap && !chatSnap.empty) {
     counts.globalChat = await deleteDocRefsInBatches(chatSnap.docs.map((d) => d.ref));
   }
 
   const bugSnap = await getDocs(
     query(collection(db, 'bugReports'), where('reporterUid', '==', uid))
-  ).catch(() => null);
+  );
   if (bugSnap && !bugSnap.empty) {
     counts.bugReports = await deleteDocRefsInBatches(bugSnap.docs.map((d) => d.ref));
   }
 
   const roomSnap = await getDocs(
     query(collection(db, 'watchRooms'), where('hostUid', '==', uid))
-  ).catch(() => null);
+  );
   if (roomSnap && !roomSnap.empty) {
     counts.watchRooms = await deleteDocRefsInBatches(roomSnap.docs.map((d) => d.ref));
   }
 
   const pubRef = doc(db, 'publicProfiles', uid);
-  const pubSnap = await getDoc(pubRef).catch(() => null);
+  const pubSnap = await getDoc(pubRef);
   if (pubSnap && pubSnap.exists()) {
     await deleteDoc(pubRef);
     counts.publicProfiles = 1;
   }
 
   const userRef = doc(db, 'users', uid);
-  const userSnap = await getDoc(userRef).catch(() => null);
+  const userSnap = await getDoc(userRef);
   if (userSnap && userSnap.exists()) {
     await deleteDoc(userRef);
     counts.users = 1;
