@@ -6684,21 +6684,34 @@
 
     const STAFF_PANEL_ROLES = Object.freeze(['admin', 'developer', 'tester', 'moderator', 'custom', 'staff']);
 
+    function isOwner(u) {
+      // Determine the target account's identity, never infer ownership from
+      // the administrator who happens to be viewing the user list.
+      const targetEmail = String(u?.email || '').trim().toLowerCase();
+      if (targetEmail === OWNER_EMAIL) return true;
+      const signedIn = auth.currentUser;
+      const targetUid = String(u?.authUid || u?.id || u?.uid || '');
+      return !!signedIn && !signedIn.isAnonymous &&
+        signedIn.emailVerified === true &&
+        (signedIn.email || '').trim().toLowerCase() === OWNER_EMAIL &&
+        targetUid === signedIn.uid;
+    }
+
     function isPlatformAdmin(u) {
       const signedIn = auth.currentUser;
-      const signedInEmail = (signedIn?.email || '').trim().toLowerCase();
-      const userEmail = (u?.email || '').trim().toLowerCase();
-      const isOwnerEmail = (!!signedIn && !signedIn.isAnonymous && signedInEmail === OWNER_EMAIL) || userEmail === OWNER_EMAIL;
-      return isOwnerEmail || (!!u && (u.isOwner === true || u.staffRole === 'owner'));
+      return isOwner(u) && !!signedIn && !signedIn.isAnonymous &&
+        signedIn.emailVerified === true &&
+        (signedIn.email || '').trim().toLowerCase() === OWNER_EMAIL;
     }
 
-    function isOwner(u) {
-      return isPlatformAdmin(u);
-    }
-
-    // This helper is for identifying protected staff records in owner tools.
+    // Only explicitly assigned, supported staff roles protect a non-owner account.
     function checkIsAdmin(u) {
-      return !!u && (isOwner(u) || STAFF_PANEL_ROLES.includes(String(u.staffRole || '').toLowerCase()));
+      if (!u) return false;
+      if (isOwner(u)) return true;
+      const staffRole = String(u.staffRole || '').trim().toLowerCase();
+      const assigned = Array.isArray(u.assignedRoles) ? u.assignedRoles : [];
+      return STAFF_PANEL_ROLES.includes(staffRole) ||
+        assigned.some(role => STAFF_PANEL_ROLES.includes(String(role || '').trim().toLowerCase()));
     }
 
     function hasStaffPanelAccess(u) {
@@ -14118,8 +14131,8 @@
           statusPill = `<span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#161622] text-zinc-200 border border-white/20 tabular-nums">Chat Muted (${remainingMins}m left)</span>`;
         }
 
-        const hasStaffRole = !isPrimaryOwner && Boolean(u.staffRole || u.role);
-        const displayRole = isPrimaryOwner ? 'OWNER' : String(u.staffRole || u.role || '').toUpperCase();
+        const hasStaffRole = !isPrimaryOwner && checkIsAdmin(u) && (STAFF_PANEL_ROLES.includes(String(u.staffRole || '').toLowerCase()) || (Array.isArray(u.assignedRoles) && u.assignedRoles.some(r => STAFF_PANEL_ROLES.includes(String(r || '').toLowerCase()))));
+        const displayRole = isPrimaryOwner ? 'OWNER' : String(u.staffRole || (Array.isArray(u.assignedRoles) ? u.assignedRoles.find(r => STAFF_PANEL_ROLES.includes(String(r || '').toLowerCase())) : '') || '').toUpperCase();
         const extraAssignedRoles = !isPrimaryOwner && Array.isArray(u.assignedRoles)
           ? u.assignedRoles.filter(r => r && String(r).toLowerCase() !== String(u.staffRole || '').toLowerCase() && String(r).toLowerCase() !== 'owner')
           : [];
