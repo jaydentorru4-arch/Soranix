@@ -11746,6 +11746,10 @@
                   <button disabled class="px-3 py-1.5 rounded-xl bg-[#161622] border border-white/10 text-zinc-400 text-xs font-bold cursor-default">
                     Active
                   </button>
+                ` : isOwned && item.category === 'sticker' ? `
+                  <button disabled title="Owned; chat sticker activation is not available yet" class="px-3 py-1.5 rounded-xl bg-[#161622] border border-white/10 text-zinc-400 text-xs font-bold cursor-default">
+                    Owned
+                  </button>
                 ` : isOwned ? `
                   <button onclick="equipShopItem('${item.id}')" class="px-3 py-1.5 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-white text-xs font-bold cursor-pointer transition-colors">
                     Equip
@@ -11807,7 +11811,10 @@
       }
 
       const item = COSMIC_SHOP_CATALOG.find(i => i.id === itemId);
-      if (!item) return;
+      if (!item) {
+        showToast('That shop item could not be found. Refresh the shop and try again.', 'error');
+        return;
+      }
 
       const inventory = getShopInventory();
       if (inventory.includes(itemId)) {
