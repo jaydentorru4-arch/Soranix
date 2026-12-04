@@ -371,25 +371,39 @@ export async function syncUserProfile(user: User): Promise<UserProfileData> {
           updatedAt: new Date().toISOString()
         });
       } else {
-        const hadPrivilegeFlags =
-          existingProfile.staffRole !== '' ||
-          existingProfile.role !== '' ||
-          existingProfile.isAdmin !== false ||
-          existingProfile.isOwner !== false ||
-          (Array.isArray(existingProfile.assignedRoles) && existingProfile.assignedRoles.length > 0);
+        // Preserve legitimate delegated staff roles, but never accept an
+        // owner role/flag on a non-owner Firebase account.
+        const allowedRoles = ['admin', 'developer', 'tester', 'moderator', 'custom', 'staff'];
+        const storedStaffRole = String(existingProfile.staffRole || '').trim().toLowerCase();
+        const safeStaffRole = allowedRoles.includes(storedStaffRole) ? storedStaffRole : '';
+        const safeAssignedRoles = Array.isArray(existingProfile.assignedRoles)
+          ? Array.from(new Set(existingProfile.assignedRoles
+              .map((role: any) => String(role || '').trim().toLowerCase())
+              .filter((role: string) => allowedRoles.includes(role))))
+          : [];
+        const safeRole = allowedRoles.includes(String(existingProfile.role || '').trim().toLowerCase())
+          ? String(existingProfile.role).trim().toLowerCase()
+          : safeStaffRole;
+        const safeIsAdmin = safeStaffRole === 'admin' || safeAssignedRoles.includes('admin');
+        const needsPrivilegeRepair =
+          existingProfile.staffRole !== safeStaffRole ||
+          existingProfile.role !== safeRole ||
+          JSON.stringify(existingProfile.assignedRoles || []) !== JSON.stringify(safeAssignedRoles) ||
+          existingProfile.isAdmin !== safeIsAdmin ||
+          existingProfile.isOwner !== false;
         Object.assign(existingProfile, {
-          staffRole: '',
-          role: '',
-          assignedRoles: [],
-          isAdmin: false,
+          staffRole: safeStaffRole,
+          role: safeRole,
+          assignedRoles: safeAssignedRoles,
+          isAdmin: safeIsAdmin,
           isOwner: false
         });
-        if (hadPrivilegeFlags) {
+        if (needsPrivilegeRepair) {
           Object.assign(patch, {
-            staffRole: '',
-            role: '',
-            assignedRoles: [],
-            isAdmin: false,
+            staffRole: safeStaffRole,
+            role: safeRole,
+            assignedRoles: safeAssignedRoles,
+            isAdmin: safeIsAdmin,
             isOwner: false,
             updatedAt: new Date().toISOString()
           });
