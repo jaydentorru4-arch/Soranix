@@ -123,21 +123,6 @@ service cloud.firestore {
         'frame_dragonslayer': 900,
         'frame_titanarmor': 700,
         'frame_ninetails': 950,
-        'banner_nebula': 200,
-        'banner_tokyo_cyber': 350,
-        'banner_shinjuku': 400,
-        'banner_dragon_temple': 450,
-        'banner_supernova': 500,
-        'banner_sakura_moon': 400,
-        'banner_synthwave': 350,
-        'banner_singularity': 600,
-        'banner_coral_ruins': 400,
-        'banner_valhalla': 500,
-        'banner_cyber_alley': 350,
-        'banner_stargate': 550,
-        'banner_solar_eruption': 450,
-        'banner_astral_portal': 650,
-        'banner_mech_hangar': 500,
         'glow_cyan': 300,
         'glow_gold': 400,
         'glow_crimson': 450,
@@ -167,43 +152,8 @@ service cloud.firestore {
         'badge_shadow_monarch': 1200,
         'badge_stand_user': 650,
         'badge_saiyan_prince': 800,
-        'badge_celestial': 950,
-        'pack_chibi': 150,
-        'pack_kawaii': 150,
-        'pack_battle': 200,
-        'pack_food': 150,
-        'pack_magic': 200,
-        'pack_rage': 150,
-        'pack_nani': 150,
-        'pack_senpai': 200,
-        'pack_gg': 150,
-        'pack_tea': 150,
-        'pack_sweat': 150,
-        'pack_hearts': 150,
-        'pack_ninja': 200,
-        'pack_power': 250,
-        'pack_victory': 150
+        'badge_celestial': 950
       }.get(itemId, -1);
-    }
-
-    function shopBannerItemIdForUrl(url) {
-      return {
-        'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1600&q=80': 'banner_nebula',
-        'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1600&q=80': 'banner_tokyo_cyber',
-        'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=1600&q=80': 'banner_shinjuku',
-        'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1600&q=80': 'banner_dragon_temple',
-        'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1600&q=80': 'banner_supernova',
-        '/assets/images/banner_sakura_moon_1796408670420.jpg': 'banner_sakura_moon',
-        'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80': 'banner_synthwave',
-        'https://images.unsplash.com/photo-1502134249126-9f3755a50d78?auto=format&fit=crop&w=1600&q=80': 'banner_singularity',
-        'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1600&q=80': 'banner_coral_ruins',
-        'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1600&q=80': 'banner_valhalla',
-        'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1600&q=80': 'banner_cyber_alley',
-        'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1600&q=80': 'banner_stargate',
-        'https://images.unsplash.com/photo-1447433589675-4aaa569f3e05?auto=format&fit=crop&w=1600&q=80': 'banner_solar_eruption',
-        'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1600&q=80': 'banner_astral_portal',
-        'https://images.unsplash.com/photo-1464802686167-b939a6910659?auto=format&fit=crop&w=1600&q=80': 'banner_mech_hangar'
-      }.get(url, '');
     }
 
     function shopGlowItemIdForClass(glowClass) {
@@ -273,18 +223,13 @@ service cloud.firestore {
     function isValidOwnedCosmeticsFor(data, inv) {
       let frameOk = !('equippedFrame' in data) || data.equippedFrame == null || data.equippedFrame == 'galaxy' || data.equippedFrame == 'default' ||
         (data.equippedFrame is string && ('frame_' + data.equippedFrame) in inv);
-      let bannerOk = !('bannerDataUrl' in data) || data.bannerDataUrl == null ||
-        (data.bannerDataUrl is string && (
-          shopBannerItemIdForUrl(data.bannerDataUrl) == '' ||
-          shopBannerItemIdForUrl(data.bannerDataUrl) in inv
-        ));
       let glowOk = !('equippedNameGlow' in data) || data.equippedNameGlow == null ||
         (data.equippedNameGlow is string && shopGlowItemIdForClass(data.equippedNameGlow) in inv);
       let badgeOk = !('equippedChatBadge' in data) || data.equippedChatBadge == null ||
         (data.equippedChatBadge is string && shopBadgeItemIdForTitle(data.equippedChatBadge) in inv);
       let stickerOk = !('equippedStickerPack' in data) || data.equippedStickerPack == null ||
-        (data.equippedStickerPack is string && data.equippedStickerPack in inv && shopItemCost(data.equippedStickerPack) >= 0);
-      return frameOk && bannerOk && glowOk && badgeOk && stickerOk;
+        (data.equippedStickerPack is string && data.equippedStickerPack in inv);
+      return frameOk && glowOk && badgeOk && stickerOk;
     }
 
     function isValidSelfCosmeticsUpdate() {
@@ -292,15 +237,13 @@ service cloud.firestore {
         ? request.resource.data.inventory
         : (('inventory' in resource.data && resource.data.inventory is list) ? resource.data.inventory : ['frame_galaxy', 'theme_violet']);
       let frameChanged = 'equippedFrame' in request.resource.data && request.resource.data.equippedFrame != resource.data.get('equippedFrame', 'galaxy');
-      let bannerChanged = 'bannerDataUrl' in request.resource.data && request.resource.data.bannerDataUrl != resource.data.get('bannerDataUrl', null);
       let glowChanged = 'equippedNameGlow' in request.resource.data && request.resource.data.equippedNameGlow != resource.data.get('equippedNameGlow', null);
       let badgeChanged = 'equippedChatBadge' in request.resource.data && request.resource.data.equippedChatBadge != resource.data.get('equippedChatBadge', null);
       let stickerChanged = 'equippedStickerPack' in request.resource.data && request.resource.data.equippedStickerPack != resource.data.get('equippedStickerPack', null);
       return (!frameChanged || request.resource.data.equippedFrame == 'galaxy' || request.resource.data.equippedFrame == 'default' || ('frame_' + request.resource.data.equippedFrame) in nextInv) &&
-        (!bannerChanged || request.resource.data.bannerDataUrl == null || shopBannerItemIdForUrl(request.resource.data.bannerDataUrl) == '' || shopBannerItemIdForUrl(request.resource.data.bannerDataUrl) in nextInv) &&
         (!glowChanged || request.resource.data.equippedNameGlow == null || shopGlowItemIdForClass(request.resource.data.equippedNameGlow) in nextInv) &&
         (!badgeChanged || request.resource.data.equippedChatBadge == null || shopBadgeItemIdForTitle(request.resource.data.equippedChatBadge) in nextInv) &&
-        (!stickerChanged || request.resource.data.equippedStickerPack == null || (request.resource.data.equippedStickerPack in nextInv && shopItemCost(request.resource.data.equippedStickerPack) >= 0));
+        (!stickerChanged || request.resource.data.equippedStickerPack == null);
     }
 
     function isOwnProfile(uid) {

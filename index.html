@@ -3368,7 +3368,8 @@
               id="profile-banner-img" 
               src="/soranix-hero.jpg" 
               alt="Cosmic Banner" 
-              onerror="this.onerror=null; this.src='/soranix-hero.jpg';"
+              referrerpolicy="no-referrer"
+              onerror="if(window.handleSoranixShopImageError){window.handleSoranixShopImageError(this,'/soranix-hero.jpg');}else{this.onerror=null;this.src='/soranix-hero.jpg';}"
               class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-[#0E0E14] via-[#0E0E14]/50 to-transparent"></div>
@@ -3855,17 +3856,17 @@
           </div>
         </div>
 
-        <div id="shop-unlocked-content" class="space-y-6 hidden">
+        <div id="shop-unlocked-content" class="space-y-6 hidden overflow-x-hidden">
         <!-- Shop Header -->
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
-          <div>
+          <div class="min-w-0">
             <h2 class="text-2xl font-display font-bold text-white flex items-center gap-3 flex-wrap">
               <span>Cosmic Shop</span>
-              <span id="shop-total-badge" class="text-xs font-semibold text-[#873EFF] tabular-nums">86 Items</span>
+              <span id="shop-total-badge" class="text-xs font-semibold text-[#873EFF] tabular-nums">56 Items</span>
             </h2>
-            <p class="text-xs text-zinc-400 mt-0.5">Unlock avatar frames, banners, name glows, and chat badges</p>
+            <p class="text-xs text-zinc-400 mt-0.5">Unlock avatar frames, name glows, and chat badges</p>
           </div>
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2.5 shrink-0">
             <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0E0E14] border border-white/15 text-xs font-semibold text-white tabular-nums">
               <i class="fa-solid fa-coins text-[#873EFF]"></i>
               <span id="shop-stardust-display">0 Stardust Available</span>
@@ -3873,63 +3874,85 @@
           </div>
         </div>
 
-        <!-- Controls: Category Filter Tabs & Search & Inventory Toggle -->
+        <!-- Controls: Category Filter Tabs, Search, Ownership Filter & Price Sort -->
         <div class="space-y-3">
           <!-- Categories Bar -->
           <div class="flex items-center gap-2 overflow-x-auto pb-1.5 no-scrollbar">
-            <button onclick="filterShopCategory('all')" id="shop-cat-all" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-colors bg-[#873EFF] text-white cursor-pointer whitespace-nowrap">
-              All Items (<span id="shop-cat-all-count">86</span>)
+            <button type="button" onclick="filterShopCategory('all')" id="shop-cat-all" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-colors bg-[#873EFF] text-white cursor-pointer whitespace-nowrap shrink-0">
+              All Items (<span id="shop-cat-all-count">56</span>)
             </button>
-            <button onclick="filterShopCategory('frame')" id="shop-cat-frame" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors text-zinc-400 hover:text-white bg-[#0E0E14] border border-white/10 hover:border-white/20 cursor-pointer whitespace-nowrap">
-              <i class="fa-solid fa-circle-notch mr-1.5"></i> PFP Frames (26)
+            <button type="button" onclick="filterShopCategory('frame')" id="shop-cat-frame" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors text-zinc-400 hover:text-white bg-[#0E0E14] border border-white/10 hover:border-white/20 cursor-pointer whitespace-nowrap shrink-0">
+              <i class="fa-solid fa-circle-notch mr-1.5"></i> PFP Frames (<span id="shop-cat-frame-count">26</span>)
             </button>
-            <button onclick="filterShopCategory('banner')" id="shop-cat-banner" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors text-zinc-400 hover:text-white bg-[#0E0E14] border border-white/10 hover:border-white/20 cursor-pointer whitespace-nowrap">
-              <i class="fa-solid fa-image mr-1.5"></i> Banners (15)
+            <button type="button" onclick="filterShopCategory('name_glow')" id="shop-cat-name_glow" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors text-zinc-400 hover:text-white bg-[#0E0E14] border border-white/10 hover:border-white/20 cursor-pointer whitespace-nowrap shrink-0">
+              <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Name Glows (<span id="shop-cat-name_glow-count">12</span>)
             </button>
-            <button onclick="filterShopCategory('name_glow')" id="shop-cat-name_glow" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors text-zinc-400 hover:text-white bg-[#0E0E14] border border-white/10 hover:border-white/20 cursor-pointer whitespace-nowrap">
-              <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Name Glows (12)
-            </button>
-            <button onclick="filterShopCategory('badge')" id="shop-cat-badge" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors text-zinc-400 hover:text-white bg-[#0E0E14] border border-white/10 hover:border-white/20 cursor-pointer whitespace-nowrap">
-              <i class="fa-solid fa-certificate mr-1.5"></i> Chat Badges (18)
+            <button type="button" onclick="filterShopCategory('badge')" id="shop-cat-badge" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors text-zinc-400 hover:text-white bg-[#0E0E14] border border-white/10 hover:border-white/20 cursor-pointer whitespace-nowrap shrink-0">
+              <i class="fa-solid fa-certificate mr-1.5"></i> Chat Badges (<span id="shop-cat-badge-count">18</span>)
             </button>
           </div>
 
-          <!-- Search Bar & Ownership Filter -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <div class="relative flex-1 max-w-md">
-              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-zinc-400">
+          <!-- Search Bar, Ownership Filter & Price Sort -->
+          <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+            <div class="relative flex-1 lg:max-w-md min-w-0">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-zinc-400 pointer-events-none">
                 <i class="fa-solid fa-magnifying-glass text-xs"></i>
               </span>
               <input 
                 id="shop-search-input" 
                 type="text" 
-                placeholder="Search shop catalog (e.g. Saiyan, Sharingan, Gold, Cyber)..." 
-                class="w-full pl-9 pr-4 py-2.5 text-xs bg-[#0E0E14] border border-white/15 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:border-[#873EFF] focus:ring-1 focus:ring-[#873EFF] transition-colors"
+                placeholder="Search shop catalog (e.g. Saiyan, Sharingan, Gold, Hokage)..." 
+                class="w-full pl-9 pr-9 py-2.5 text-xs bg-[#0E0E14] border border-white/15 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:border-[#873EFF] focus:ring-1 focus:ring-[#873EFF] transition-colors"
                 oninput="handleShopSearchInput()"
               />
+              <button
+                id="shop-search-clear"
+                type="button"
+                onclick="clearShopSearch()"
+                class="hidden absolute inset-y-0 right-0 px-3 text-zinc-400 hover:text-white cursor-pointer"
+                title="Clear search"
+              >
+                <i class="fa-solid fa-xmark text-xs"></i>
+              </button>
             </div>
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <button 
+                type="button"
                 id="shop-filter-all" 
                 onclick="setShopOwnershipFilter('all')" 
-                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#873EFF] text-white transition-colors cursor-pointer"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#873EFF] text-white transition-colors cursor-pointer shrink-0"
               >
                 All Items
               </button>
               <button 
+                type="button"
                 id="shop-filter-owned" 
                 onclick="setShopOwnershipFilter('owned')" 
-                class="px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white bg-[#0E0E14] border border-white/10 hover:border-white/20 transition-colors cursor-pointer flex items-center gap-1.5 tabular-nums"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white bg-[#0E0E14] border border-white/10 hover:border-white/20 transition-colors cursor-pointer flex items-center gap-1.5 tabular-nums shrink-0"
               >
                 <i class="fa-solid fa-box-open text-xs"></i>
                 <span>My Vault (<span id="shop-owned-count">0</span>)</span>
               </button>
+              <div class="relative shrink-0">
+                <select
+                  id="shop-sort-select"
+                  onchange="handleShopSortChange()"
+                  aria-label="Sort shop items"
+                  class="px-3 py-2 pr-7 rounded-xl text-xs font-semibold bg-[#0E0E14] border border-white/15 text-zinc-200 focus:outline-none focus:border-[#873EFF] cursor-pointer"
+                >
+                  <option value="default">Sort: Featured</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="owned-first">Owned First</option>
+                  <option value="name-asc">Name: A – Z</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- Dynamic Shop Catalog Cards Grid Container -->
-        <div id="shop-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div id="shop-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 items-stretch">
           <!-- Dynamically populated by renderShopCatalog() -->
         </div>
         </div>
@@ -4603,7 +4626,7 @@
               </div>
               <div>
                 <h4 class="text-sm font-bold text-white font-display">Item &amp; Cosmetic Unlocker</h4>
-                <p class="text-xs text-zinc-400">Grant any shop frame, banner, name glow, or badge directly to user inventory</p>
+                <p class="text-xs text-zinc-400">Grant any shop frame, name glow, or chat badge directly to user inventory</p>
               </div>
             </div>
 
@@ -5505,6 +5528,8 @@
           id="preview-modal-banner"
           src="/soranix-hero.jpg"
           alt="User Banner"
+          referrerpolicy="no-referrer"
+          onerror="if(window.handleSoranixShopImageError){window.handleSoranixShopImageError(this,'/soranix-hero.jpg');}else{this.onerror=null;this.src='/soranix-hero.jpg';}"
           class="w-full h-full object-cover object-center"
         />
         <div class="absolute inset-0 bg-gradient-to-t from-[#0E0E14] via-[#0E0E14]/45 to-black/30"></div>
@@ -5593,29 +5618,38 @@
   <!-- MODAL: COSMIC SHOP ITEM PREVIEW MODAL                      -->
   <!-- ========================================================== -->
   <div id="shop-item-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 overflow-y-auto">
-    <div class="w-full max-w-lg bg-[#0E0E14] rounded-2xl p-5 sm:p-6 relative shadow-2xl border border-white/10 space-y-5 my-auto max-h-[90dvh] overflow-y-auto">
+    <div class="w-full max-w-lg bg-[#0E0E14] rounded-2xl p-5 sm:p-6 relative shadow-2xl border border-white/10 space-y-4 my-auto max-h-[90dvh] overflow-y-auto">
       
       <!-- Close Button -->
-      <button onclick="closeShopItemPreview()" class="absolute top-4 right-4 p-2 text-zinc-400 hover:text-white transition-colors cursor-pointer z-20" title="Close Preview">
+      <button type="button" onclick="closeShopItemPreview()" class="absolute top-4 right-4 p-2 text-zinc-400 hover:text-white transition-colors cursor-pointer z-20" title="Close Preview">
         <i class="fa-solid fa-xmark text-base"></i>
       </button>
 
-      <!-- Modal Title -->
-      <div class="flex items-center gap-3 pb-3 border-b border-white/10">
-        <div class="w-10 h-10 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] text-lg shrink-0">
+      <!-- Modal Title & Metadata -->
+      <div class="flex items-start gap-3 pb-3 border-b border-white/10">
+        <div class="w-10 h-10 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] text-lg shrink-0 mt-0.5">
           <i id="shop-preview-item-icon" class="fa-solid fa-eye"></i>
         </div>
-        <div class="min-w-0 flex-1 pr-6">
-          <div class="flex items-center gap-2">
+        <div class="min-w-0 flex-1 pr-7 space-y-1.5">
+          <div class="flex items-center gap-2 flex-wrap">
             <h3 id="shop-preview-item-name" class="text-base font-display font-bold text-white truncate">Item Name</h3>
             <span id="shop-preview-item-category" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase bg-[#161622] text-[#873EFF] border border-[#873EFF]/30 shrink-0">CATEGORY</span>
           </div>
-          <p id="shop-preview-item-desc" class="text-xs text-zinc-400 mt-0.5 line-clamp-1">Live preview on your profile and transmissions</p>
+          <p id="shop-preview-item-desc" class="text-xs text-zinc-400 leading-relaxed">Live preview on your profile and transmissions</p>
+          <div class="flex items-center gap-2 flex-wrap pt-0.5">
+            <span id="shop-preview-price-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#08080B] border border-white/15 text-[11px] font-bold text-white tabular-nums">
+              <i class="fa-solid fa-coins text-[#873EFF] text-[10px]"></i>
+              <span>0 Stardust</span>
+            </span>
+            <span id="shop-preview-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#161622] border border-white/15 text-[11px] font-bold text-zinc-300">
+              Not Owned
+            </span>
+          </div>
         </div>
       </div>
 
       <!-- Live Profile Simulation Box -->
-      <div class="space-y-2.5">
+      <div class="space-y-2">
         <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
           <i class="fa-solid fa-user-astronaut text-[#873EFF]"></i>
           <span>Profile Appearance Preview</span>
@@ -5628,6 +5662,8 @@
               id="shop-preview-banner-img" 
               src="/soranix-hero.jpg" 
               alt="Preview Banner" 
+              referrerpolicy="no-referrer"
+              onerror="if(window.handleSoranixShopImageError){window.handleSoranixShopImageError(this,'/soranix-hero.jpg');}"
               class="w-full h-full object-cover object-center"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-[#08080B] via-[#08080B]/45 to-transparent"></div>
@@ -5639,7 +5675,7 @@
             <div id="shop-preview-frame-wrapper" class="pfp-frame-container frame-galaxy p-1 shrink-0 rounded-full bg-[#08080B]">
               <div id="shop-preview-avatar-box" class="w-16 h-16 rounded-full bg-[#161622] border border-white/15 flex items-center justify-center text-white text-xl font-black overflow-hidden relative">
                 <span id="shop-preview-s-badge">S</span>
-                <img id="shop-preview-avatar-img" class="w-full h-full object-cover rounded-full hidden" alt="Avatar" />
+                <img id="shop-preview-avatar-img" class="w-full h-full object-cover rounded-full hidden" alt="Avatar" referrerpolicy="no-referrer" onerror="this.classList.add('hidden');const s=document.getElementById('shop-preview-s-badge');if(s)s.classList.remove('hidden');" />
               </div>
             </div>
 
@@ -5661,32 +5697,36 @@
           <span>Global Chat Broadcast Preview</span>
         </div>
 
-        <div class="rounded-2xl p-3.5 border border-white/10 bg-[#08080B] space-y-1.5">
+        <div class="rounded-2xl p-3.5 border border-white/10 bg-[#08080B] space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <div id="shop-preview-chat-frame" class="pfp-frame-container frame-galaxy p-0.5 shrink-0 rounded-full">
                 <div id="shop-preview-chat-avatar" class="w-6 h-6 rounded-full bg-[#161622] flex items-center justify-center text-white text-[10px] font-bold overflow-hidden">
                   <span id="shop-preview-chat-s">S</span>
-                  <img id="shop-preview-chat-img" class="w-full h-full object-cover rounded-full hidden" alt="Chat User" />
+                  <img id="shop-preview-chat-img" class="w-full h-full object-cover rounded-full hidden" alt="Chat User" referrerpolicy="no-referrer" onerror="this.classList.add('hidden');const s=document.getElementById('shop-preview-chat-s');if(s)s.classList.remove('hidden');" />
                 </div>
               </div>
               <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                 <span id="shop-preview-chat-name" class="font-bold text-xs text-white">Guest Explorer</span>
                 <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#161622] text-zinc-300 font-mono font-semibold">Lv 1</span>
-                <span id="shop-preview-chat-badge" class="text-[9px] px-1.5 py-0.5 rounded bg-[#873EFF]/15 text-white font-semibold truncate max-w-[120px]">Novice Voyager</span>
+                <span id="shop-preview-chat-badge" class="text-[9px] px-1.5 py-0.5 rounded bg-[#873EFF]/15 text-white font-semibold truncate max-w-[140px]">Novice Voyager</span>
               </div>
             </div>
             <span class="text-[10px] text-zinc-500 font-mono shrink-0">Just now</span>
           </div>
-          <p class="text-xs text-zinc-300 pl-8 leading-relaxed">
+          <p id="shop-preview-chat-message" class="text-xs text-zinc-300 pl-8 leading-relaxed">
             Streaming anime and exploring cosmic stargates across Soranix!
           </p>
         </div>
       </div>
 
+      <!-- Inline Transaction / Equip Feedback Banner -->
+      <div id="shop-preview-feedback" class="hidden text-xs font-semibold px-3.5 py-2.5 rounded-xl border"></div>
+
       <!-- Modal Actions -->
       <div class="pt-3 flex items-center gap-3 border-t border-white/10">
         <button 
+          type="button"
           onclick="closeShopItemPreview()" 
           class="flex-1 py-2.5 rounded-xl bg-[#161622] hover:bg-white/10 border border-white/10 text-xs font-semibold text-zinc-200 transition-colors cursor-pointer text-center min-h-[42px]"
         >
@@ -5694,7 +5734,7 @@
         </button>
 
         <div id="shop-preview-action-btn-container" class="flex-1">
-          <!-- Injected dynamically: Unlock for X Stardust or Equip -->
+          <!-- Injected dynamically: Unlock for X Stardust, Equip, Equipped, or Processing -->
         </div>
       </div>
 
@@ -6517,7 +6557,9 @@
       redeemFirestoreReferralCode,
       subscribeToReferralGrants,
       recordPrivacyAcknowledgement,
-      deleteCurrentUserAccountAndData
+      deleteCurrentUserAccountAndData,
+      purchaseShopItemServer,
+      equipShopItemServer
     } from '/src/firebase.ts';
     import { onAuthStateChanged } from 'firebase/auth';
     import { mountVideoPlayer, unmountVideoPlayer, getActiveHlsVideoElement } from '/src/mountVideoPlayer.tsx';
@@ -7217,6 +7259,7 @@
         equippedBanner: null,
         equippedNameGlow: null,
         equippedChatBadge: null,
+        equippedStickerPack: null,
         inventory: ['frame_galaxy', 'theme_violet'],
         avatarDataUrl: null,
         bannerDataUrl: null,
@@ -7256,6 +7299,9 @@
       shopCategory: 'all',
       shopOwnership: 'all',
       shopSearch: '',
+      shopSort: 'default',
+      shopPreviewItemId: null,
+      shopInFlightIds: {},
       // Admin Console State
       adminSubTab: 'users',
       adminUsersStatusFilter: 'all',
@@ -8891,11 +8937,10 @@
       const grid = $('frame-selector-grid');
       if (!grid) return;
 
-      const ownedIds = Array.isArray(AppState.user.inventory) ? AppState.user.inventory : ['frame_galaxy'];
+      const ownedIds = normalizeShopInventory(AppState.user.inventory);
       const currentDraftFrame = normalizeSoranixFrameName(AppState.draft.equippedFrame || AppState.user.equippedFrame);
 
       const frameItems = COSMIC_SHOP_CATALOG.filter(item => item.category === 'frame' && (
-        item.frameClass === 'standard' ||
         item.frameClass === 'galaxy' ||
         item.frameClass === currentDraftFrame ||
         ownedIds.includes(item.id) ||
@@ -10375,9 +10420,14 @@
             ...profile,
             streakDays: mergedStreak,
             streak: mergedStreak,
+            stardust: typeof profile.stardust === 'number' ? Math.max(0, Math.floor(profile.stardust)) : (Number(AppState.user.stardust) || 0),
+            inventory: Array.isArray(profile.inventory)
+              ? normalizeShopInventory(profile.inventory)
+              : normalizeShopInventory(AppState.user.inventory),
             equippedFrame: normalizeSoranixFrameName(profile.equippedFrame || AppState.user.equippedFrame),
-            equippedNameGlow: normalizeSoranixGlowName(profile.equippedNameGlow || AppState.user.equippedNameGlow) || null,
-            equippedChatBadge: normalizeSoranixBadgeTitle(profile.equippedChatBadge || AppState.user.equippedChatBadge) || null,
+            equippedNameGlow: normalizeSoranixGlowName(profile.equippedNameGlow !== undefined ? profile.equippedNameGlow : AppState.user.equippedNameGlow) || null,
+            equippedChatBadge: normalizeSoranixBadgeTitle(profile.equippedChatBadge !== undefined ? profile.equippedChatBadge : AppState.user.equippedChatBadge) || null,
+            equippedStickerPack: null,
             authUid: firebaseUser.uid,
             password: ''
           };
@@ -10397,6 +10447,8 @@
           updateViewableProfileUI();
           updateStatsCounters();
           refreshBugReportsSubscription();
+          if (AppState.currentTab === 'shop') renderShopCatalog();
+          if (AppState.shopPreviewItemId) refreshOpenShopPreviewModal();
           if (AppState.currentTab === 'rewards') renderDailyRewardsUI();
           if (wasAdmin && !canAccessAdminPanel(AppState.user) && AppState.currentTab === 'admin') {
             switchDashboardTab('home');
@@ -10434,9 +10486,14 @@
           ...remote,
           streakDays: mergedStreak,
           streak: mergedStreak,
+          stardust: typeof remote.stardust === 'number' ? Math.max(0, Math.floor(remote.stardust)) : (Number(AppState.user.stardust) || 0),
+          inventory: Array.isArray(remote.inventory)
+            ? normalizeShopInventory(remote.inventory)
+            : normalizeShopInventory(AppState.user.inventory),
           equippedFrame: normalizeSoranixFrameName(remote.equippedFrame || AppState.user.equippedFrame),
-          equippedNameGlow: normalizeSoranixGlowName(remote.equippedNameGlow || AppState.user.equippedNameGlow) || null,
-          equippedChatBadge: normalizeSoranixBadgeTitle(remote.equippedChatBadge || AppState.user.equippedChatBadge) || null,
+          equippedNameGlow: normalizeSoranixGlowName(remote.equippedNameGlow !== undefined ? remote.equippedNameGlow : AppState.user.equippedNameGlow) || null,
+          equippedChatBadge: normalizeSoranixBadgeTitle(remote.equippedChatBadge !== undefined ? remote.equippedChatBadge : AppState.user.equippedChatBadge) || null,
+          equippedStickerPack: null,
           authUid: firebaseUser.uid,
           password: ''
         };
@@ -10454,6 +10511,7 @@
         saveUsersDB(cached);
         startCloudSync(firebaseUser);
         updateViewableProfileUI();
+        if (AppState.currentTab === 'shop') renderShopCatalog();
         updateMaintenanceGuardUI();
         syncPrivacyPolicyUI();
         if (navigate && AppState.currentView !== 'privacy-policy') {
@@ -10488,9 +10546,12 @@
           password: '',
           streakDays: mergedStreak,
           streak: mergedStreak,
-          equippedFrame: normalizeSoranixFrameName(remote.equippedFrame || cached.equippedFrame),
-          equippedNameGlow: normalizeSoranixGlowName(remote.equippedNameGlow || cached.equippedNameGlow) || null,
-          equippedChatBadge: normalizeSoranixBadgeTitle(remote.equippedChatBadge || cached.equippedChatBadge) || null,
+          stardust: typeof remote.stardust === 'number' ? Math.max(0, Math.floor(remote.stardust)) : 100,
+          inventory: normalizeShopInventory(remote.inventory),
+          equippedFrame: normalizeSoranixFrameName(remote.equippedFrame || 'galaxy'),
+          equippedNameGlow: normalizeSoranixGlowName(remote.equippedNameGlow) || null,
+          equippedChatBadge: normalizeSoranixBadgeTitle(remote.equippedChatBadge) || null,
+          equippedStickerPack: null,
           friends: Array.isArray(remote.friends) ? remote.friends : [],
           incomingRequests: [],
           outgoingRequests: []
@@ -11205,7 +11266,7 @@
     };
 
     // ====================================================
-    // 16. EXPANDED COSMIC SHOP (105+ WELL-CRAFTED ANIME ITEMS)
+    // 16. COSMIC SHOP CATALOG (56 CURATED ANIME ITEMS)
     // ====================================================
     const COSMIC_SHOP_CATALOG = [
       // CATEGORY 1: PFP FRAMES (26 items)
@@ -11236,24 +11297,7 @@
       { id: 'frame_titanarmor', name: 'Titan Armored Frame', category: 'frame', cost: 700, frameClass: 'titanarmor', icon: 'fa-solid fa-shield-halved', desc: 'Hardened battle plate forged to withstand wall-level impacts.' },
       { id: 'frame_ninetails', name: 'Nine Tails Chakra Frame', category: 'frame', cost: 950, frameClass: 'ninetails', icon: 'fa-solid fa-paw', desc: 'Legendary vermilion chakra beast shroud burning with raw fury.' },
 
-      // CATEGORY 2: PROFILE BANNERS (15 items)
-      { id: 'banner_nebula', name: 'Infinite Cosmic Nebula', category: 'banner', cost: 200, bannerUrl: 'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-image', desc: 'Deep violet galactic cloud nursery swirling across dark void.' },
-      { id: 'banner_tokyo_cyber', name: 'Neo-Tokyo Cyber City', category: 'banner', cost: 350, bannerUrl: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-city', desc: 'Futuristic metropolis skyscrapers drenched in magenta rainfall.' },
-      { id: 'banner_shinjuku', name: 'Midnight Shinjuku Alley', category: 'banner', cost: 400, bannerUrl: 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-road', desc: 'Glowing lantern alleys reflecting neon lights after midnight.' },
-      { id: 'banner_dragon_temple', name: 'Dragon Mountain Shrine', category: 'banner', cost: 450, bannerUrl: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-torii-gate', desc: 'Historic mountain temple overlooking mist-covered bamboo peaks.' },
-      { id: 'banner_supernova', name: 'Supernova Horizon', category: 'banner', cost: 500, bannerUrl: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-meteor', desc: 'Cataclysmic star collapse shockwaves lighting up deep space.' },
-      { id: 'banner_sakura_moon', name: 'Cherry Blossom Blood Moon', category: 'banner', cost: 400, bannerUrl: 'https://images.unsplash.com/photo-1528164344705-475426879c0d?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-moon', desc: 'Full crimson moon illuminating ancient blooming sakura trees.' },
-      { id: 'banner_synthwave', name: 'Outrun Synthwave Sunset', category: 'banner', cost: 350, bannerUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-mountain', desc: 'Retrofuturistic wireframe grid sunset with digital palms.' },
-      { id: 'banner_singularity', name: 'Void Singularity', category: 'banner', cost: 600, bannerUrl: 'https://images.unsplash.com/photo-1502134249126-9f3755a50d78?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-circle', desc: 'Gravitational lensing ring bending spacetime around a black hole.' },
-      { id: 'banner_coral_ruins', name: 'Abyssal Sunken Temple', category: 'banner', cost: 400, bannerUrl: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-water', desc: 'Bioluminescent deep-sea ruins humming with ancient forgotten mana.' },
-      { id: 'banner_valhalla', name: 'Nordic Valhalla Aurora', category: 'banner', cost: 500, bannerUrl: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-wind', desc: 'Dancing green and violet northern lights across frozen glaciers.' },
-      { id: 'banner_cyber_alley', name: 'Cyberpunk Rainy Alley', category: 'banner', cost: 350, bannerUrl: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-umbrella', desc: 'Holographic billboards illuminating reflective puddle ripples.' },
-      { id: 'banner_stargate', name: 'Hyperdrive Stargate', category: 'banner', cost: 550, bannerUrl: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-ring', desc: 'Colossal orbital accelerator ring bridging distant galactic clusters.' },
-      { id: 'banner_solar_eruption', name: 'Solar Corona Eruption', category: 'banner', cost: 450, bannerUrl: 'https://images.unsplash.com/photo-1447433589675-4aaa569f3e05?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-sun', desc: 'Molten prominence arcs leaping millions of kilometers into space.' },
-      { id: 'banner_astral_portal', name: 'Astral Realm Gateway', category: 'banner', cost: 650, bannerUrl: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-archway', desc: 'Celestial stone archway opening into the infinite star corridor.' },
-      { id: 'banner_mech_hangar', name: 'Mecha Orbital Hangar', category: 'banner', cost: 500, bannerUrl: 'https://images.unsplash.com/photo-1464802686167-b939a6910659?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-robot', desc: 'Massive orbital dockyard preparing humanoid combat mechs.' },
-
-      // CATEGORY 3: NAME GLOWS (12 items)
+      // CATEGORY 2: NAME GLOWS (12 items)
       { id: 'glow_cyan', name: 'Electric Cyan Glow', category: 'name_glow', cost: 300, glowClass: 'name-glow-cyan', icon: 'fa-solid fa-wand-magic-sparkles', desc: 'Neon cyan atmospheric luminescence across your username.' },
       { id: 'glow_gold', name: 'Solar Gold Glow', category: 'name_glow', cost: 400, glowClass: 'name-glow-gold', icon: 'fa-solid fa-star', desc: 'Rich golden shimmer denoting prestige and high watch-time.' },
       { id: 'glow_crimson', name: 'Blood Crimson Glow', category: 'name_glow', cost: 450, glowClass: 'name-glow-crimson', icon: 'fa-solid fa-fire-flame-curved', desc: 'Menacing blood-red aura radiating intense dark battle prowess.' },
@@ -11267,7 +11311,7 @@
       { id: 'glow_lime', name: 'Toxic Lime Bio Glow', category: 'name_glow', cost: 300, glowClass: 'name-glow-lime', icon: 'fa-solid fa-biohazard', desc: 'Radioactive green neon charge highlighting your gamer tag.' },
       { id: 'glow_lavender', name: 'Celestial Lavender Glow', category: 'name_glow', cost: 350, glowClass: 'name-glow-lavender', icon: 'fa-solid fa-cloud-moon', desc: 'Serene ethereal lavender mist for cosmic dreamers.' },
 
-      // CATEGORY 4: CHAT BADGES (18 items)
+      // CATEGORY 3: CHAT BADGES (18 items)
       { id: 'badge_voyager', name: '[VIP Voyager] Badge', category: 'badge', cost: 200, badgeTitle: 'VIP Voyager', icon: 'fa-solid fa-user-astronaut', desc: 'Distinguished pioneer insignia displayed in Global Chat.' },
       { id: 'badge_anime_god', name: '[Anime God] Badge', category: 'badge', cost: 1000, badgeTitle: 'Anime God', icon: 'fa-solid fa-crown', desc: 'Supreme honor badge for voyagers who have seen it all.' },
       { id: 'badge_demon_king', name: '[Demon King] Badge', category: 'badge', cost: 800, badgeTitle: 'Demon King', icon: 'fa-solid fa-skull', desc: 'Menacing title claimed only by commanders of shadow realms.' },
@@ -11285,8 +11329,7 @@
       { id: 'badge_shadow_monarch', name: '[Shadow Monarch] Badge', category: 'badge', cost: 1200, badgeTitle: 'Shadow Monarch', icon: 'fa-solid fa-dungeon', desc: '"Arise" — Ruler of infinite shadow soldiers and monarch gates.' },
       { id: 'badge_stand_user', name: '[Stand User] Badge', category: 'badge', cost: 650, badgeTitle: 'Stand User', icon: 'fa-solid fa-arrow-trend-up', desc: 'Manifested fighting spirit visible only to fellow Stand users.' },
       { id: 'badge_saiyan_prince', name: '[Saiyan Prince] Badge', category: 'badge', cost: 800, badgeTitle: 'Saiyan Prince', icon: 'fa-solid fa-meteor', desc: 'Royal saiyan crest burning with unyielding proud warrior spirit.' },
-      { id: 'badge_celestial', name: '[Celestial Being] Badge', category: 'badge', cost: 950, badgeTitle: 'Celestial Being', icon: 'fa-solid fa-satellite', desc: 'Transcendent star traveler existing beyond time and space.' },
-
+      { id: 'badge_celestial', name: '[Celestial Being] Badge', category: 'badge', cost: 950, badgeTitle: 'Celestial Being', icon: 'fa-solid fa-satellite', desc: 'Transcendent star traveler existing beyond time and space.' }
     ];
     const SHOP_CATALOG = COSMIC_SHOP_CATALOG;
 
@@ -11535,13 +11578,102 @@
       }
     }
 
-    // Shop Catalog Rendering & Filtering
-    function getShopInventory() {
+    const SORANIX_SHOP_FALLBACK_IMAGE = '/assets/images/soranix-shop-fallback.svg';
+
+    function handleSoranixShopImageError(imgEl, customFallback) {
+      if (!imgEl) return;
+      if (imgEl.dataset && imgEl.dataset.fallbackApplied === '1') return;
+      if (imgEl.dataset) imgEl.dataset.fallbackApplied = '1';
+      imgEl.onerror = null;
+      imgEl.src = customFallback || SORANIX_SHOP_FALLBACK_IMAGE;
+    }
+
+    function normalizeShopInventory(rawInventory) {
       const validIds = new Set(COSMIC_SHOP_CATALOG.map(item => item.id));
-      const source = Array.isArray(AppState.user?.inventory) ? AppState.user.inventory : ['frame_galaxy', 'theme_violet'];
-      const inventory = [...new Set(source.filter(id => typeof id === 'string' && id !== 'audio_coin' && validIds.has(id)))];
-      AppState.user.inventory = inventory;
+      const out = [];
+      const seen = new Set();
+      const source = Array.isArray(rawInventory) ? rawInventory : [];
+      for (const entry of source) {
+        if (typeof entry !== 'string') continue;
+        const clean = entry.trim();
+        if (!clean || seen.has(clean)) continue;
+        if (validIds.has(clean) || clean === 'theme_violet') {
+          seen.add(clean);
+          out.push(clean);
+        }
+      }
+      if (!seen.has('frame_galaxy') && source.length === 0) {
+        out.push('frame_galaxy');
+      }
+      return out;
+    }
+
+    function getShopInventory() {
+      const inventory = normalizeShopInventory(AppState.user?.inventory);
+      if (AppState.user) AppState.user.inventory = inventory;
       return inventory;
+    }
+
+    function isShopItemOwned(itemId, inventory) {
+      return Array.isArray(inventory) && inventory.includes(itemId);
+    }
+
+    function isShopItemEquipped(item, user) {
+      if (!item || !user) return false;
+      if (item.category === 'frame') {
+        return normalizeSoranixFrameName(user.equippedFrame) === normalizeSoranixFrameName(item.frameClass);
+      }
+      if (item.category === 'name_glow') {
+        return normalizeSoranixGlowName(user.equippedNameGlow) === item.glowClass;
+      }
+      if (item.category === 'badge') {
+        return normalizeSoranixBadgeTitle(user.equippedChatBadge) === item.badgeTitle;
+      }
+      return false;
+    }
+
+    function applyAuthoritativeShopState(authState) {
+      if (!authState || typeof authState !== 'object' || !AppState.user) return;
+      if (typeof authState.stardust === 'number' && Number.isFinite(authState.stardust)) {
+        AppState.user.stardust = Math.max(0, Math.floor(authState.stardust));
+      }
+      if (Array.isArray(authState.inventory)) {
+        AppState.user.inventory = normalizeShopInventory(authState.inventory);
+      }
+      if (typeof authState.equippedFrame === 'string' && authState.equippedFrame) {
+        AppState.user.equippedFrame = normalizeSoranixFrameName(authState.equippedFrame);
+      }
+      if (authState.equippedNameGlow !== undefined) {
+        AppState.user.equippedNameGlow = normalizeSoranixGlowName(authState.equippedNameGlow) || null;
+      }
+      if (authState.equippedChatBadge !== undefined) {
+        AppState.user.equippedChatBadge = normalizeSoranixBadgeTitle(authState.equippedChatBadge) || null;
+      }
+      AppState.user.equippedStickerPack = null;
+      saveUserToLocalStorage();
+      updateViewableProfileUI();
+      renderShopCatalog();
+      if (AppState.shopPreviewItemId) {
+        refreshOpenShopPreviewModal();
+      }
+    }
+
+    function setShopPreviewFeedback(message = '', type = 'info') {
+      const box = $('shop-preview-feedback');
+      if (!box) return;
+      if (!message) {
+        box.className = 'hidden text-xs font-semibold px-3.5 py-2.5 rounded-xl border';
+        box.textContent = '';
+        return;
+      }
+      if (type === 'success') {
+        box.className = 'text-xs font-semibold px-3.5 py-2.5 rounded-xl border bg-[#873EFF]/15 border-[#873EFF]/50 text-white';
+      } else if (type === 'error') {
+        box.className = 'text-xs font-semibold px-3.5 py-2.5 rounded-xl border bg-[#161622] border-white/25 text-zinc-100';
+      } else {
+        box.className = 'text-xs font-semibold px-3.5 py-2.5 rounded-xl border bg-[#08080B] border-white/15 text-zinc-300';
+      }
+      box.textContent = message;
     }
 
     function renderShopCatalog() {
@@ -11550,201 +11682,209 @@
       const ownedCountEl = $('shop-owned-count');
       const totalBadge = $('shop-total-badge');
       const catAllCount = $('shop-cat-all-count');
+      const stardustDisplay = $('shop-stardust-display');
+      const clearBtn = $('shop-search-clear');
+
       if (totalBadge) totalBadge.textContent = `${COSMIC_SHOP_CATALOG.length} Items`;
       if (catAllCount) catAllCount.textContent = String(COSMIC_SHOP_CATALOG.length);
+      if (stardustDisplay) {
+        const bal = Math.max(0, Math.floor(Number(AppState.user?.stardust) || 0));
+        stardustDisplay.textContent = `${bal.toLocaleString()} Stardust Available`;
+      }
+
+      const categoryCounts = { frame: 0, name_glow: 0, badge: 0 };
+      for (const catalogItem of COSMIC_SHOP_CATALOG) {
+        if (Object.prototype.hasOwnProperty.call(categoryCounts, catalogItem.category)) {
+          categoryCounts[catalogItem.category] += 1;
+        }
+      }
+      Object.entries(categoryCounts).forEach(([catKey, count]) => {
+        const countEl = $(`shop-cat-${catKey}-count`);
+        if (countEl) countEl.textContent = String(count);
+      });
+
       if (!grid) return;
 
-      const userInventory = getShopInventory();
-      if (ownedCountEl) ownedCountEl.textContent = userInventory.length;
+      const normalizedInventory = getShopInventory();
+      const ownedCatalogItemsCount = COSMIC_SHOP_CATALOG.filter(i => normalizedInventory.includes(i.id)).length;
+      if (ownedCountEl) ownedCountEl.textContent = String(ownedCatalogItemsCount);
 
-      const filterCat = AppState.shopCategory || 'all';
+      const validCats = ['all', 'frame', 'name_glow', 'badge'];
+      const filterCat = validCats.includes(AppState.shopCategory) ? AppState.shopCategory : 'all';
+      if (filterCat !== AppState.shopCategory) AppState.shopCategory = 'all';
+
       const filterOwnership = AppState.shopOwnership || 'all';
       const search = (AppState.shopSearch || '').toLowerCase().trim();
+      const sortMode = AppState.shopSort || 'default';
+
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !search);
+      }
+
+      const sortSelect = $('shop-sort-select');
+      if (sortSelect && sortSelect.value !== sortMode) {
+        sortSelect.value = sortMode;
+      }
 
       const filtered = COSMIC_SHOP_CATALOG.filter(item => {
         if (filterCat !== 'all' && item.category !== filterCat) return false;
-        const isOwned = userInventory.includes(item.id);
+        const isOwned = isShopItemOwned(item.id, normalizedInventory);
         if (filterOwnership === 'owned' && !isOwned) return false;
         if (search) {
           const matchName = item.name.toLowerCase().includes(search);
           const matchDesc = item.desc.toLowerCase().includes(search);
-          const matchCat = item.category.toLowerCase().includes(search);
+          const matchCat = item.category.replace('_', ' ').toLowerCase().includes(search);
           if (!matchName && !matchDesc && !matchCat) return false;
         }
         return true;
       });
 
-      if (filtered.length === 0) {
+      const sorted = [...filtered];
+      if (sortMode === 'price-asc') {
+        sorted.sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name));
+      } else if (sortMode === 'price-desc') {
+        sorted.sort((a, b) => b.cost - a.cost || a.name.localeCompare(b.name));
+      } else if (sortMode === 'owned-first') {
+        sorted.sort((a, b) => {
+          const ownedDiff = Number(normalizedInventory.includes(b.id)) - Number(normalizedInventory.includes(a.id));
+          return ownedDiff !== 0 ? ownedDiff : a.cost - b.cost;
+        });
+      } else if (sortMode === 'name-asc') {
+        sorted.sort((a, b) => a.name.localeCompare(b.name));
+      }
+
+      if (sorted.length === 0) {
         grid.innerHTML = `
-          <div class="col-span-full py-16 text-center bg-[#0E0E14] rounded-2xl border border-white/10 space-y-3">
+          <div class="col-span-full py-16 px-4 text-center bg-[#0E0E14] rounded-2xl border border-white/10 space-y-3">
             <i class="fa-solid fa-box-open text-3xl text-[#873EFF]/60"></i>
             <h4 class="text-sm font-bold text-white">No Cosmic Items Found</h4>
             <p class="text-xs text-zinc-400 max-w-sm mx-auto">
-              ${filterOwnership === 'owned' ? 'You have not acquired any items in this category yet. Browse "All Items" to unlock cosmetics with Stardust.' : 'No items match your search filter.'}
+              ${filterOwnership === 'owned' ? 'You have not unlocked any items matching this filter yet. Browse "All Items" to unlock cosmetics with Stardust.' : 'No items match your search or filter criteria.'}
             </p>
           </div>
         `;
         return;
       }
 
-      grid.innerHTML = filtered.map(item => {
-        const isOwned = userInventory.includes(item.id);
-        const canAfford = !AppState.isGuest && (AppState.user.stardust || 0) >= item.cost;
-        let isEquipped = false;
+      const safeUserAvatar = AppState.user.avatarDataUrl ? escapeSoranixText(AppState.user.avatarDataUrl) : '';
+      const safeUsername = escapeSoranixText(AppState.user.username || 'Voyager');
+      const currentStardust = Math.max(0, Math.floor(Number(AppState.user.stardust) || 0));
 
-        if (item.category === 'frame' && normalizeSoranixFrameName(AppState.user.equippedFrame) === normalizeSoranixFrameName(item.frameClass)) isEquipped = true;
-        if (item.category === 'banner' && AppState.user.bannerDataUrl === item.bannerUrl) isEquipped = true;
-        if (item.category === 'name_glow' && normalizeSoranixGlowName(AppState.user.equippedNameGlow) === item.glowClass) isEquipped = true;
-        if (item.category === 'badge' && normalizeSoranixBadgeTitle(AppState.user.equippedChatBadge) === item.badgeTitle) isEquipped = true;
-        if (item.category === 'theme' && (AppState.theme === item.themeId || AppState.user.theme === item.themeId)) isEquipped = true;
+      grid.innerHTML = sorted.map(item => {
+        const isOwned = isShopItemOwned(item.id, normalizedInventory);
+        const canAfford = !AppState.isGuest && currentStardust >= item.cost;
+        const isEquipped = isShopItemEquipped(item, AppState.user);
+        const isPending = Boolean(AppState.shopInFlightIds && AppState.shopInFlightIds[item.id]);
 
-        const badgeLabel = item.category.replace('_', ' ').toUpperCase();
-        const safeUserAvatar = AppState.user.avatarDataUrl ? escapeSoranixText(AppState.user.avatarDataUrl) : '';
-        const safeUsername = escapeSoranixText(AppState.user.username || 'Voyager');
+        const safeId = escapeSoranixText(item.id);
+        const badgeLabel = escapeSoranixText(item.category.replace('_', ' ').toUpperCase());
+
+        const statusTagsHtml = `
+          <div class="flex flex-col items-end gap-1 shrink-0">
+            <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#161622] border border-white/10 text-zinc-300 whitespace-nowrap">${badgeLabel}</span>
+            ${isEquipped
+              ? '<span class="text-[9px] font-bold px-2 py-0.5 rounded-md bg-[#873EFF]/25 text-white border border-[#873EFF]/55 whitespace-nowrap">EQUIPPED</span>'
+              : isOwned
+                ? '<span class="text-[9px] font-semibold px-2 py-0.5 rounded-md bg-[#08080B] text-zinc-300 border border-white/15 whitespace-nowrap">OWNED</span>'
+                : ''}
+          </div>
+        `;
 
         let visualPreview = '';
         if (item.category === 'frame') {
           visualPreview = `
-            <div class="flex items-start justify-between gap-2">
-              <div class="pfp-frame-container frame-${normalizeSoranixFrameName(item.frameClass)} p-1.5 rounded-full shrink-0 my-1.5 ml-1">
+            <div class="h-24 w-full rounded-xl bg-[#08080B] border border-white/10 px-3 flex items-center justify-between gap-2 overflow-hidden">
+              <div class="pfp-frame-container frame-${normalizeSoranixFrameName(item.frameClass)} p-1.5 rounded-full shrink-0 ml-1">
                 <div class="w-12 h-12 rounded-full bg-[#161622] flex items-center justify-center overflow-hidden">
                   ${safeUserAvatar
-                    ? `<img src="${safeUserAvatar}" alt="${escapeSoranixText(item.name)}" class="w-full h-full object-cover rounded-full" />`
-                    : `<i class="${item.icon} text-base text-white"></i>`
+                    ? `<img src="${safeUserAvatar}" alt="${escapeSoranixText(item.name)}" referrerpolicy="no-referrer" onerror="if(window.handleSoranixShopImageError)window.handleSoranixShopImageError(this)" class="w-full h-full object-cover rounded-full" />`
+                    : `<i class="${escapeSoranixText(item.icon)} text-base text-white"></i>`
                   }
                 </div>
               </div>
-              <div class="flex flex-col items-end gap-1">
-                <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#161622] border border-white/10 text-zinc-300">${badgeLabel}</span>
-                ${isEquipped ? '<span class="text-[9px] font-bold px-2 py-0.5 rounded-md bg-[#873EFF]/20 text-white border border-[#873EFF]/45">EQUIPPED</span>' : ''}
-              </div>
-            </div>
-          `;
-        } else if (item.category === 'banner') {
-          visualPreview = `
-            <div class="relative h-20 w-full rounded-xl overflow-hidden border border-white/10 bg-[#08080B]">
-              <img src="${escapeSoranixText(item.bannerUrl)}" alt="${escapeSoranixText(item.name)}" loading="lazy" class="w-full h-full object-cover" />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent"></div>
-              <div class="absolute top-1.5 right-1.5 flex items-center gap-1">
-                ${isEquipped ? '<span class="text-[9px] font-bold px-2 py-0.5 rounded-md bg-[#873EFF] text-white">EQUIPPED</span>' : ''}
-                <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-black/80 text-zinc-200 border border-white/15">${badgeLabel}</span>
-              </div>
-              <div class="absolute bottom-1.5 left-2 w-7 h-7 rounded-lg bg-black/80 border border-white/15 flex items-center justify-center">
-                <i class="${item.icon} text-xs text-[#873EFF]"></i>
-              </div>
+              ${statusTagsHtml}
             </div>
           `;
         } else if (item.category === 'name_glow') {
           visualPreview = `
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#08080B] border border-white/10 flex items-center gap-2">
-                <i class="${item.icon} text-xs text-[#873EFF] shrink-0"></i>
-                <span class="text-sm font-display font-extrabold truncate ${item.glowClass}">${safeUsername}</span>
+            <div class="h-24 w-full rounded-xl bg-[#08080B] border border-white/10 px-3 flex items-center justify-between gap-2 overflow-hidden">
+              <div class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-[#161622]/70 border border-white/10 flex items-center gap-2">
+                <i class="${escapeSoranixText(item.icon)} text-xs text-[#873EFF] shrink-0"></i>
+                <span class="text-sm font-display font-extrabold truncate ${escapeSoranixText(item.glowClass || '')}">${safeUsername}</span>
               </div>
-              <div class="flex flex-col items-end gap-1 shrink-0">
-                <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#161622] border border-white/10 text-zinc-300">${badgeLabel}</span>
-                ${isEquipped ? '<span class="text-[9px] font-bold px-2 py-0.5 rounded-md bg-[#873EFF]/20 text-white border border-[#873EFF]/45">EQUIPPED</span>' : ''}
-              </div>
-            </div>
-          `;
-        } else if (item.category === 'badge') {
-          visualPreview = `
-            <div class="flex items-center justify-between gap-2">
-              <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#08080B] border border-[#873EFF]/40 text-white text-xs font-bold">
-                <i class="${item.icon} text-xs text-[#873EFF]"></i>
-                <span>[${escapeSoranixText(item.badgeTitle)}]</span>
-              </div>
-              <div class="flex flex-col items-end gap-1 shrink-0">
-                <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#161622] border border-white/10 text-zinc-300">${badgeLabel}</span>
-                ${isEquipped ? '<span class="text-[9px] font-bold px-2 py-0.5 rounded-md bg-[#873EFF]/20 text-white border border-[#873EFF]/45">EQUIPPED</span>' : ''}
-              </div>
-            </div>
-          `;
-        } else if (item.category === 'theme') {
-          const pal = COSMIC_THEME_PALETTES[item.themeId] || COSMIC_THEME_PALETTES.violet;
-          visualPreview = `
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <div class="h-8 flex-1 rounded-xl border border-white/15 flex items-center px-2.5 gap-2" style="background: linear-gradient(135deg, ${pal.color}, ${pal.sec});">
-                  <span class="w-3 h-3 rounded-full bg-white/90"></span>
-                  <span class="text-[10px] font-mono font-bold text-white uppercase tracking-wider">${escapeSoranixText(item.themeId)}</span>
-                </div>
-                <div class="flex flex-col items-end gap-1 shrink-0">
-                  <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#161622] border border-white/10 text-zinc-300">${badgeLabel}</span>
-                  ${isEquipped ? '<span class="text-[9px] font-bold px-2 py-0.5 rounded-md bg-[#873EFF]/20 text-white border border-[#873EFF]/45">EQUIPPED</span>' : ''}
-                </div>
-              </div>
+              ${statusTagsHtml}
             </div>
           `;
         } else {
           visualPreview = `
-            <div class="flex items-start justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-11 h-11 rounded-xl bg-[#08080B] border border-white/10 flex items-center justify-center shrink-0">
-                  <i class="${item.icon} text-base text-[#873EFF]"></i>
-                </div>
-                <div class="flex flex-wrap gap-1">
-                  <span class="px-2 py-0.5 rounded-md bg-[#873EFF]/15 border border-[#873EFF]/35 text-[10px] font-bold text-white">CHAT EMOTE</span>
-                </div>
+            <div class="h-24 w-full rounded-xl bg-[#08080B] border border-white/10 px-3 flex items-center justify-between gap-2 overflow-hidden">
+              <div class="min-w-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#161622] border border-[#873EFF]/45 text-white text-xs font-bold max-w-full">
+                <i class="${escapeSoranixText(item.icon)} text-xs text-[#873EFF] shrink-0"></i>
+                <span class="truncate">[${escapeSoranixText(item.badgeTitle || '')}]</span>
               </div>
-              <div class="flex flex-col items-end gap-1 shrink-0">
-                <span class="text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#161622] border border-white/10 text-zinc-300">${badgeLabel}</span>
-                ${isEquipped ? '<span class="text-[9px] font-bold px-2 py-0.5 rounded-md bg-[#873EFF]/20 text-white border border-[#873EFF]/45">EQUIPPED</span>' : ''}
-              </div>
+              ${statusTagsHtml}
             </div>
           `;
         }
 
+        let primaryActionHtml = '';
+        if (isPending) {
+          primaryActionHtml = `
+            <button type="button" disabled class="px-3 py-1.5 min-h-[34px] rounded-xl bg-[#161622] border border-[#873EFF]/40 text-zinc-200 text-xs font-bold cursor-wait inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <i class="fa-solid fa-circle-notch fa-spin text-[#873EFF] text-[10px]"></i>
+              <span>Processing...</span>
+            </button>
+          `;
+        } else if (isEquipped) {
+          primaryActionHtml = `
+            <button type="button" disabled class="px-3 py-1.5 min-h-[34px] rounded-xl bg-[#161622] border border-[#873EFF]/40 text-zinc-300 text-xs font-bold cursor-default inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <i class="fa-solid fa-check text-[#873EFF] text-[10px]"></i>
+              <span>Equipped</span>
+            </button>
+          `;
+        } else if (isOwned) {
+          primaryActionHtml = `
+            <button type="button" onclick="equipShopItem('${safeId}')" class="px-3 py-1.5 min-h-[34px] rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-white text-xs font-bold cursor-pointer transition-colors whitespace-nowrap">
+              Equip
+            </button>
+          `;
+        } else {
+          primaryActionHtml = `
+            <button type="button" onclick="buyShopItem('${safeId}')" class="px-3 py-1.5 min-h-[34px] rounded-xl ${canAfford ? 'bg-[#873EFF] hover:bg-[#995CFF] text-white' : 'bg-[#161622] border border-white/15 text-zinc-300 hover:text-white hover:border-white/25'} text-xs font-bold cursor-pointer transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <i class="fa-solid fa-cart-shopping text-[10px]"></i>
+              <span>Unlock</span>
+            </button>
+          `;
+        }
+
         return `
-          <div class="bg-[#0E0E14] rounded-2xl p-4 flex flex-col justify-between space-y-3 border ${isEquipped ? 'border-[#873EFF]' : 'border-white/10'} hover:border-[#873EFF]/50 transition-colors">
-            <div class="space-y-3">
+          <div class="h-full bg-[#0E0E14] rounded-2xl p-4 flex flex-col justify-between gap-3 border ${isEquipped ? 'border-[#873EFF]' : 'border-white/10'} hover:border-[#873EFF]/50 transition-colors min-w-0 overflow-hidden">
+            <div class="flex flex-col gap-3 min-w-0 flex-1">
               ${visualPreview}
 
-              <!-- Title & Description -->
-              <div>
-                <h4 class="text-sm font-bold text-white line-clamp-1 ${item.glowClass || ''}">${escapeSoranixText(item.name)}</h4>
-                <p class="text-xs text-zinc-400 mt-1 line-clamp-2 leading-relaxed">${escapeSoranixText(item.desc)}</p>
+              <div class="min-w-0 flex-1 flex flex-col">
+                <h4 class="text-sm font-bold text-white line-clamp-1 ${escapeSoranixText(item.glowClass || '')}">${escapeSoranixText(item.name)}</h4>
+                <p class="text-xs text-zinc-400 mt-1 line-clamp-2 leading-relaxed min-h-[2.4rem]">${escapeSoranixText(item.desc)}</p>
               </div>
             </div>
 
-            <!-- Price & Action Button (with Live Preview on Customisables) -->
-            <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 text-xs font-bold tabular-nums ${isOwned ? 'text-zinc-400' : 'text-white'}">
-                <i class="fa-solid fa-coins text-[10px] text-[#873EFF]"></i>
-                <span>${item.cost === 0 ? 'FREE' : `${item.cost.toLocaleString()} Stardust`}</span>
+            <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2 min-w-0 mt-auto">
+              <div class="flex items-center gap-1.5 text-xs font-bold tabular-nums min-w-0 ${isOwned ? 'text-zinc-400' : 'text-white'}">
+                <i class="fa-solid fa-coins text-[10px] text-[#873EFF] shrink-0"></i>
+                <span class="truncate">${item.cost === 0 ? 'FREE' : `${item.cost.toLocaleString()} Stardust`}</span>
               </div>
 
-              <div class="flex items-center gap-1.5">
-                ${(item.category === 'frame' || item.category === 'banner' || item.category === 'name_glow' || item.category === 'badge' || item.category === 'theme') ? `
-                  <button 
-                    type="button"
-                    onclick="openShopItemPreview('${item.id}')" 
-                    class="px-2.5 py-1.5 rounded-xl bg-[#161622] hover:bg-white/10 text-zinc-200 hover:text-white border border-white/10 text-xs font-semibold cursor-pointer transition-colors flex items-center gap-1.5" 
-                    title="Live Preview Item"
-                  >
-                    <i class="fa-solid fa-eye text-[#873EFF] text-[10px]"></i>
-                    <span>Preview</span>
-                  </button>
-                ` : ''}
-
-                ${isEquipped ? `
-                  <button disabled class="px-3 py-1.5 rounded-xl bg-[#161622] border border-white/10 text-zinc-400 text-xs font-bold cursor-default">
-                    Active
-                  </button>
-                ` : isOwned && item.category === 'sticker' ? `
-                  <button disabled title="Owned; chat sticker activation is not available yet" class="px-3 py-1.5 rounded-xl bg-[#161622] border border-white/10 text-zinc-400 text-xs font-bold cursor-default">
-                    Owned
-                  </button>
-                ` : isOwned ? `
-                  <button onclick="equipShopItem('${item.id}')" class="px-3 py-1.5 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-white text-xs font-bold cursor-pointer transition-colors">
-                    Equip
-                  </button>
-                ` : `
-                  <button onclick="buyShopItem('${item.id}')" class="px-3 py-1.5 rounded-xl ${canAfford ? 'bg-[#873EFF] hover:bg-[#995CFF] text-white' : 'bg-[#161622] border border-white/10 text-zinc-400 hover:text-white'} text-xs font-bold cursor-pointer transition-colors flex items-center gap-1.5">
-                    <i class="fa-solid fa-cart-shopping text-[10px]"></i>
-                    <span>Unlock</span>
-                  </button>
-                `}
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button 
+                  type="button"
+                  onclick="openShopItemPreview('${safeId}')" 
+                  class="px-2.5 py-1.5 min-h-[34px] rounded-xl bg-[#161622] hover:bg-white/10 text-zinc-200 hover:text-white border border-white/10 text-xs font-semibold cursor-pointer transition-colors inline-flex items-center justify-center gap-1 whitespace-nowrap" 
+                  title="Preview Item"
+                >
+                  <i class="fa-solid fa-eye text-[#873EFF] text-[10px]"></i>
+                  <span>Preview</span>
+                </button>
+                ${primaryActionHtml}
               </div>
             </div>
           </div>
@@ -11753,32 +11893,39 @@
     }
 
     function filterShopCategory(cat) {
-      AppState.shopCategory = cat;
-      const cats = ['all', 'frame', 'banner', 'name_glow', 'badge', 'theme'];
-      cats.forEach(c => {
+      const validCats = ['all', 'frame', 'name_glow', 'badge'];
+      const nextCat = validCats.includes(cat) ? cat : 'all';
+      AppState.shopCategory = nextCat;
+      ['all', 'frame', 'name_glow', 'badge'].forEach(c => {
         const btn = $(`shop-cat-${c}`);
         if (!btn) return;
-        if (c === cat) {
-          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition-colors bg-[#873EFF] text-white cursor-pointer whitespace-nowrap';
+        if (c === nextCat) {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition-colors bg-[#873EFF] text-white cursor-pointer whitespace-nowrap shrink-0';
         } else {
-          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition-colors text-zinc-400 hover:text-white bg-[#0E0E14] border border-white/10 hover:bg-[#161622] cursor-pointer whitespace-nowrap';
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors text-zinc-400 hover:text-white bg-[#0E0E14] border border-white/10 hover:border-white/20 cursor-pointer whitespace-nowrap shrink-0';
         }
       });
       renderShopCatalog();
     }
 
     function setShopOwnershipFilter(ownership) {
-      AppState.shopOwnership = ownership;
+      AppState.shopOwnership = ownership === 'owned' ? 'owned' : 'all';
       const btnAll = $('shop-filter-all');
       const btnOwned = $('shop-filter-owned');
 
-      if (ownership === 'all') {
-        if (btnAll) btnAll.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-[#873EFF] text-white transition-colors cursor-pointer';
-        if (btnOwned) btnOwned.className = 'px-3.5 py-2 rounded-xl text-xs font-bold text-zinc-400 hover:text-white bg-[#08080B] border border-white/10 hover:bg-[#161622] transition-colors cursor-pointer flex items-center gap-1.5';
+      if (AppState.shopOwnership === 'all') {
+        if (btnAll) btnAll.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-[#873EFF] text-white transition-colors cursor-pointer shrink-0';
+        if (btnOwned) btnOwned.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white bg-[#0E0E14] border border-white/10 hover:border-white/20 transition-colors cursor-pointer flex items-center gap-1.5 tabular-nums shrink-0';
       } else {
-        if (btnOwned) btnOwned.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-[#873EFF] text-white transition-colors cursor-pointer flex items-center gap-1.5';
-        if (btnAll) btnAll.className = 'px-3.5 py-2 rounded-xl text-xs font-bold text-zinc-400 hover:text-white bg-[#08080B] border border-white/10 hover:bg-[#161622] transition-colors cursor-pointer';
+        if (btnOwned) btnOwned.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-[#873EFF] text-white transition-colors cursor-pointer flex items-center gap-1.5 tabular-nums shrink-0';
+        if (btnAll) btnAll.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold text-zinc-400 hover:text-white bg-[#0E0E14] border border-white/10 hover:border-white/20 transition-colors cursor-pointer shrink-0';
       }
+      renderShopCatalog();
+    }
+
+    function handleShopSortChange() {
+      const sel = $('shop-sort-select');
+      AppState.shopSort = sel ? sel.value : 'default';
       renderShopCatalog();
     }
 
@@ -11788,9 +11935,16 @@
       renderShopCatalog();
     }
 
-    function buyShopItem(itemId) {
-      if (AppState.isGuest) {
-        showToast('Account Required: Please Sign Up or Log In to buy cosmetics from the Cosmic Shop!', 'error');
+    function clearShopSearch() {
+      const input = $('shop-search-input');
+      if (input) input.value = '';
+      AppState.shopSearch = '';
+      renderShopCatalog();
+    }
+
+    async function buyShopItem(itemId) {
+      if (AppState.isGuest || !auth.currentUser || auth.currentUser.isAnonymous) {
+        showToast('Account Required: Please Sign Up or Log In to unlock cosmetics from the Cosmic Shop!', 'error');
         openAuthModal('signup');
         return;
       }
@@ -11798,102 +11952,125 @@
       const item = COSMIC_SHOP_CATALOG.find(i => i.id === itemId);
       if (!item) {
         showToast('That shop item could not be found. Refresh the shop and try again.', 'error');
+        setShopPreviewFeedback('That shop item could not be found.', 'error');
+        return;
+      }
+
+      if (!AppState.shopInFlightIds) AppState.shopInFlightIds = {};
+      if (AppState.shopInFlightIds[itemId]) {
         return;
       }
 
       const inventory = getShopInventory();
-      if (inventory.includes(itemId)) {
-        equipShopItem(itemId);
+      if (isShopItemOwned(itemId, inventory)) {
+        await equipShopItem(itemId);
         return;
       }
 
-      const cost = Number(item.cost);
-      const currentCoins = Number(AppState.user.stardust) || 0;
-      if (!Number.isFinite(cost) || cost < 0) {
-        showToast('This item has an invalid price and cannot be purchased.', 'error');
-        return;
-      }
-      if (currentCoins < cost) {
-        showToast(`Insufficient Stardust! You have ${currentCoins} Stardust. Stream anime to earn +50 Stardust every 5 mins!`, 'error');
-        return;
-      }
-
-      // Deduct coins & add to inventory
-      AppState.user.stardust = currentCoins - cost;
-      AppState.user.inventory = [...inventory, itemId];
-
-      SoranixAudio.play('coin');
-
-      // Auto-equip purchased item
-      if (item.category === 'frame') AppState.user.equippedFrame = item.frameClass;
-      if (item.category === 'banner') AppState.user.bannerDataUrl = item.bannerUrl;
-      if (item.category === 'name_glow') AppState.user.equippedNameGlow = item.glowClass;
-      if (item.category === 'badge') AppState.user.equippedChatBadge = item.badgeTitle;
-      if (item.category === 'theme') setCosmicTheme(item.themeId, false);
-
-      saveUserToLocalStorage();
-      updateViewableProfileUI();
+      AppState.shopInFlightIds[itemId] = true;
       renderShopCatalog();
-      closeShopItemPreview();
+      if (AppState.shopPreviewItemId === itemId) refreshOpenShopPreviewModal();
 
-      addNotification(AppState.user.username, {
-        type: 'shop',
-        title: 'Cosmic Item Unlocked!',
-        body: `You added "${item.name}" to your inventory for ${cost} Stardust.`
-      });
+      try {
+        const result = await purchaseShopItemServer(itemId);
+        if (result.authoritativeState) {
+          applyAuthoritativeShopState(result.authoritativeState);
+        }
+        if (!result.ok) {
+          const errMsg = result.error || 'Purchase could not be completed. No Stardust was deducted.';
+          setShopPreviewFeedback(errMsg, 'error');
+          showToast(errMsg, 'error');
+          return;
+        }
 
-      showToast(`Unlocked ${item.name}! Added to your inventory.`, 'success');
+        SoranixAudio.play('coin');
+        const successMsg = result.message || `Unlocked ${item.name}!`;
+        setShopPreviewFeedback(successMsg, 'success');
+
+        addNotification(AppState.user.username, {
+          type: 'shop',
+          title: 'Cosmic Item Unlocked!',
+          body: `You added "${item.name}" to your vault for ${item.cost === 0 ? 'FREE' : `${item.cost.toLocaleString()} Stardust`}.`
+        });
+        showToast(successMsg, 'success');
+      } catch (err) {
+        console.error('Shop purchase error:', err);
+        const errMsg = err?.message || 'Shop purchase failed. Please check your connection and try again.';
+        setShopPreviewFeedback(errMsg, 'error');
+        showToast(errMsg, 'error');
+      } finally {
+        delete AppState.shopInFlightIds[itemId];
+        renderShopCatalog();
+        if (AppState.shopPreviewItemId === itemId) refreshOpenShopPreviewModal();
+      }
     }
 
-    function equipShopItem(itemId) {
-      if (AppState.isGuest) {
+    async function equipShopItem(itemId) {
+      if (AppState.isGuest || !auth.currentUser || auth.currentUser.isAnonymous) {
         showToast('Account Required: Please Sign Up or Log In to equip cosmetics.', 'info');
         openAuthModal('signup');
         return;
       }
+
       const item = COSMIC_SHOP_CATALOG.find(i => i.id === itemId);
       if (!item) {
         showToast('That shop item could not be found.', 'error');
         return;
       }
-      if (!getShopInventory().includes(itemId)) {
-        showToast('You need to unlock this item before you can equip it.', 'error');
+
+      if (!AppState.shopInFlightIds) AppState.shopInFlightIds = {};
+      if (AppState.shopInFlightIds[itemId]) {
         return;
       }
 
-      if (item.category === 'frame') {
-        AppState.user.equippedFrame = item.frameClass;
-        showToast(`Equipped ${item.name}!`, 'info');
-      } else if (item.category === 'banner') {
-        AppState.user.bannerDataUrl = item.bannerUrl;
-        showToast(`Equipped ${item.name}!`, 'info');
-      } else if (item.category === 'name_glow') {
-        AppState.user.equippedNameGlow = item.glowClass;
-        showToast(`Equipped ${item.name}!`, 'info');
-      } else if (item.category === 'badge') {
-        AppState.user.equippedChatBadge = item.badgeTitle;
-        showToast(`Equipped [${item.badgeTitle}] Chat Badge!`, 'info');
-      } else if (item.category === 'theme') {
-        setCosmicTheme(item.themeId, true);
-      } else if (item.category === 'sticker') {
-        showToast('Sticker packs are saved in your inventory; chat sticker activation is not available yet.', 'info');
-        return;
-      } else {
-        showToast('This item cannot be equipped.', 'error');
+      if (!isShopItemOwned(itemId, getShopInventory())) {
+        const msg = 'Unlock this item before equipping it.';
+        setShopPreviewFeedback(msg, 'error');
+        showToast(msg, 'error');
         return;
       }
 
-      SoranixAudio.play('click');
-      saveUserToLocalStorage();
-      updateViewableProfileUI();
+      AppState.shopInFlightIds[itemId] = true;
       renderShopCatalog();
-      closeShopItemPreview();
+      if (AppState.shopPreviewItemId === itemId) refreshOpenShopPreviewModal();
+
+      try {
+        const result = await equipShopItemServer(itemId);
+        if (result.authoritativeState) {
+          applyAuthoritativeShopState(result.authoritativeState);
+        }
+        if (!result.ok) {
+          const errMsg = result.error || 'Could not equip this item right now.';
+          setShopPreviewFeedback(errMsg, 'error');
+          showToast(errMsg, 'error');
+          return;
+        }
+
+        SoranixAudio.play('click');
+        const okMsg = result.message || `Equipped ${item.name}!`;
+        setShopPreviewFeedback(okMsg, 'success');
+        showToast(okMsg, 'success');
+      } catch (err) {
+        console.error('Shop equip error:', err);
+        const errMsg = err?.message || 'Failed to equip cosmetic. Please try again.';
+        setShopPreviewFeedback(errMsg, 'error');
+        showToast(errMsg, 'error');
+      } finally {
+        delete AppState.shopInFlightIds[itemId];
+        renderShopCatalog();
+        if (AppState.shopPreviewItemId === itemId) refreshOpenShopPreviewModal();
+      }
     }
 
     // ----------------------------------------------------
-    // LIVE PREVIEW ON CUSTOMISABLE SHOP ITEMS
+    // LIVE PREVIEW ON ALL SHOP ITEMS
     // ----------------------------------------------------
-    function openShopItemPreview(itemId) {
+    function refreshOpenShopPreviewModal() {
+      if (!AppState.shopPreviewItemId) return;
+      openShopItemPreview(AppState.shopPreviewItemId, true);
+    }
+
+    function openShopItemPreview(itemId, preserveFeedback = false) {
       if (AppState.isGuest) {
         showToast('Account Required: Please Sign Up or Log In to preview and unlock shop items.', 'info');
         openAuthModal('signup');
@@ -11902,37 +12079,64 @@
       const item = COSMIC_SHOP_CATALOG.find(i => i.id === itemId);
       if (!item) return;
 
+      AppState.shopPreviewItemId = itemId;
+      if (!preserveFeedback) {
+        setShopPreviewFeedback('', 'info');
+      }
+
       const modal = $('shop-item-preview-modal');
       const nameEl = $('shop-preview-item-name');
       const catEl = $('shop-preview-item-category');
       const descEl = $('shop-preview-item-desc');
       const iconEl = $('shop-preview-item-icon');
-      
+      const pricePill = $('shop-preview-price-pill');
+      const statusPill = $('shop-preview-status-pill');
+
       if (nameEl) nameEl.textContent = item.name;
-      if (catEl) catEl.textContent = item.category.replace('_', ' ');
+      if (catEl) catEl.textContent = item.category.replace('_', ' ').toUpperCase();
       if (descEl) descEl.textContent = item.desc;
       if (iconEl) iconEl.className = item.icon || 'fa-solid fa-eye';
+      if (pricePill) {
+        const priceLabel = item.cost === 0 ? 'FREE' : `${item.cost.toLocaleString()} Stardust`;
+        pricePill.innerHTML = `<i class="fa-solid fa-coins text-[#873EFF] text-[10px]"></i><span>${escapeSoranixText(priceLabel)}</span>`;
+      }
 
-      // Current user baseline
       const u = AppState.user;
-      const username = AppState.isGuest ? 'Guest Explorer' : u.username;
+      const username = AppState.isGuest ? 'Guest Explorer' : (u.username || 'Voyager');
       const level = u.level || 1;
       const rankTitle = u.title || 'Level 1 Novice Voyager';
+      const userInventory = getShopInventory();
+      const isOwned = isShopItemOwned(item.id, userInventory);
+      const isEquipped = isShopItemEquipped(item, u);
+      const isPending = Boolean(AppState.shopInFlightIds && AppState.shopInFlightIds[item.id]);
 
-      // Computed preview styles
-      let previewBanner = u.bannerDataUrl || '/soranix-hero.jpg';
-      let previewFrame = u.equippedFrame || 'galaxy';
-      let previewGlowClass = u.equippedNameGlow || '';
-      let previewBadge = u.equippedChatBadge || rankTitle;
+      if (statusPill) {
+        if (isEquipped) {
+          statusPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#873EFF]/20 border border-[#873EFF]/55 text-[11px] font-bold text-white';
+          statusPill.textContent = 'Equipped';
+        } else if (isOwned) {
+          statusPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#161622] border border-white/20 text-[11px] font-bold text-white';
+          statusPill.textContent = 'Owned (In Vault)';
+        } else {
+          statusPill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#08080B] border border-white/15 text-[11px] font-semibold text-zinc-400';
+          statusPill.textContent = 'Locked';
+        }
+      }
 
-      if (item.category === 'banner') previewBanner = item.bannerUrl;
-      if (item.category === 'frame') previewFrame = item.frameClass;
-      if (item.category === 'name_glow') previewGlowClass = item.glowClass;
-      if (item.category === 'badge') previewBadge = item.badgeTitle;
+      const previewBanner = u.bannerDataUrl || '/soranix-hero.jpg';
+      let previewFrame = normalizeSoranixFrameName(u.equippedFrame || 'galaxy');
+      let previewGlowClass = normalizeSoranixGlowName(u.equippedNameGlow) || '';
+      let previewBadge = normalizeSoranixBadgeTitle(u.equippedChatBadge) || rankTitle;
 
-      // 1. Profile Appearance Simulation
+      if (item.category === 'frame') previewFrame = normalizeSoranixFrameName(item.frameClass);
+      if (item.category === 'name_glow') previewGlowClass = item.glowClass || '';
+      if (item.category === 'badge') previewBadge = item.badgeTitle || previewBadge;
+
       const bannerImg = $('shop-preview-banner-img');
-      if (bannerImg) bannerImg.src = previewBanner;
+      if (bannerImg) {
+        if (bannerImg.dataset) delete bannerImg.dataset.fallbackApplied;
+        bannerImg.src = previewBanner;
+      }
 
       const frameWrapper = $('shop-preview-frame-wrapper');
       if (frameWrapper) {
@@ -11963,7 +12167,6 @@
       const rankText = $('shop-preview-rank-text');
       if (rankText) rankText.textContent = `Level ${level} Cosmic Voyager`;
 
-      // 2. Global Chat Broadcast Simulation
       const chatFrame = $('shop-preview-chat-frame');
       if (chatFrame) {
         chatFrame.className = `pfp-frame-container frame-${normalizeSoranixFrameName(previewFrame)} p-0.5 shrink-0 rounded-full`;
@@ -11990,35 +12193,38 @@
       const chatBadge = $('shop-preview-chat-badge');
       if (chatBadge) chatBadge.textContent = previewBadge;
 
-      // 3. Dynamic Action Button Inside Preview Modal
+      const chatMsg = $('shop-preview-chat-message');
+      if (chatMsg) chatMsg.textContent = 'Streaming anime and exploring cosmic stargates across Soranix!';
+
       const btnContainer = $('shop-preview-action-btn-container');
       if (btnContainer) {
-        const userInventory = u.inventory || ['frame_galaxy', 'theme_violet'];
-        const isOwned = userInventory.includes(item.id);
-        const canAfford = !AppState.isGuest && (u.stardust || 0) >= item.cost;
-        
-        let isEquipped = false;
-        if (item.category === 'frame' && u.equippedFrame === item.frameClass) isEquipped = true;
-        if (item.category === 'banner' && u.bannerDataUrl === item.bannerUrl) isEquipped = true;
-        if (item.category === 'name_glow' && u.equippedNameGlow === item.glowClass) isEquipped = true;
-        if (item.category === 'badge' && u.equippedChatBadge === item.badgeTitle) isEquipped = true;
-        if (item.category === 'theme' && (AppState.theme === item.themeId || u.theme === item.themeId)) isEquipped = true;
+        const currentStardust = Math.max(0, Math.floor(Number(u.stardust) || 0));
+        const canAfford = !AppState.isGuest && currentStardust >= item.cost;
+        const safeId = escapeSoranixText(item.id);
 
-        if (isEquipped) {
+        if (isPending) {
           btnContainer.innerHTML = `
-            <button disabled class="w-full py-2.5 rounded-xl bg-[#161622] border border-white/10 text-zinc-400 text-xs font-bold cursor-default text-center min-h-[42px]">
-              Currently Equipped
+            <button type="button" disabled class="w-full py-2.5 rounded-xl bg-[#161622] border border-[#873EFF]/45 text-zinc-200 text-xs font-bold cursor-wait flex items-center justify-center gap-2 min-h-[42px]">
+              <i class="fa-solid fa-circle-notch fa-spin text-[#873EFF] text-xs"></i>
+              <span>Processing...</span>
+            </button>
+          `;
+        } else if (isEquipped) {
+          btnContainer.innerHTML = `
+            <button type="button" disabled class="w-full py-2.5 rounded-xl bg-[#161622] border border-[#873EFF]/45 text-zinc-300 text-xs font-bold cursor-default flex items-center justify-center gap-2 min-h-[42px]">
+              <i class="fa-solid fa-check text-[#873EFF] text-xs"></i>
+              <span>Equipped</span>
             </button>
           `;
         } else if (isOwned) {
           btnContainer.innerHTML = `
-            <button onclick="equipShopItem('${item.id}')" class="w-full py-2.5 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-white text-xs font-bold transition-colors cursor-pointer text-center min-h-[42px]">
+            <button type="button" onclick="equipShopItem('${safeId}')" class="w-full py-2.5 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-white text-xs font-bold transition-colors cursor-pointer text-center min-h-[42px]">
               Equip Item Now
             </button>
           `;
         } else {
           btnContainer.innerHTML = `
-            <button onclick="buyShopItem('${item.id}')" class="w-full py-2.5 rounded-xl ${canAfford ? 'bg-[#873EFF] hover:bg-[#995CFF] text-white' : 'bg-[#161622] text-zinc-300 border border-white/15 hover:bg-white/10'} text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-2 min-h-[42px]">
+            <button type="button" onclick="buyShopItem('${safeId}')" class="w-full py-2.5 rounded-xl ${canAfford ? 'bg-[#873EFF] hover:bg-[#995CFF] text-white' : 'bg-[#161622] text-zinc-300 border border-white/15 hover:bg-white/10'} text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-2 min-h-[42px]">
               <i class="fa-solid fa-cart-shopping text-xs"></i>
               <span>Unlock (${item.cost === 0 ? 'FREE' : `${item.cost.toLocaleString()} Stardust`})</span>
             </button>
@@ -12034,6 +12240,8 @@
     }
 
     function closeShopItemPreview() {
+      AppState.shopPreviewItemId = null;
+      setShopPreviewFeedback('', 'info');
       const modal = $('shop-item-preview-modal');
       if (modal) {
         modal.classList.remove('flex');
@@ -19691,7 +19899,11 @@
     window.closeShopItemPreview = closeShopItemPreview;
     window.filterShopCategory = filterShopCategory;
     window.setShopOwnershipFilter = setShopOwnershipFilter;
+    window.handleShopSortChange = handleShopSortChange;
     window.handleShopSearchInput = handleShopSearchInput;
+    window.clearShopSearch = clearShopSearch;
+    window.handleSoranixShopImageError = handleSoranixShopImageError;
+    window.normalizeShopInventory = normalizeShopInventory;
     window.buyShopItem = buyShopItem;
     window.equipShopItem = equipShopItem;
     // Chat & Friends

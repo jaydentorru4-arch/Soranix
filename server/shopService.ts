@@ -168,9 +168,7 @@ export function normalizeShopUserState(rawDoc: Record<string, any>): ShopUserSta
     equippedChatBadge: typeof rawDoc?.equippedChatBadge === 'string' && rawDoc.equippedChatBadge.trim()
       ? rawDoc.equippedChatBadge.trim().slice(0, 64)
       : null,
-    equippedStickerPack: typeof rawDoc?.equippedStickerPack === 'string' && rawDoc.equippedStickerPack.trim()
-      ? rawDoc.equippedStickerPack.trim().slice(0, 64)
-      : null,
+    equippedStickerPack: null,
     isBanned: rawDoc?.isBanned === true,
   };
 }
@@ -187,16 +185,6 @@ function buildSlotUpdateForItem(item: ShopCatalogItem): {
       },
       publicSlotFields: {
         equippedFrame: item.frameClass,
-      },
-    };
-  }
-  if (item.category === 'banner' && item.bannerUrl) {
-    return {
-      userSlotFields: {
-        bannerDataUrl: item.bannerUrl,
-      },
-      publicSlotFields: {
-        bannerDataUrl: item.bannerUrl,
       },
     };
   }
@@ -217,16 +205,6 @@ function buildSlotUpdateForItem(item: ShopCatalogItem): {
       },
       publicSlotFields: {
         equippedChatBadge: item.badgeTitle,
-      },
-    };
-  }
-  if (item.category === 'sticker') {
-    return {
-      userSlotFields: {
-        equippedStickerPack: item.id,
-      },
-      publicSlotFields: {
-        equippedStickerPack: item.id,
       },
     };
   }
@@ -561,6 +539,10 @@ export async function handleShopMutationRequest(
       } as ShopEvaluationResult;
     }
 
+    const rawFirestoreInventory = Array.isArray(docSnap.data?.inventory)
+      ? docSnap.data.inventory.filter((entry: unknown): entry is string => typeof entry === 'string' && entry.trim().length > 0).map((s: string) => s.trim())
+      : [];
+
     const currentState = normalizeShopUserState(docSnap.data);
     const evaluation = action === 'purchase'
       ? evaluateShopPurchase(currentState, itemId)
@@ -573,10 +555,15 @@ export async function handleShopMutationRequest(
       };
     }
 
+    const patchFields = { ...evaluation.changedFields };
+    if (Array.isArray(patchFields.inventory) && rawFirestoreInventory.length > 0) {
+      patchFields.inventory = Array.from(new Set([...rawFirestoreInventory, ...patchFields.inventory]));
+    }
+
     const patchRes = await patchFirestoreDoc(
       `users/${encodeURIComponent(verifiedUser.uid)}`,
       idToken,
-      evaluation.changedFields,
+      patchFields,
       docSnap.updateTime
     );
 

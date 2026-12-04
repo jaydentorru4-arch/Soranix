@@ -1,4 +1,4 @@
-export type ShopCategory = 'frame' | 'banner' | 'name_glow' | 'badge' | 'sticker';
+export type ShopCategory = 'frame' | 'name_glow' | 'badge';
 
 export interface ShopCatalogItem {
   id: string;
@@ -8,10 +8,8 @@ export interface ShopCatalogItem {
   icon: string;
   desc: string;
   frameClass?: string;
-  bannerUrl?: string;
   glowClass?: string;
   badgeTitle?: string;
-  stamps?: string[];
 }
 
 export const DEFAULT_STARTER_INVENTORY = ['frame_galaxy', 'theme_violet'] as const;
@@ -45,24 +43,7 @@ export const AUTHORITATIVE_SHOP_CATALOG: readonly ShopCatalogItem[] = Object.fre
   { id: 'frame_titanarmor', name: 'Titan Armored Frame', category: 'frame', cost: 700, frameClass: 'titanarmor', icon: 'fa-solid fa-shield-halved', desc: 'Hardened battle plate forged to withstand wall-level impacts.' },
   { id: 'frame_ninetails', name: 'Nine Tails Chakra Frame', category: 'frame', cost: 950, frameClass: 'ninetails', icon: 'fa-solid fa-paw', desc: 'Legendary vermilion chakra beast shroud burning with raw fury.' },
 
-  // CATEGORY 2: PROFILE BANNERS (15 items)
-  { id: 'banner_nebula', name: 'Infinite Cosmic Nebula', category: 'banner', cost: 200, bannerUrl: 'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-image', desc: 'Deep violet galactic cloud nursery swirling across dark void.' },
-  { id: 'banner_tokyo_cyber', name: 'Neo-Tokyo Cyber City', category: 'banner', cost: 350, bannerUrl: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-city', desc: 'Futuristic metropolis skyscrapers drenched in magenta rainfall.' },
-  { id: 'banner_shinjuku', name: 'Midnight Shinjuku Alley', category: 'banner', cost: 400, bannerUrl: 'https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-road', desc: 'Glowing lantern alleys reflecting neon lights after midnight.' },
-  { id: 'banner_dragon_temple', name: 'Dragon Mountain Shrine', category: 'banner', cost: 450, bannerUrl: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-torii-gate', desc: 'Historic mountain temple overlooking mist-covered bamboo peaks.' },
-  { id: 'banner_supernova', name: 'Supernova Horizon', category: 'banner', cost: 500, bannerUrl: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-meteor', desc: 'Cataclysmic star collapse shockwaves lighting up deep space.' },
-  { id: 'banner_sakura_moon', name: 'Cherry Blossom Blood Moon', category: 'banner', cost: 400, bannerUrl: '/assets/images/banner_sakura_moon_1796408670420.jpg', icon: 'fa-solid fa-moon', desc: 'Full crimson moon illuminating ancient blooming sakura trees.' },
-  { id: 'banner_synthwave', name: 'Outrun Synthwave Sunset', category: 'banner', cost: 350, bannerUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-mountain', desc: 'Retrofuturistic wireframe grid sunset with digital palms.' },
-  { id: 'banner_singularity', name: 'Void Singularity', category: 'banner', cost: 600, bannerUrl: 'https://images.unsplash.com/photo-1502134249126-9f3755a50d78?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-circle', desc: 'Gravitational lensing ring bending spacetime around a black hole.' },
-  { id: 'banner_coral_ruins', name: 'Abyssal Sunken Temple', category: 'banner', cost: 400, bannerUrl: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-water', desc: 'Bioluminescent deep-sea ruins humming with ancient forgotten mana.' },
-  { id: 'banner_valhalla', name: 'Nordic Valhalla Aurora', category: 'banner', cost: 500, bannerUrl: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-wind', desc: 'Dancing green and violet northern lights across frozen glaciers.' },
-  { id: 'banner_cyber_alley', name: 'Cyberpunk Rainy Alley', category: 'banner', cost: 350, bannerUrl: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-umbrella', desc: 'Holographic billboards illuminating reflective puddle ripples.' },
-  { id: 'banner_stargate', name: 'Hyperdrive Stargate', category: 'banner', cost: 550, bannerUrl: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-ring', desc: 'Colossal orbital accelerator ring bridging distant galactic clusters.' },
-  { id: 'banner_solar_eruption', name: 'Solar Corona Eruption', category: 'banner', cost: 450, bannerUrl: 'https://images.unsplash.com/photo-1447433589675-4aaa569f3e05?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-sun', desc: 'Molten prominence arcs leaping millions of kilometers into space.' },
-  { id: 'banner_astral_portal', name: 'Astral Realm Gateway', category: 'banner', cost: 650, bannerUrl: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-archway', desc: 'Celestial stone archway opening into the infinite star corridor.' },
-  { id: 'banner_mech_hangar', name: 'Mecha Orbital Hangar', category: 'banner', cost: 500, bannerUrl: 'https://images.unsplash.com/photo-1464802686167-b939a6910659?auto=format&fit=crop&w=1600&q=80', icon: 'fa-solid fa-robot', desc: 'Massive orbital dockyard preparing humanoid combat mechs.' },
-
-  // CATEGORY 3: NAME GLOWS (12 items)
+  // CATEGORY 2: NAME GLOWS (12 items)
   { id: 'glow_cyan', name: 'Electric Cyan Glow', category: 'name_glow', cost: 300, glowClass: 'name-glow-cyan', icon: 'fa-solid fa-wand-magic-sparkles', desc: 'Neon cyan atmospheric luminescence across your username.' },
   { id: 'glow_gold', name: 'Solar Gold Glow', category: 'name_glow', cost: 400, glowClass: 'name-glow-gold', icon: 'fa-solid fa-star', desc: 'Rich golden shimmer denoting prestige and high watch-time.' },
   { id: 'glow_crimson', name: 'Blood Crimson Glow', category: 'name_glow', cost: 450, glowClass: 'name-glow-crimson', icon: 'fa-solid fa-fire-flame-curved', desc: 'Menacing blood-red aura radiating intense dark battle prowess.' },
@@ -95,23 +76,6 @@ export const AUTHORITATIVE_SHOP_CATALOG: readonly ShopCatalogItem[] = Object.fre
   { id: 'badge_stand_user', name: '[Stand User] Badge', category: 'badge', cost: 650, badgeTitle: 'Stand User', icon: 'fa-solid fa-arrow-trend-up', desc: 'Manifested fighting spirit visible only to fellow Stand users.' },
   { id: 'badge_saiyan_prince', name: '[Saiyan Prince] Badge', category: 'badge', cost: 800, badgeTitle: 'Saiyan Prince', icon: 'fa-solid fa-meteor', desc: 'Royal saiyan crest burning with unyielding proud warrior spirit.' },
   { id: 'badge_celestial', name: '[Celestial Being] Badge', category: 'badge', cost: 950, badgeTitle: 'Celestial Being', icon: 'fa-solid fa-satellite', desc: 'Transcendent star traveler existing beyond time and space.' },
-
-  // CATEGORY 5: ANIME STICKERS (15 items)
-  { id: 'pack_chibi', name: 'Chibi Expressions Pack', category: 'sticker', cost: 150, icon: 'fa-solid fa-face-smile-wink', desc: 'Anime reaction stamps: [HYPED], [EPIC], [GG], [SUGOI]', stamps: ['HYPED', 'EPIC', 'GG', 'SUGOI'] },
-  { id: 'pack_kawaii', name: 'Kawaii Anime Sparks', category: 'sticker', cost: 150, icon: 'fa-solid fa-heart-circle-bolt', desc: 'Heart sparks and blushing cute anime reaction emotes.', stamps: ['KAWAII', 'SPARK', 'BLUSH', 'UWU'] },
-  { id: 'pack_battle', name: 'Shonen Battle Shouts', category: 'sticker', cost: 200, icon: 'fa-solid fa-fire-burner', desc: 'Punchy battle typography: "ORA!", "MUDA!", "PLUS ULTRA!", "BANKAI!"', stamps: ['ORA!', 'MUDA!', 'PLUS ULTRA!', 'BANKAI!'] },
-  { id: 'pack_food', name: 'Ramen & Bento Feast', category: 'sticker', cost: 150, icon: 'fa-solid fa-bowl-food', desc: 'Steaming hot anime dishes: tonkotsu ramen, gyoza, dango, matcha.', stamps: ['RAMEN', 'GYOZA', 'DANGO', 'MATCHA'] },
-  { id: 'pack_magic', name: 'Magic Circle Emotes', category: 'sticker', cost: 200, icon: 'fa-solid fa-ring', desc: 'Glowing occult pentagrams, alchemy seals, and spell arrays.', stamps: ['SEAL', 'RUNE', 'CAST', 'ARCANA'] },
-  { id: 'pack_rage', name: 'Anime Rage Mode', category: 'sticker', cost: 150, icon: 'fa-solid fa-face-angry', desc: 'Popping forehead veins, crimson eye flashes, and steam clouds.', stamps: ['FURY', 'SNAP', 'STEAM', 'RAGE'] },
-  { id: 'pack_nani', name: 'Nani?! Shock Emotes', category: 'sticker', cost: 150, icon: 'fa-solid fa-face-surprise', desc: 'Classic white eye hollow shocks and dramatic speedlines.', stamps: ['NANI?!', 'BAKANA!', 'SHOCK', 'WHOA'] },
-  { id: 'pack_senpai', name: 'Notice Me Senpai Pack', category: 'sticker', cost: 200, icon: 'fa-solid fa-heart-pulse', desc: 'Playful romance tropes and cherry blossom confessions.', stamps: ['SENPAI', 'DOKI', 'BLOOM', 'CHANCE'] },
-  { id: 'pack_gg', name: 'Good Game Transmissions', category: 'sticker', cost: 150, icon: 'fa-solid fa-gamepad', desc: 'Retro arcade "GG WP", "Level Clear", and "Victory Royale" stamps.', stamps: ['GG WP', 'CLEAR', 'COMBO', 'MVP'] },
-  { id: 'pack_tea', name: 'Dramatic Tea Sips', category: 'sticker', cost: 150, icon: 'fa-solid fa-mug-hot', desc: 'Smug glasses push and calm teacup sipping during chaos.', stamps: ['SIP', 'PLANNED', 'CALM', 'SMUG'] },
-  { id: 'pack_sweat', name: 'Sweatdrop Reactions', category: 'sticker', cost: 150, icon: 'fa-solid fa-droplet-slash', desc: 'Giant cartoon sweat drops and anime facepalms.', stamps: ['YARE YARE', 'UH OH', 'FACEPALM', 'SWEAT'] },
-  { id: 'pack_hearts', name: 'Heart Eyes Anime', category: 'sticker', cost: 150, icon: 'fa-solid fa-heart', desc: 'Floating pink hearts and starry admiration eyes.', stamps: ['ADORED', 'STARS', 'LOVE', 'GLOW'] },
-  { id: 'pack_ninja', name: 'Stealth Ninja Emotes', category: 'sticker', cost: 200, icon: 'fa-solid fa-mask', desc: 'Smoke bombs, shurikens, kunai blades, and shadow clones.', stamps: ['POOF', 'KUNAI', 'CLONE', 'SHINOBI'] },
-  { id: 'pack_power', name: 'Over 9000 Power Pack', category: 'sticker', cost: 250, icon: 'fa-solid fa-bolt', desc: 'Crushing scouters, energy charge flashes, and crater cracks.', stamps: ['OVER 9000', 'SURGE', 'KAME', 'AURA'] },
-  { id: 'pack_victory', name: 'Anime Victory Peace', category: 'sticker', cost: 150, icon: 'fa-solid fa-hand-peace', desc: 'Double peace sign, winks, and confetti celebration bursts.', stamps: ['PEACE', 'WINK', 'YATTA!', 'CHEERS'] },
 ]);
 
 export const SHOP_ITEM_BY_ID: ReadonlyMap<string, ShopCatalogItem> = new Map(
