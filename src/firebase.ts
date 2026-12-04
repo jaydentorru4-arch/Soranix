@@ -334,7 +334,7 @@ async function writePublicProfile(uid: string, profile: any, includeReferralMeta
 // Store profiles under immutable Firebase Auth UIDs, not editable usernames.
 export async function syncUserProfile(user: User): Promise<UserProfileData> {
   const uid = user.uid;
-  const isOwner = !user.isAnonymous &&
+  const isOwner = !user.isAnonymous && user.emailVerified === true &&
     (user.email || '').trim().toLowerCase() === 'jaydentorru4@gmail.com';
   const fallbackName = isOwner ? 'JaydenTorru' : 'Voyager';
   const cleanUsername = (user.displayName || fallbackName).replace(/\s+/g, '').slice(0, 24);
@@ -350,11 +350,13 @@ export async function syncUserProfile(user: User): Promise<UserProfileData> {
         existingProfile.referralCode = nextCode;
         patch.referralCode = nextCode;
       }
-      // Reconcile the verified owner account when its profile predates role support.
+      // Privileges are never inherited from stored profile data. Only the
+      // verified platform-owner account may retain owner/admin permissions.
       if (isOwner) {
         Object.assign(existingProfile, {
           staffRole: 'owner',
           role: 'owner',
+          assignedRoles: ['owner'],
           isAdmin: true,
           isOwner: true,
           hasUnlimitedStreaming: true
@@ -362,11 +364,36 @@ export async function syncUserProfile(user: User): Promise<UserProfileData> {
         Object.assign(patch, {
           staffRole: 'owner',
           role: 'owner',
+          assignedRoles: ['owner'],
           isAdmin: true,
           isOwner: true,
           hasUnlimitedStreaming: true,
           updatedAt: new Date().toISOString()
         });
+      } else {
+        const hadPrivilegeFlags =
+          existingProfile.staffRole !== '' ||
+          existingProfile.role !== '' ||
+          existingProfile.isAdmin !== false ||
+          existingProfile.isOwner !== false ||
+          (Array.isArray(existingProfile.assignedRoles) && existingProfile.assignedRoles.length > 0);
+        Object.assign(existingProfile, {
+          staffRole: '',
+          role: '',
+          assignedRoles: [],
+          isAdmin: false,
+          isOwner: false
+        });
+        if (hadPrivilegeFlags) {
+          Object.assign(patch, {
+            staffRole: '',
+            role: '',
+            assignedRoles: [],
+            isAdmin: false,
+            isOwner: false,
+            updatedAt: new Date().toISOString()
+          });
+        }
       }
       if (Object.keys(patch).length > 0) {
         if (!patch.updatedAt) patch.updatedAt = new Date().toISOString();
@@ -448,7 +475,12 @@ export async function syncUserProfile(user: User): Promise<UserProfileData> {
       stardust: isOwner ? 999999 : 100,
       streak: isOwner ? 99 : 1,
       level: isOwner ? 999 : 1,
-      ...(isOwner ? { staffRole: 'owner', role: 'owner', isAdmin: true, isOwner: true, hasUnlimitedStreaming: true } : {})
+      staffRole: isOwner ? 'owner' : '',
+      role: isOwner ? 'owner' : '',
+      assignedRoles: isOwner ? ['owner'] : [],
+      isAdmin: isOwner,
+      isOwner,
+      ...(isOwner ? { hasUnlimitedStreaming: true } : {})
     };
   }
 }
@@ -461,7 +493,7 @@ export async function saveUserToFirestore(userData: any): Promise<void> {
     if (!currentUser || !targetUid) return;
     if (currentUser.isAnonymous) throw new Error('Sign in with an account before saving your profile.');
 
-    const isVerifiedOwner = !currentUser.isAnonymous &&
+    const isVerifiedOwner = !currentUser.isAnonymous && currentUser.emailVerified === true &&
       (currentUser.email || '').trim().toLowerCase() === 'jaydentorru4@gmail.com';
     const isSelf = targetUid === currentUser.uid;
 
