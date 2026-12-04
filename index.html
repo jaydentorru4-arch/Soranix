@@ -3863,7 +3863,7 @@
               <span>Cosmic Shop</span>
               <span id="shop-total-badge" class="text-xs font-semibold text-[#873EFF] tabular-nums">86 Items</span>
             </h2>
-            <p class="text-xs text-zinc-400 mt-0.5">Unlock avatar frames, banners, name glows, chat badges, and stickers</p>
+            <p class="text-xs text-zinc-400 mt-0.5">Unlock avatar frames, banners, name glows, and chat badges</p>
           </div>
           <div class="flex items-center gap-3">
             <div class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0E0E14] border border-white/15 text-xs font-semibold text-white tabular-nums">
@@ -3891,9 +3891,6 @@
             </button>
             <button onclick="filterShopCategory('badge')" id="shop-cat-badge" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors text-zinc-400 hover:text-white bg-[#0E0E14] border border-white/10 hover:border-white/20 cursor-pointer whitespace-nowrap">
               <i class="fa-solid fa-certificate mr-1.5"></i> Chat Badges (18)
-            </button>
-            <button onclick="filterShopCategory('sticker')" id="shop-cat-sticker" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors text-zinc-400 hover:text-white bg-[#0E0E14] border border-white/10 hover:border-white/20 cursor-pointer whitespace-nowrap">
-              <i class="fa-solid fa-face-smile mr-1.5"></i> Stickers (15)
             </button>
           </div>
 
@@ -11290,23 +11287,6 @@
       { id: 'badge_saiyan_prince', name: '[Saiyan Prince] Badge', category: 'badge', cost: 800, badgeTitle: 'Saiyan Prince', icon: 'fa-solid fa-meteor', desc: 'Royal saiyan crest burning with unyielding proud warrior spirit.' },
       { id: 'badge_celestial', name: '[Celestial Being] Badge', category: 'badge', cost: 950, badgeTitle: 'Celestial Being', icon: 'fa-solid fa-satellite', desc: 'Transcendent star traveler existing beyond time and space.' },
 
-      // CATEGORY 5: ANIME STICKERS (15 items)
-      { id: 'pack_chibi', name: 'Chibi Expressions Pack', category: 'sticker', cost: 150, icon: 'fa-solid fa-face-smile-wink', desc: 'Anime reaction stamps: [HYPED], [EPIC], [GG], [SUGOI]' },
-      { id: 'pack_kawaii', name: 'Kawaii Anime Sparks', category: 'sticker', cost: 150, icon: 'fa-solid fa-heart-circle-bolt', desc: 'Heart sparks and blushing cute anime reaction emotes.' },
-      { id: 'pack_battle', name: 'Shonen Battle Shouts', category: 'sticker', cost: 200, icon: 'fa-solid fa-fire-burner', desc: 'Punchy battle typography: "ORA!", "MUDA!", "PLUS ULTRA!", "BANKAI!"' },
-      { id: 'pack_food', name: 'Ramen & Bento Feast', category: 'sticker', cost: 150, icon: 'fa-solid fa-bowl-food', desc: 'Steaming hot anime dishes: tonkotsu ramen, gyoza, dango, matcha.' },
-      { id: 'pack_magic', name: 'Magic Circle Emotes', category: 'sticker', cost: 200, icon: 'fa-solid fa-ring', desc: 'Glowing occult pentagrams, alchemy seals, and spell arrays.' },
-      { id: 'pack_rage', name: 'Anime Rage Mode', category: 'sticker', cost: 150, icon: 'fa-solid fa-face-angry', desc: 'Popping forehead veins, crimson eye flashes, and steam clouds.' },
-      { id: 'pack_nani', name: 'Nani?! Shock Emotes', category: 'sticker', cost: 150, icon: 'fa-solid fa-face-surprise', desc: 'Classic white eye hollow shocks and dramatic speedlines.' },
-      { id: 'pack_senpai', name: 'Notice Me Senpai Pack', category: 'sticker', cost: 200, icon: 'fa-solid fa-heart-pulse', desc: 'Playful romance tropes and cherry blossom confessions.' },
-      { id: 'pack_gg', name: 'Good Game Transmissions', category: 'sticker', cost: 150, icon: 'fa-solid fa-gamepad', desc: 'Retro arcade "GG WP", "Level Clear", and "Victory Royale" stamps.' },
-      { id: 'pack_tea', name: 'Dramatic Tea Sips', category: 'sticker', cost: 150, icon: 'fa-solid fa-mug-hot', desc: 'Smug glasses push and calm teacup sipping during chaos.' },
-      { id: 'pack_sweat', name: 'Sweatdrop Reactions', category: 'sticker', cost: 150, icon: 'fa-solid fa-droplet-slash', desc: 'Giant cartoon sweat drops and anime facepalms.' },
-      { id: 'pack_hearts', name: 'Heart Eyes Anime', category: 'sticker', cost: 150, icon: 'fa-solid fa-heart', desc: 'Floating pink hearts and starry admiration eyes.' },
-      { id: 'pack_ninja', name: 'Stealth Ninja Emotes', category: 'sticker', cost: 200, icon: 'fa-solid fa-mask', desc: 'Smoke bombs, shurikens, kunai blades, and shadow clones.' },
-      { id: 'pack_power', name: 'Over 9000 Power Pack', category: 'sticker', cost: 250, icon: 'fa-solid fa-bolt', desc: 'Crushing scouters, energy charge flashes, and crater cracks.' },
-      { id: 'pack_victory', name: 'Anime Victory Peace', category: 'sticker', cost: 150, icon: 'fa-solid fa-hand-peace', desc: 'Double peace sign, winks, and confetti celebration bursts.' },
-
     ];
     const SHOP_CATALOG = COSMIC_SHOP_CATALOG;
 
@@ -11774,7 +11754,7 @@
 
     function filterShopCategory(cat) {
       AppState.shopCategory = cat;
-      const cats = ['all', 'frame', 'banner', 'name_glow', 'badge', 'sticker', 'theme'];
+      const cats = ['all', 'frame', 'banner', 'name_glow', 'badge', 'theme'];
       cats.forEach(c => {
         const btn = $(`shop-cat-${c}`);
         if (!btn) return;
