@@ -65,8 +65,10 @@ async function startServer() {
       res.json(dailyUsage ? { ...payload, dailyUsage } : payload);
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Failed to extract stream';
-      res.status(502).json({
+      const code = (error as Error & { code?: string }).code;
+      res.status(code === 'DAILY_LIMIT_REACHED' ? 403 : 502).json({
         error: message,
+        ...(code ? { code } : {}),
         availableProviders: AVAILABLE_PROVIDERS,
       });
     }
