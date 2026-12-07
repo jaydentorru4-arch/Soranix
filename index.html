@@ -1105,11 +1105,13 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
     /* Mobile Layout Stability & Anti-Shift Rules */
-    body {
-      overflow-x: clip !important;
-      overscroll-behavior: none !important;
-      width: 100% !important;
-      max-width: 100vw !important;
+    @media (min-width: 1025px) and (pointer: fine) {
+      body {
+        overflow-x: clip !important;
+        overscroll-behavior: none !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+      }
     }
     .glass-card, .glass-panel {
       backface-visibility: hidden;
@@ -1137,8 +1139,8 @@
 
 
   <!-- Referral Welcome Modal -->
-  <div id="referral-welcome-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-[#08080B]/92">
-    <div class="w-full max-w-lg bg-[#0E0E14] rounded-2xl p-6 sm:p-8 border border-white/10 text-center space-y-6">
+  <div id="referral-welcome-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-[#08080B]/92 overflow-y-auto">
+    <div class="w-full max-w-lg bg-[#0E0E14] rounded-2xl p-6 sm:p-8 border border-white/10 text-center space-y-6 my-auto max-h-[90dvh] overflow-y-auto">
       <div class="w-14 h-14 rounded-2xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] text-2xl mx-auto">
         <i class="fa-solid fa-gift"></i>
       </div>
@@ -1411,7 +1413,7 @@
     </header>
 
     <!-- 2. MAIN SCROLLABLE STREAMING WORKSPACE -->
-    <div class="flex-1 overflow-y-auto">
+    <div id="anime-player-main-scroll" class="flex-1 min-h-0 overflow-y-auto overscroll-contain">
       
       <!-- Split-Screen Row Container (Left: 8 Cols | Right: 4 Cols) -->
       <div class="w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
@@ -2742,7 +2744,7 @@
     <!-- -------------------------------------------------------- -->
     <!-- 2. MAIN DASHBOARD CONTENT AREA                           -->
     <!-- -------------------------------------------------------- -->
-    <div class="flex-1 min-w-0 flex flex-col max-w-full overflow-x-clip bg-[#08080B] md:ml-20 lg:ml-22">
+    <div id="dashboard-main-pane" class="flex-1 min-w-0 flex flex-col max-w-full overflow-x-clip bg-[#08080B] md:ml-20 lg:ml-22">
       
       <!-- Top Bar Header -->
       <header class="w-full min-h-14 md:h-16 border-b border-white/10 bg-[#0B0B10] sticky top-0 z-20 px-3 sm:px-5 md:px-8 py-2 md:py-0 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-3 gap-y-2">
@@ -3032,6 +3034,9 @@
 
         </div>
       </header>
+
+      <!-- Scrollable Dashboard Content Wrapper (Isolated vertical scroll region on mobile/touch) -->
+      <div id="dashboard-scroll-container" class="flex-1 min-h-0 flex flex-col w-full">
 
       <!-- ====================================================== -->
       <!-- VIEW 2 - TAB 1: DASHBOARD HOME (Clean Plain Dashboard) -->
@@ -3494,9 +3499,9 @@
               </div>
 
               <!-- Name, Rank & Bio -->
-              <div class="space-y-1.5">
+              <div class="space-y-1.5 min-w-0 w-full">
                 <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5">
-                  <h2 id="profile-display-name" class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide">
+                  <h2 id="profile-display-name" class="font-display text-2xl sm:text-3xl font-bold text-white tracking-wide break-words max-w-full">
                     Guest Explorer
                   </h2>
                   <span id="profile-rank-badge" class="text-xs font-semibold text-[#873EFF] flex items-center gap-1.5">
@@ -3709,8 +3714,8 @@
           
           <!-- Top Bar Header with Count -->
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
-            <div>
-              <h2 class="text-2xl font-display font-bold text-white flex items-center gap-3">
+            <div class="min-w-0">
+              <h2 class="text-xl sm:text-2xl font-display font-bold text-white flex flex-wrap items-center gap-2 sm:gap-3">
                 <span>Friends &amp; Transmissions</span>
                 <span id="friends-count-pill" class="text-xs font-semibold text-[#873EFF] tabular-nums">0 Friends</span>
               </h2>
@@ -5125,6 +5130,8 @@
         </div>
       </footer>
 
+      </div><!-- /#dashboard-scroll-container -->
+
     </div>
 
   </div>
@@ -6514,7 +6521,7 @@
   <!-- MODAL: ACCOUNT DELETED CONFIRMATION                        -->
   <!-- ========================================================== -->
   <div id="account-deleted-modal" class="fixed inset-0 z-[120] hidden items-center justify-center p-4 bg-black/85 overflow-y-auto">
-    <div class="w-full max-w-md bg-[#0E0E14] rounded-2xl p-6 sm:p-7 relative shadow-2xl border border-white/10 text-center space-y-4 my-auto">
+    <div class="w-full max-w-md bg-[#0E0E14] rounded-2xl p-6 sm:p-7 relative shadow-2xl border border-white/10 text-center space-y-4 my-auto max-h-[90dvh] overflow-y-auto">
       <div class="w-12 h-12 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] text-xl mx-auto">
         <i class="fa-solid fa-circle-check"></i>
       </div>
@@ -6534,7 +6541,7 @@
   <!-- MODAL: PRIVACY POLICY ACKNOWLEDGEMENT PROMPT               -->
   <!-- ========================================================== -->
   <div id="privacy-ack-prompt-modal" class="fixed inset-0 z-[115] hidden items-center justify-center p-4 bg-black/85 overflow-y-auto">
-    <div class="w-full max-w-md bg-[#0E0E14] rounded-2xl p-6 relative shadow-2xl border border-[#873EFF]/40 space-y-4 my-auto">
+    <div class="w-full max-w-md bg-[#0E0E14] rounded-2xl p-6 relative shadow-2xl border border-[#873EFF]/40 space-y-4 my-auto max-h-[90dvh] overflow-y-auto">
       <div class="flex items-start gap-3">
         <div class="w-10 h-10 rounded-xl bg-[#873EFF]/15 border border-[#873EFF]/40 flex items-center justify-center text-[#873EFF] text-lg shrink-0">
           <i class="fa-solid fa-shield-halved"></i>
@@ -6696,11 +6703,47 @@
       return false;
     }
 
+    function isMobileAppShellLocked() {
+      try {
+        return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 1024px), (pointer: coarse)').matches;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function resetSoranixViewScroll() {
+      try {
+        const dashScroll = $('dashboard-scroll-container');
+        if (dashScroll) dashScroll.scrollTop = 0;
+        const splashEl = $('view-splash');
+        if (splashEl) splashEl.scrollTop = 0;
+        const privacyEl = $('view-privacy-policy');
+        if (privacyEl) privacyEl.scrollTop = 0;
+        if (!isMobileAppShellLocked()) {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+      } catch (e) {}
+    }
+
     function syncSoranixScrollLock() {
       const shouldLock = hasActiveScrollLockOverlay();
       const htmlEl = document.documentElement;
       const bodyEl = document.body;
       if (!htmlEl || !bodyEl) return;
+
+      if (isMobileAppShellLocked()) {
+        if (shouldLock) {
+          htmlEl.classList.add('soranix-scroll-locked');
+          bodyEl.classList.add('soranix-scroll-locked');
+        } else {
+          htmlEl.classList.remove('soranix-scroll-locked');
+          bodyEl.classList.remove('soranix-scroll-locked');
+        }
+        bodyEl.style.top = '';
+        bodyEl.style.overflow = '';
+        delete bodyEl.dataset.soranixScrollLockY;
+        return;
+      }
 
       const isCurrentlyLocked = bodyEl.classList.contains('soranix-scroll-locked');
 
@@ -6725,6 +6768,7 @@
       }
     }
     window.syncSoranixScrollLock = syncSoranixScrollLock;
+    window.resetSoranixViewScroll = resetSoranixViewScroll;
 
     // ----------------------------------------------------
     // ----------------------------------------------------
@@ -7765,7 +7809,7 @@
           window.history.pushState({ view: 'privacy-policy' }, '', '/privacy-policy');
         } catch (e) {}
       }
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      resetSoranixViewScroll();
     }
 
     function openPrivacyPolicyFromModal(event) {
@@ -7824,7 +7868,7 @@
         switchDashboardTab(tabToOpen);
         renderContinueWatchingUI();
         startWatchTracker();
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        resetSoranixViewScroll();
       }
     }
 
@@ -7844,7 +7888,7 @@
         AppState.currentView = 'splash';
         previousNonPrivacyView = 'splash';
         closeGearMenu();
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        resetSoranixViewScroll();
       }
     }
 
@@ -8018,7 +8062,7 @@
         renderAdminDashboard(false);
       }
 
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      resetSoranixViewScroll();
     }
 
     function openAdminTab() {
@@ -8230,17 +8274,55 @@
     // ----------------------------------------------------
     // 4. GEAR MENU CONTROLS
     // ----------------------------------------------------
+    function positionMobilePopoverMenu(el, mode = 'top') {
+      if (!el) return;
+      if (window.innerWidth >= 768) {
+        el.style.top = '';
+        el.style.bottom = '';
+        el.style.maxHeight = '';
+        return;
+      }
+      const headerEl = document.querySelector('#dashboard-main-pane > header');
+      const asideEl = document.querySelector('#view-dashboard > aside');
+      const headerRect = headerEl ? headerEl.getBoundingClientRect() : null;
+      const asideRect = asideEl ? asideEl.getBoundingClientRect() : null;
+      const headerBottom = headerRect && headerRect.bottom > 0 ? Math.round(headerRect.bottom) : 84;
+      const asideHeight = asideRect && asideRect.height > 0 ? Math.round(asideRect.height) : 64;
+
+      if (mode === 'bottom') {
+        const bottomPx = asideHeight + 8;
+        el.style.top = '';
+        el.style.bottom = `${bottomPx}px`;
+        el.style.maxHeight = `${Math.max(200, window.innerHeight - bottomPx - headerBottom - 12)}px`;
+      } else {
+        const topPx = headerBottom + 8;
+        el.style.bottom = '';
+        el.style.top = `${topPx}px`;
+        el.style.maxHeight = `${Math.max(200, window.innerHeight - topPx - asideHeight - 12)}px`;
+      }
+    }
+
     function toggleGearMenu(e) {
       if (e) e.stopPropagation();
       const menu = $('gear-dropdown');
       if (!menu) return;
-      menu.classList.toggle('hidden');
+      const willOpen = menu.classList.contains('hidden');
+      if (willOpen) {
+        if (typeof closeNotificationDropdown === 'function') closeNotificationDropdown();
+        if (typeof closeDashboardThemeMenu === 'function') closeDashboardThemeMenu();
+        menu.classList.remove('hidden');
+        positionMobilePopoverMenu(menu, 'bottom');
+      } else {
+        closeGearMenu();
+      }
     }
 
     function closeGearMenu() {
       const menu = $('gear-dropdown');
       if (menu && !menu.classList.contains('hidden')) {
         menu.classList.add('hidden');
+        menu.style.bottom = '';
+        menu.style.maxHeight = '';
       }
     }
 
@@ -9556,8 +9638,15 @@
         return;
       }
       const menu = $('dashboard-theme-dropdown');
-      if (menu) {
-        menu.classList.toggle('hidden');
+      if (!menu) return;
+      const willOpen = menu.classList.contains('hidden');
+      if (willOpen) {
+        if (typeof closeNotificationDropdown === 'function') closeNotificationDropdown();
+        if (typeof closeGearMenu === 'function') closeGearMenu();
+        menu.classList.remove('hidden');
+        if (typeof positionMobilePopoverMenu === 'function') positionMobilePopoverMenu(menu, 'top');
+      } else {
+        closeDashboardThemeMenu();
       }
     }
 
@@ -9565,6 +9654,8 @@
       const menu = $('dashboard-theme-dropdown');
       if (menu && !menu.classList.contains('hidden')) {
         menu.classList.add('hidden');
+        menu.style.top = '';
+        menu.style.maxHeight = '';
       }
     }
 
@@ -13667,9 +13758,17 @@
       }
       const dropdown = $('notification-dropdown');
       if (!dropdown) return;
-      dropdown.classList.toggle('hidden');
-      if (!dropdown.classList.contains('hidden')) {
+      const willOpen = dropdown.classList.contains('hidden');
+      if (willOpen) {
+        if (typeof closeDashboardThemeMenu === 'function') closeDashboardThemeMenu();
+        if (typeof closeGearMenu === 'function') closeGearMenu();
+        dropdown.classList.remove('hidden');
+        if (!dropdown.classList.contains('soranix-notif-fullscreen') && typeof positionMobilePopoverMenu === 'function') {
+          positionMobilePopoverMenu(dropdown, 'top');
+        }
         renderNotificationsUI();
+      } else {
+        closeNotificationDropdown();
       }
     }
 
@@ -19508,9 +19607,9 @@
 
       container.innerHTML = `
         <div class="space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-white/10">
-            <div>
-              <h2 class="text-2xl font-display font-extrabold text-white">Favourited Anime</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
+            <div class="min-w-0">
+              <h2 class="text-xl sm:text-2xl font-display font-extrabold text-white">Favourited Anime</h2>
               <p class="text-xs text-zinc-400 tabular-nums">${list.length} saved bookmarks in your cosmic archive</p>
             </div>
             <button onclick="switchDashboardTab('home')" class="px-3.5 py-1.5 rounded-xl bg-[#0E0E14] hover:bg-[#161622] border border-white/10 text-xs text-zinc-300 hover:text-white cursor-pointer">
@@ -19596,6 +19695,7 @@
       if (isFullscreen) {
         dropdown.classList.remove(...fullscreenClasses);
         dropdown.classList.add(...popoverClasses);
+        if (typeof positionMobilePopoverMenu === 'function') positionMobilePopoverMenu(dropdown, 'top');
         const list = $('notification-items-list');
         if (list) {
           list.classList.remove('max-h-[65vh]');
@@ -19606,6 +19706,8 @@
       } else {
         dropdown.classList.remove(...popoverClasses);
         dropdown.classList.add(...fullscreenClasses);
+        dropdown.style.top = '';
+        dropdown.style.maxHeight = '';
         const list = $('notification-items-list');
         if (list) {
           list.classList.remove('max-h-80');
@@ -19622,6 +19724,8 @@
       const icon = $('notifications-fullscreen-icon');
       if (!dropdown) return;
       dropdown.classList.add('hidden');
+      dropdown.style.top = '';
+      dropdown.style.maxHeight = '';
       dropdown.classList.remove('soranix-notif-fullscreen', 'inset-3', 'sm:inset-10', 'max-w-4xl', 'mx-auto', 'h-[85dvh]', 'max-h-[85dvh]', 'z-[100]');
       dropdown.classList.add('fixed', 'inset-x-3', 'top-[6.25rem]', 'md:inset-x-auto', 'md:absolute', 'md:right-0', 'md:top-12', 'w-auto', 'md:w-96', 'max-w-[calc(100vw-1.5rem)]', 'max-h-[75dvh]', 'overflow-y-auto', 'z-50');
       if (icon) icon.className = 'fa-solid fa-expand';

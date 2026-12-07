@@ -96,6 +96,238 @@ button, a, [role="button"], [onclick], input, select, textarea, summary {
   overscroll-behavior-x: contain !important;
 }
 
+/* Mobile & Touch Devices: Freeze outer viewport & background; only designated scroll containers move */
+@media (max-width: 1024px), (pointer: coarse) {
+  html, body {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+    touch-action: none !important;
+  }
+
+  #galaxy-canvas {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    pointer-events: none !important;
+    touch-action: none !important;
+  }
+
+  #global-admin-announcement-banner {
+    position: relative !important;
+    top: auto !important;
+    flex-shrink: 0 !important;
+    overscroll-behavior: none !important;
+    touch-action: none !important;
+  }
+
+  #view-splash,
+  #view-privacy-policy {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #view-dashboard {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+    touch-action: none !important;
+  }
+
+  #view-dashboard > aside {
+    position: relative !important;
+    inset: auto !important;
+    flex-shrink: 0 !important;
+    overscroll-behavior: none !important;
+    touch-action: none !important;
+  }
+
+  #view-dashboard > aside nav {
+    touch-action: pan-x !important;
+    overscroll-behavior-x: contain !important;
+    overscroll-behavior-y: none !important;
+  }
+
+  #dashboard-main-pane {
+    margin-left: 0 !important;
+    flex: 1 1 0% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+    touch-action: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  #dashboard-main-pane > header,
+  #view-splash > header,
+  #anime-video-player-modal > header {
+    position: relative !important;
+    top: auto !important;
+    flex-shrink: 0 !important;
+    overscroll-behavior: none !important;
+    touch-action: none !important;
+  }
+
+  #view-privacy-policy > header {
+    flex-shrink: 0 !important;
+    overscroll-behavior: none !important;
+    touch-action: none !important;
+  }
+
+  #dashboard-scroll-container {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Immovable modal backdrops; only inner modal cards scroll vertically */
+  #anime-detail-modal,
+  #auth-modal,
+  #password-change-modal,
+  #edit-profile-modal,
+  #shop-item-preview-modal,
+  #user-profile-preview-modal,
+  #privacy-centre-modal,
+  #delete-account-modal,
+  #account-deleted-modal,
+  #privacy-ack-prompt-modal,
+  #bug-modal,
+  #soranix-confirm-modal,
+  #watch-together-modal,
+  #ban-appeal-modal,
+  #referral-welcome-modal,
+  #admin-access-denied-modal {
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+    touch-action: none !important;
+  }
+
+  #anime-detail-modal > div,
+  #auth-modal > div,
+  #password-change-modal > div,
+  #edit-profile-modal > div,
+  #shop-item-preview-modal > div,
+  #user-profile-preview-modal > div,
+  #privacy-centre-modal > div,
+  #delete-account-modal > div,
+  #account-deleted-modal > div,
+  #privacy-ack-prompt-modal > div,
+  #bug-modal > div,
+  #soranix-confirm-modal > div,
+  #watch-together-modal > div,
+  #ban-appeal-modal > div,
+  #referral-welcome-modal > div,
+  #admin-access-denied-modal > div {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #anime-video-player-modal,
+  #global-chat-panel,
+  #dm-chat-drawer {
+    overscroll-behavior: none !important;
+    touch-action: none !important;
+  }
+
+  #anime-player-main-scroll,
+  #global-chat-messages,
+  #dm-chat-messages,
+  #gear-dropdown,
+  #notification-dropdown,
+  #notification-items-list,
+  #dashboard-theme-dropdown,
+  #player-episodes-grid,
+  #frame-selector-grid,
+  #detail-synopsis,
+  #detail-episodes-grid,
+  #wt-friend-invite-list,
+  #wt-viewers-list,
+  #maintenance-mode-guard,
+  #banned-account-overlay {
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #continue-watching-grid,
+  #preview-modal-favourites-list,
+  #player-season-pips-container,
+  #view-dashboard header .overflow-x-auto,
+  #shop-unlocked-content .overflow-x-auto,
+  #tab-view-friends .overflow-x-auto,
+  #tab-view-admin .overflow-x-auto,
+  #global-chat-panel .overflow-x-auto,
+  #dm-chat-drawer .overflow-x-auto {
+    touch-action: pan-x pan-y !important;
+    overscroll-behavior-x: contain !important;
+  }
+}
+
+@media (max-width: 767px) {
+  #view-dashboard > aside {
+    order: 2 !important;
+    width: 100% !important;
+    height: calc(4rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  #dashboard-main-pane {
+    order: 1 !important;
+  }
+  #dashboard-footer {
+    padding-bottom: 1.25rem !important;
+  }
+  #tab-view-home,
+  #tab-view-profile,
+  #tab-view-friends,
+  #tab-view-favorites,
+  #tab-view-rewards,
+  #tab-view-shop,
+  #tab-view-referrals,
+  #tab-view-admin {
+    padding-bottom: 1.5rem !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px), (min-width: 768px) and (pointer: coarse) {
+  #view-dashboard > aside {
+    order: 1 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    width: 5rem !important;
+  }
+  #dashboard-main-pane {
+    order: 2 !important;
+  }
+}
+
 /* Player-Only Fullscreen Rules: ONLY the box showing the anime occupies the entire screen */
 #player-viewport-container:fullscreen,
 #player-viewport-container:-webkit-full-screen,
