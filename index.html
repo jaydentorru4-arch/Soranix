@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Soranix - Galaxy Anime Platform</title>
   <meta name="description" content="Deep Space and Galaxy-themed anime streaming platform with twinkling starfield, authentication modal, video player, and modular dashboard." />
   <meta property="og:title" content="Soranix - Galaxy Anime Platform" />
@@ -169,6 +169,7 @@
       width: 100%;
       max-width: 100%;
       overflow-x: clip;
+      overscroll-behavior: none;
       -webkit-overflow-scrolling: touch;
       box-sizing: border-box;
       background-color: #08080B;
@@ -177,6 +178,20 @@
       font-variant-numeric: tabular-nums;
       min-height: 100vh;
       min-height: 100dvh;
+    }
+
+    html.soranix-scroll-locked,
+    body.soranix-scroll-locked {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+    }
+
+    body.soranix-scroll-locked {
+      position: fixed !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      touch-action: none;
     }
 
     *, *::before, *::after {
@@ -195,8 +210,35 @@
       scrollbar-width: none;
     }
 
+    .overflow-y-auto,
+    .overflow-x-auto,
+    #anime-video-player-modal,
+    #anime-detail-modal,
+    #auth-modal,
+    #password-change-modal,
+    #edit-profile-modal,
+    #shop-item-preview-modal,
+    #user-profile-preview-modal,
+    #privacy-centre-modal,
+    #delete-account-modal,
+    #account-deleted-modal,
+    #privacy-ack-prompt-modal,
+    #bug-modal,
+    #soranix-confirm-modal,
+    #watch-together-modal,
+    #ban-appeal-modal,
+    #referral-welcome-modal,
+    #admin-access-denied-modal,
+    #maintenance-mode-guard,
+    #banned-account-overlay,
+    #global-chat-panel,
+    #dm-chat-drawer,
+    #notification-dropdown {
+      overscroll-behavior: contain;
+    }
+
     @media (max-width: 768px) {
-      input, select, textarea {
+      input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), select, textarea {
         font-size: 16px !important;
       }
     }
@@ -999,9 +1041,35 @@
     #player-viewport-container #player-seek-ripple-left,
     #player-viewport-container #player-seek-ripple-right,
     #player-viewport-container #player-seek-toast { z-index: 28 !important; pointer-events: none !important; }
-    #player-viewport-container #player-skip-intro-btn { z-index: 32 !important; }
+    #player-viewport-container #player-skip-intro-btn {
+      z-index: 42 !important;
+      pointer-events: auto !important;
+      touch-action: manipulation !important;
+      bottom: 5.5rem;
+      right: 0.75rem;
+    }
+    @media (min-width: 640px) {
+      #player-viewport-container #player-skip-intro-btn {
+        bottom: 6.25rem;
+        right: 1rem;
+      }
+    }
+    #player-viewport-container.controls-idle #player-skip-intro-btn {
+      bottom: 1rem !important;
+    }
+    @media (min-width: 640px) {
+      #player-viewport-container.controls-idle #player-skip-intro-btn {
+        bottom: 1.25rem !important;
+      }
+    }
     #player-viewport-container #player-controls-overlay { z-index: 35 !important; }
     #player-viewport-container #player-up-next-overlay { z-index: 45 !important; }
+    #player-timeline-slider, #player-vol-slider { touch-action: none !important; }
+    #player-viewport-container, #player-gesture-layer { touch-action: pan-y; }
+    #continue-watching-grid, #preview-modal-favourites-list {
+      touch-action: pan-x pan-y !important;
+      overscroll-behavior-x: contain !important;
+    }
     @keyframes seekRipplePulseLeft {
       0% { opacity: 0; transform: scale(0.9) translateX(12px); }
       50% { opacity: 1; transform: scale(1.05) translateX(-4px); }
@@ -1021,7 +1089,7 @@
     #hero-carousel-dots, #anime-hero-banner > button[title*="Anime (3s Auto-Preview)"] { display: none !important; }
     @media (max-width: 767px) {
       #anime-video-player-modal { border-radius: 0 !important; }
-      #anime-video-player-modal header { gap: .5rem !important; padding: .65rem .75rem !important; }
+      #anime-video-player-modal header { gap: .5rem !important; padding: .6rem .75rem !important; }
       #anime-video-player-modal .max-w-7xl { padding-left: .65rem !important; padding-right: .65rem !important; }
       #player-left-column { min-width: 0 !important; }
       #player-viewport-container { border-radius: .65rem !important; }
@@ -1029,7 +1097,7 @@
       #anime-cards-grid, #home-favourites-grid, #home-watchlist-grid, #profile-favourites-grid, #favorites-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: .65rem !important; }
       #continue-watching-grid { display: flex !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; }
       #anime-hero-banner { min-height: 235px !important; }
-      #player-controls-overlay .h-9 { height: 2.125rem !important; min-width: 2.125rem; }
+      #player-controls-overlay .h-8, #player-controls-overlay .h-9 { height: 2rem !important; min-width: 2rem; }
       #player-controls-overlay .px-2\.5 { padding-left: 0.45rem !important; padding-right: 0.45rem !important; }
       input, select, textarea { max-width: 100%; }
     }
@@ -1039,19 +1107,21 @@
     /* Mobile Layout Stability & Anti-Shift Rules */
     body {
       overflow-x: clip !important;
+      overscroll-behavior: none !important;
       width: 100% !important;
       max-width: 100vw !important;
     }
     .glass-card, .glass-panel {
       backface-visibility: hidden;
       transform: translateZ(0);
+      max-width: 100%;
     }
     @media (max-width: 768px) {
       #view-dashboard .max-w-7xl, #view-dashboard .max-w-4xl {
         padding-left: 0.75rem !important;
         padding-right: 0.75rem !important;
       }
-      input, select, textarea {
+      input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), select, textarea {
         font-size: 16px !important;
       }
     }
@@ -1283,7 +1353,7 @@
         <div class="h-6 w-px bg-white/10 hidden sm:block shrink-0"></div>
 
         <div class="flex flex-col flex-1 min-w-0">
-          <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap min-w-0 w-full">
             <h1 id="player-anime-title" class="text-sm sm:text-lg font-display font-extrabold text-white tracking-wide truncate max-w-full">
               Anime Title
             </h1>
@@ -1344,7 +1414,7 @@
     <div class="flex-1 overflow-y-auto">
       
       <!-- Split-Screen Row Container (Left: 8 Cols | Right: 4 Cols) -->
-      <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
         
         <!-- LEFT COLUMN: VIDEO PLAYER AREA -->
         <div id="player-left-column" class="lg:col-span-8 flex flex-col gap-3.5 transition-all duration-300">
@@ -1497,8 +1567,10 @@
             <button
               id="player-skip-intro-btn"
               type="button"
+              ontouchstart="event.stopPropagation()"
+              ontouchend="event.stopPropagation(); if(event.cancelable)event.preventDefault(); skipCurrentEpisodeIntro();"
               onclick="event.stopPropagation(); skipCurrentEpisodeIntro();"
-              class="hidden absolute bottom-20 sm:bottom-24 right-4 z-[32] px-4 py-2.5 rounded-xl bg-[#08080B]/95 hover:bg-[#873EFF] border border-[#873EFF]/55 text-white text-xs font-extrabold tracking-wide shadow-lg transition-colors duration-200 cursor-pointer items-center gap-2"
+              class="hidden absolute z-[42] pointer-events-auto px-3 py-1.5 sm:px-4 sm:py-2.5 rounded-xl bg-[#08080B]/95 hover:bg-[#873EFF] border border-[#873EFF]/65 text-white text-[11px] sm:text-xs font-extrabold tracking-wide shadow-lg transition-all duration-200 cursor-pointer items-center gap-1.5 sm:gap-2"
               title="Skip Episode Intro"
             >
               <span>Skip Intro</span>
@@ -1521,7 +1593,7 @@
               </div>
 
               <!-- Bottom Gradient Controls Dock -->
-              <div class="w-full px-3 sm:px-4 pb-3 pt-10 bg-gradient-to-t from-black/95 via-black/75 to-transparent space-y-2.5 pointer-events-auto">
+              <div class="w-full px-2.5 sm:px-4 pb-2 pt-7 sm:pb-3 sm:pt-10 bg-gradient-to-t from-black/95 via-black/75 to-transparent space-y-1.5 sm:space-y-2.5 pointer-events-auto">
                 <!-- Interactive Progress Scrubber -->
                 <div id="player-scrubber-container" class="relative w-full h-5 flex items-center group/scrub cursor-pointer">
                   <div
@@ -1558,14 +1630,14 @@
                 </div>
 
                 <!-- Control Buttons Row -->
-                <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center justify-between gap-1 sm:gap-2 flex-wrap">
                   <!-- Left Controls -->
-                  <div class="flex items-center gap-1.5 sm:gap-2">
+                  <div class="flex items-center gap-1 sm:gap-2 min-w-0">
                     <button
                       id="player-btn-play"
                       type="button"
                       onclick="toggleVideoPlayback()"
-                      class="w-9 h-9 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-white flex items-center justify-center transition-colors cursor-pointer text-xs shrink-0"
+                      class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#873EFF] hover:bg-[#995CFF] text-white flex items-center justify-center transition-colors cursor-pointer text-xs shrink-0"
                       title="Play / Pause (Space)"
                     >
                       <i id="player-btn-play-icon" class="fa-solid fa-play"></i>
@@ -1574,7 +1646,7 @@
                     <button
                       type="button"
                       onclick="seekVideoRelative(-10)"
-                      class="px-2.5 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-mono font-bold cursor-pointer transition-colors shrink-0"
+                      class="px-2 sm:px-2.5 h-8 sm:h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[10px] sm:text-[11px] font-mono font-bold cursor-pointer transition-colors shrink-0"
                       title="Rewind 10s (Left Arrow)"
                     >
                       -10s
@@ -1583,14 +1655,14 @@
                     <button
                       type="button"
                       onclick="seekVideoRelative(10)"
-                      class="px-2.5 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-mono font-bold cursor-pointer transition-colors shrink-0"
+                      class="px-2 sm:px-2.5 h-8 sm:h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[10px] sm:text-[11px] font-mono font-bold cursor-pointer transition-colors shrink-0"
                       title="Forward 10s (Right Arrow)"
                     >
                       +10s
                     </button>
 
                     <!-- Volume Controls -->
-                    <div class="flex items-center gap-1.5 bg-white/10 border border-white/15 px-2.5 h-9 rounded-xl shrink-0">
+                    <div class="flex items-center gap-1.5 bg-white/10 border border-white/15 px-2 sm:px-2.5 h-8 sm:h-9 rounded-xl shrink-0">
                       <button
                         id="player-btn-mute"
                         type="button"
@@ -1614,20 +1686,20 @@
                     </div>
 
                     <!-- Timestamps -->
-                    <div class="text-[11px] sm:text-xs font-mono text-white font-semibold px-2 py-1 rounded-lg bg-[#08080B]/75 border border-white/10 shrink-0 tabular-nums">
+                    <div class="text-[10px] sm:text-xs font-mono text-white font-semibold px-1.5 sm:px-2 py-1 rounded-lg bg-[#08080B]/75 border border-white/10 shrink-0 tabular-nums">
                       <span id="player-time-current">00:00</span> <span class="text-zinc-500">/</span> <span id="player-time-total">00:00</span>
                     </div>
                   </div>
 
                   <!-- Right Controls -->
-                  <div class="flex items-center gap-1.5 sm:gap-2">
+                  <div class="flex items-center gap-1 sm:gap-2">
                     <!-- Playback Speed Selector -->
                     <div class="relative">
                       <button
                         id="player-speed-btn"
                         type="button"
                         onclick="togglePlayerOverlayMenu('player-speed-menu', event)"
-                        class="px-2.5 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-mono font-bold cursor-pointer transition-colors flex items-center gap-1"
+                        class="px-2 sm:px-2.5 h-8 sm:h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[10px] sm:text-[11px] font-mono font-bold cursor-pointer transition-colors flex items-center gap-1"
                         title="Playback Speed"
                       >
                         <i class="fa-solid fa-gauge-high text-[10px] text-[#873EFF]"></i>
@@ -1635,7 +1707,7 @@
                       </button>
                       <div
                         id="player-speed-menu"
-                        class="hidden player-overlay-popover absolute bottom-11 right-0 w-28 rounded-xl bg-[#0E0E14] border border-white/15 p-1.5 shadow-xl z-50 space-y-1 text-xs font-mono"
+                        class="hidden player-overlay-popover absolute bottom-10 sm:bottom-11 right-0 w-28 max-h-44 overflow-y-auto rounded-xl bg-[#0E0E14] border border-white/15 p-1.5 shadow-xl z-50 space-y-1 text-xs font-mono"
                       >
                         <button type="button" onclick="setPlayerPlaybackSpeed('0.75')" data-speed="0.75" class="player-speed-option w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-zinc-200 cursor-pointer">0.75x</button>
                         <button type="button" onclick="setPlayerPlaybackSpeed('1')" data-speed="1" class="player-speed-option w-full text-left px-2.5 py-1.5 rounded-lg bg-[#873EFF] text-white font-bold cursor-pointer">1x (Normal)</button>
@@ -1651,7 +1723,7 @@
                         id="player-quality-btn"
                         type="button"
                         onclick="togglePlayerOverlayMenu('player-quality-menu', event)"
-                        class="px-2.5 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-mono font-bold cursor-pointer transition-colors flex items-center gap-1"
+                        class="px-2 sm:px-2.5 h-8 sm:h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[10px] sm:text-[11px] font-mono font-bold cursor-pointer transition-colors flex items-center gap-1"
                         title="Stream Quality"
                       >
                         <i class="fa-solid fa-sliders text-[10px] text-[#873EFF]"></i>
@@ -1659,7 +1731,7 @@
                       </button>
                       <div
                         id="player-quality-menu"
-                        class="hidden player-overlay-popover absolute bottom-11 right-0 w-28 rounded-xl bg-[#0E0E14] border border-white/15 p-1.5 shadow-xl z-50 space-y-1 text-xs font-mono"
+                        class="hidden player-overlay-popover absolute bottom-10 sm:bottom-11 right-0 w-28 max-h-44 overflow-y-auto rounded-xl bg-[#0E0E14] border border-white/15 p-1.5 shadow-xl z-50 space-y-1 text-xs font-mono"
                       >
                         <button type="button" id="quality-btn-auto" onclick="setPlayerQuality('auto')" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-[#873EFF] text-white font-bold cursor-pointer">Auto</button>
                         <button type="button" id="quality-btn-1080" onclick="setPlayerQuality('1080p')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-zinc-200 cursor-pointer">1080p</button>
@@ -1675,7 +1747,7 @@
                         id="player-cc-btn"
                         type="button"
                         onclick="togglePlayerOverlayMenu('player-cc-menu', event)"
-                        class="px-2.5 h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[11px] font-mono font-bold cursor-pointer transition-colors flex items-center gap-1"
+                        class="px-2 sm:px-2.5 h-8 sm:h-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-[10px] sm:text-[11px] font-mono font-bold cursor-pointer transition-colors flex items-center gap-1"
                         title="Subtitles (CC)"
                       >
                         <i class="fa-solid fa-closed-captioning text-xs text-[#873EFF]"></i>
@@ -1683,7 +1755,7 @@
                       </button>
                       <div
                         id="player-cc-menu"
-                        class="hidden player-overlay-popover absolute bottom-11 right-0 w-36 rounded-xl bg-[#0E0E14] border border-white/15 p-1.5 shadow-xl z-50 space-y-1 text-xs"
+                        class="hidden player-overlay-popover absolute bottom-10 sm:bottom-11 right-0 w-36 max-h-44 overflow-y-auto rounded-xl bg-[#0E0E14] border border-white/15 p-1.5 shadow-xl z-50 space-y-1 text-xs"
                       >
                         <button type="button" onclick="handlePlayerSubtitleChange('en')" id="cc-opt-en" class="w-full text-left px-2.5 py-1.5 rounded-lg bg-[#873EFF] text-white font-bold cursor-pointer">English</button>
                         <button type="button" onclick="handlePlayerSubtitleChange('off')" id="cc-opt-off" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-zinc-200 cursor-pointer">Off</button>
@@ -1695,7 +1767,7 @@
                       id="player-btn-fullscreen"
                       type="button"
                       onclick="togglePlayerBrowserFullscreen()"
-                      class="w-9 h-9 rounded-xl bg-white/10 hover:bg-[#873EFF] border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer text-xs shrink-0"
+                      class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white/10 hover:bg-[#873EFF] border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer text-xs shrink-0"
                       title="Toggle Fullscreen (F)"
                     >
                       <i id="player-btn-fullscreen-icon" class="fa-solid fa-expand text-xs"></i>
@@ -1849,7 +1921,7 @@
             </div>
 
             <!-- Action Buttons -->
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2.5">
               <button 
                 id="player-btn-mark-watched" 
                 onclick="toggleCurrentEpisodeWatched()" 
@@ -1952,7 +2024,7 @@
       </div>
 
       <!-- 3. ORGANIZED EPISODE ARCHIVE DRAWER -->
-      <div id="player-bottom-episodes-drawer" class="w-full max-w-7xl mx-auto px-4 sm:px-6 pb-8 pt-2">
+      <div id="player-bottom-episodes-drawer" class="w-full max-w-7xl mx-auto px-3 sm:px-6 pb-8 pt-2">
         <div class="rounded-2xl border border-white/10 bg-[#0E0E14] p-4 sm:p-5 space-y-4">
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-white/10">
             <div class="flex items-center gap-3">
@@ -1967,7 +2039,7 @@
 
             <!-- Episode Search Bar & Range Tabs -->
             <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto min-w-0">
-              <div class="relative flex-1 min-w-[170px] sm:w-64">
+              <div class="relative flex-1 min-w-0 w-full sm:w-64">
                 <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"></i>
                 <input 
                   id="player-episode-search-input" 
@@ -2273,7 +2345,7 @@
   <!-- ========================================================== -->
   <!-- VIEW 1: ANIME KEY-VISUAL HOMEPAGE                          -->
   <!-- ========================================================== -->
-  <div id="view-splash" class="relative z-20 min-h-[100dvh] w-full flex flex-col justify-between overflow-x-hidden bg-[#05030B] select-none transition-all duration-500">
+  <div id="view-splash" class="relative z-20 min-h-[100dvh] w-full flex flex-col justify-between overflow-x-clip bg-[#05030B] select-none transition-all duration-500">
 
     <!-- 1. ANIME KEY-VISUAL BACKDROP & FLOATING SAKURA -->
     <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none" style="background: radial-gradient(circle at 75% 32%, rgba(109, 40, 217, 0.25), #05030B 72%);">
@@ -2296,18 +2368,18 @@
     </div>
 
     <!-- 2. MINIMAL ANIME STUDIO HEADER (NO HOME/MOVIES/ANIME/ABOUT LINKS) -->
-    <header class="relative z-30 w-full px-4 sm:px-8 lg:px-14 py-4 flex items-center justify-between gap-4 border-b border-white/[0.08] bg-[#05030B]/60 backdrop-blur-md">
+    <header class="relative z-30 w-full px-3.5 sm:px-8 lg:px-14 py-3.5 sm:py-4 flex items-center justify-between gap-2 sm:gap-4 border-b border-white/[0.08] bg-[#05030B]/60 backdrop-blur-md">
       <a href="#" onclick="returnToSplash(); return false;" class="flex items-baseline gap-2.5 cursor-pointer whitespace-nowrap shrink-0">
         <span class="text-lg sm:text-xl font-display font-black tracking-[0.14em] text-white">SORANIX</span>
         <span class="font-jp text-[11px] font-bold text-rose-300/85 tracking-widest hidden min-[360px]:inline">ソラニクス</span>
       </a>
 
-      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
         <button
           id="nav-btn-login"
           type="button"
           onclick="openAuthModal('login')"
-          class="min-h-[40px] px-4 py-2 text-xs sm:text-sm font-semibold text-slate-200 hover:text-white border border-white/15 hover:border-white/35 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          class="min-h-[40px] px-3 min-[380px]:px-4 py-2 text-xs sm:text-sm font-semibold text-slate-200 hover:text-white border border-white/15 hover:border-white/35 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
           Log In
         </button>
@@ -2316,7 +2388,7 @@
           id="nav-btn-signup"
           type="button"
           onclick="openAuthModal('signup')"
-          class="min-h-[40px] px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#7C3AED] to-[#E11D48] hover:brightness-110 border border-white/15 transition-all cursor-pointer whitespace-nowrap shrink-0"
+          class="min-h-[40px] px-3 min-[380px]:px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#7C3AED] to-[#E11D48] hover:brightness-110 border border-white/15 transition-all cursor-pointer whitespace-nowrap shrink-0"
         >
           Sign Up
         </button>
@@ -2747,7 +2819,7 @@
             <!-- Notifications Dropdown Tray -->
             <div 
               id="notification-dropdown" 
-              class="hidden fixed inset-x-3 top-24 md:inset-x-auto md:absolute md:right-0 md:top-12 w-auto md:w-96 max-w-[calc(100vw-1.5rem)] max-h-[80dvh] overflow-y-auto bg-[#0E0E14] rounded-2xl p-4 shadow-2xl border border-white/10 z-50 transition-all duration-200"
+              class="hidden fixed inset-x-3 top-[6.25rem] md:inset-x-auto md:absolute md:right-0 md:top-12 w-auto md:w-96 max-w-[calc(100vw-1.5rem)] max-h-[75dvh] overflow-y-auto bg-[#0E0E14] rounded-2xl p-4 shadow-2xl border border-white/10 z-50 transition-all duration-200"
             >
               <div class="flex items-center justify-between pb-3 border-b border-white/10 mb-3">
                 <div class="flex items-center gap-2">
@@ -2827,7 +2899,7 @@
             <!-- Pop-down Theme Menu -->
             <div 
               id="dashboard-theme-dropdown" 
-              class="hidden fixed right-3 top-24 md:inset-x-auto md:absolute md:right-0 md:top-11 w-56 max-w-[calc(100vw-1.5rem)] bg-[#0E0E14] rounded-2xl p-2.5 shadow-2xl border border-white/10 z-50 transition-all duration-200"
+              class="hidden fixed right-3 top-[6.25rem] md:inset-x-auto md:absolute md:right-0 md:top-11 w-56 max-w-[calc(100vw-1.5rem)] max-h-[70dvh] overflow-y-auto bg-[#0E0E14] rounded-2xl p-2.5 shadow-2xl border border-white/10 z-50 transition-all duration-200"
             >
               <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 px-2 py-1 mb-1 border-b border-white/10 flex items-center justify-between">
                 <span>Select Theme</span>
@@ -3019,16 +3091,16 @@
                     </p>
                   </div>
                 </div>
-                <div class="flex items-center gap-4 w-full sm:w-auto">
-                  <div class="text-right tabular-nums">
+                <div class="flex flex-wrap items-center justify-between gap-3 w-full sm:w-auto">
+                  <div class="text-left sm:text-right tabular-nums min-w-0">
                     <div class="text-xs font-medium text-zinc-200">
                       <span id="stream-cycle-seconds">0s</span> / 300s (<span id="stream-cycle-percent">0%</span>)
                     </div>
-                    <div class="w-36 h-2 rounded-full bg-white/10 overflow-hidden mt-1.5">
+                    <div class="w-28 min-[380px]:w-36 h-2 rounded-full bg-white/10 overflow-hidden mt-1.5">
                       <div id="stream-progress-bar" class="h-full bg-[#873EFF] rounded-full transition-all duration-300" style="width: 0%;"></div>
                     </div>
                   </div>
-                  <button onclick="toggleAnimeWatchSession()" class="px-3 py-1.5 rounded-lg bg-[#161622] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-zinc-200 cursor-pointer">
+                  <button onclick="toggleAnimeWatchSession()" class="px-3 py-1.5 rounded-lg bg-[#161622] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-zinc-200 cursor-pointer shrink-0">
                     Pause
                   </button>
                 </div>
@@ -3058,7 +3130,7 @@
             <button 
               type="button"
               onclick="prevFeaturedHeroAnime()" 
-              class="absolute left-2.5 sm:left-4 top-3.5 sm:top-1/2 sm:-translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/70 hover:bg-[#873EFF] border border-white/20 text-white flex items-center justify-center transition-colors cursor-pointer" 
+              class="absolute left-2.5 sm:left-4 top-3.5 sm:top-1/2 sm:-translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/70 hover:bg-[#873EFF] border border-white/20 text-white flex items-center justify-center transition-colors cursor-pointer" 
               title="Previous Anime"
             >
               <i class="fa-solid fa-chevron-left text-xs"></i>
@@ -3066,14 +3138,14 @@
             <button 
               type="button"
               onclick="nextFeaturedHeroAnime()" 
-              class="absolute right-2.5 sm:right-4 top-3.5 sm:top-1/2 sm:-translate-y-1/2 z-20 w-9 h-9 rounded-full bg-black/70 hover:bg-[#873EFF] border border-white/20 text-white flex items-center justify-center transition-colors cursor-pointer" 
+              class="absolute right-2.5 sm:right-4 top-3.5 sm:top-1/2 sm:-translate-y-1/2 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-black/70 hover:bg-[#873EFF] border border-white/20 text-white flex items-center justify-center transition-colors cursor-pointer" 
               title="Next Anime"
             >
               <i class="fa-solid fa-chevron-right text-xs"></i>
             </button>
 
             <!-- Top Indicator Bar with Score & Carousel Dots -->
-            <div class="absolute top-3.5 right-3.5 sm:top-4 sm:right-6 z-20 flex items-center justify-end gap-2.5">
+            <div class="absolute top-3.5 right-12 sm:top-4 sm:right-6 z-20 flex items-center justify-end gap-2.5">
               <span id="anime-hero-score" class="px-2.5 py-1 rounded-lg bg-[#08080B]/85 text-white border border-white/15 text-xs font-semibold flex items-center gap-1 tabular-nums">
                 <i class="fa-solid fa-star text-[10px] text-[#873EFF]"></i>
                 <span>9.1</span>
@@ -3389,7 +3461,7 @@
           <div class="relative px-4 sm:px-10 pb-6 sm:pb-8 pt-0 -mt-14 sm:-mt-20 flex flex-col md:flex-row items-center md:items-end justify-between gap-5 sm:gap-6 text-center md:text-left">
             
             <!-- Left: Avatar & User Identity -->
-            <div class="flex flex-col sm:flex-row items-center gap-6">
+            <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 min-w-0">
               
               <!-- Avatar Container with Equipped Frame -->
               <div class="relative">
@@ -3523,7 +3595,7 @@
         </div>
 
         <!-- 3. CONTENT TABS & LAYOUT SWITCHER -->
-        <div class="bg-[#0E0E14] border border-white/10 rounded-2xl p-6 sm:p-8 space-y-6">
+        <div class="bg-[#0E0E14] border border-white/10 rounded-2xl p-4 sm:p-8 space-y-6">
           
           <!-- Tab Header Bar with Layout Toggle -->
           <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
@@ -3856,7 +3928,7 @@
           </div>
         </div>
 
-        <div id="shop-unlocked-content" class="space-y-6 hidden overflow-x-hidden">
+        <div id="shop-unlocked-content" class="space-y-6 hidden overflow-x-clip">
         <!-- Shop Header -->
         <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
           <div class="min-w-0">
@@ -3938,7 +4010,7 @@
                   id="shop-sort-select"
                   onchange="handleShopSortChange()"
                   aria-label="Sort shop items"
-                  class="px-3 py-2 pr-7 rounded-xl text-xs font-semibold bg-[#0E0E14] border border-white/15 text-zinc-200 focus:outline-none focus:border-[#873EFF] cursor-pointer"
+                  class="max-w-full min-w-0 px-3 py-2 pr-7 rounded-xl text-xs font-semibold bg-[#0E0E14] border border-white/15 text-zinc-200 focus:outline-none focus:border-[#873EFF] cursor-pointer"
                 >
                   <option value="default">Sort: Featured</option>
                   <option value="price-asc">Price: Low to High</option>
@@ -4001,7 +4073,7 @@
                   Share this personal code with friends so they can enter it from their account.
                 </p>
               </div>
-              <div class="flex items-stretch gap-2.5 min-w-0">
+              <div class="flex flex-wrap min-[380px]:flex-nowrap items-stretch gap-2.5 min-w-0">
                 <input
                   id="user-referral-code-input"
                   type="text"
@@ -4031,7 +4103,7 @@
                   Friends who open this link land on a dedicated Soranix invitation page.
                 </p>
               </div>
-              <div class="flex items-stretch gap-2.5 min-w-0">
+              <div class="flex flex-wrap min-[380px]:flex-nowrap items-stretch gap-2.5 min-w-0">
                 <input
                   id="user-referral-link-input"
                   type="text"
@@ -4062,7 +4134,7 @@
                 </p>
               </div>
               <div class="space-y-2.5">
-                <div class="flex items-stretch gap-2.5 min-w-0">
+                <div class="flex flex-wrap min-[380px]:flex-nowrap items-stretch gap-2.5 min-w-0">
                   <input
                     id="redeem-code-input"
                     type="text"
@@ -4377,12 +4449,12 @@
             <div class="space-y-2.5">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-300">Unlimited Episode Access by Role</span>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 min-w-0">
                   <input
                     id="admin-custom-role-input"
                     type="text"
                     placeholder="New custom role (e.g. VIP, Supporter)"
-                    class="px-3 py-1.5 text-xs bg-[#08080B] border border-white/15 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:border-[#873EFF]"
+                    class="min-w-0 flex-1 sm:w-60 px-3 py-1.5 text-xs bg-[#08080B] border border-white/15 rounded-xl text-white placeholder-zinc-500 focus:outline-none focus:border-[#873EFF]"
                   />
                   <button
                     type="button"
@@ -6576,8 +6648,83 @@
     window.$ = $;
 
     function getActivePlayerVideoElement() {
-      return window.SoranixHlsBridge?.getActiveHlsVideoElement?.() || $('soranix-html5-video');
+      return (
+        window.SoranixHlsBridge?.getActiveHlsVideoElement?.() ||
+        document.querySelector('#soranix-react-player-root video') ||
+        $('soranix-html5-video')
+      );
     }
+
+    function hasActiveScrollLockOverlay() {
+      const modalIds = [
+        'anime-video-player-modal',
+        'anime-detail-modal',
+        'auth-modal',
+        'password-change-modal',
+        'edit-profile-modal',
+        'shop-item-preview-modal',
+        'user-profile-preview-modal',
+        'privacy-centre-modal',
+        'delete-account-modal',
+        'account-deleted-modal',
+        'privacy-ack-prompt-modal',
+        'bug-modal',
+        'soranix-confirm-modal',
+        'watch-together-modal',
+        'ban-appeal-modal',
+        'referral-welcome-modal',
+        'admin-access-denied-modal',
+        'maintenance-mode-guard',
+        'banned-account-overlay'
+      ];
+      for (const id of modalIds) {
+        const el = $(id);
+        if (el && !el.classList.contains('hidden')) return true;
+      }
+
+      const globalChat = $('global-chat-panel');
+      if (globalChat && !globalChat.classList.contains('translate-x-full')) return true;
+
+      const dmDrawer = $('dm-chat-drawer');
+      if (dmDrawer && !dmDrawer.classList.contains('translate-x-full')) return true;
+
+      const notifDropdown = $('notification-dropdown');
+      if (notifDropdown && !notifDropdown.classList.contains('hidden') && notifDropdown.classList.contains('soranix-notif-fullscreen')) {
+        return true;
+      }
+
+      return false;
+    }
+
+    function syncSoranixScrollLock() {
+      const shouldLock = hasActiveScrollLockOverlay();
+      const htmlEl = document.documentElement;
+      const bodyEl = document.body;
+      if (!htmlEl || !bodyEl) return;
+
+      const isCurrentlyLocked = bodyEl.classList.contains('soranix-scroll-locked');
+
+      if (shouldLock && !isCurrentlyLocked) {
+        const scrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+        bodyEl.dataset.soranixScrollLockY = String(scrollY);
+        htmlEl.classList.add('soranix-scroll-locked');
+        bodyEl.classList.add('soranix-scroll-locked');
+        bodyEl.style.top = scrollY > 0 ? `-${scrollY}px` : '0px';
+      } else if (!shouldLock && isCurrentlyLocked) {
+        const savedY = Number(bodyEl.dataset.soranixScrollLockY || 0);
+        htmlEl.classList.remove('soranix-scroll-locked');
+        bodyEl.classList.remove('soranix-scroll-locked');
+        bodyEl.style.top = '';
+        bodyEl.style.overflow = '';
+        delete bodyEl.dataset.soranixScrollLockY;
+        if (Number.isFinite(savedY) && savedY > 0) {
+          window.scrollTo({ top: savedY, behavior: 'instant' });
+        }
+      } else if (!shouldLock) {
+        bodyEl.style.overflow = '';
+      }
+    }
+    window.syncSoranixScrollLock = syncSoranixScrollLock;
 
     // ----------------------------------------------------
     // ----------------------------------------------------
@@ -7885,6 +8032,7 @@
         if (deniedModal) {
           deniedModal.classList.remove('hidden');
           deniedModal.classList.add('flex');
+          syncSoranixScrollLock();
         }
         // Force hide buttons from DOM for regular users
         const navTabAdmin = $('nav-tab-btn-admin');
@@ -7916,6 +8064,7 @@
         modal.classList.remove('flex');
         modal.classList.add('hidden');
       }
+      syncSoranixScrollLock();
     }
 
     function renderAnnouncementBannerUI() {
@@ -8011,6 +8160,7 @@
           guard.classList.remove('flex');
           guard.classList.add('hidden');
         }
+        syncSoranixScrollLock();
       }
     }
 
@@ -8040,6 +8190,7 @@
         guard.classList.remove('flex');
         guard.classList.add('hidden');
       }
+      syncSoranixScrollLock();
       openAdminTab();
     }
 
@@ -8293,6 +8444,7 @@
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       }
+      syncSoranixScrollLock();
     }
 
     function closeAuthModal() {
@@ -8301,6 +8453,7 @@
         modal.classList.remove('flex');
         modal.classList.add('hidden');
       }
+      syncSoranixScrollLock();
     }
 
     function setAuthMode(mode) {
@@ -8862,8 +9015,8 @@
       if (modal) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
-        document.body.style.overflow = 'hidden';
       }
+      syncSoranixScrollLock();
     }
 
     function closePasswordChangeModal() {
@@ -8872,7 +9025,7 @@
         modal.classList.remove('flex');
         modal.classList.add('hidden');
       }
-      document.body.style.overflow = '';
+      syncSoranixScrollLock();
     }
 
     async function handlePasswordChangeSubmit(event) {
@@ -9001,8 +9154,8 @@
       if (modal) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
-        document.body.style.overflow = 'hidden';
       }
+      syncSoranixScrollLock();
     }
 
     function closeEditProfileModal() {
@@ -9010,8 +9163,8 @@
       if (modal) {
         modal.classList.remove('flex');
         modal.classList.add('hidden');
-        document.body.style.overflow = '';
       }
+      syncSoranixScrollLock();
     }
 
     function handleEditUsernameInput() {
@@ -9694,7 +9847,7 @@
       }
 
       container.innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mb-4">
+        <div class="grid grid-cols-2 min-[420px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3 mb-4">
           ${cardsHtml}
         </div>
         <div class="text-center text-xs ${state.missedDay ? 'text-[#873EFF] font-semibold' : 'text-zinc-400'} font-mono tabular-nums">
@@ -9756,6 +9909,7 @@
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       }
+      syncSoranixScrollLock();
     }
 
     function closeBugReportModal() {
@@ -9764,6 +9918,7 @@
         modal.classList.remove('flex');
         modal.classList.add('hidden');
       }
+      syncSoranixScrollLock();
     }
 
     function getBugReportsList() {
@@ -10205,12 +10360,14 @@
             overlay.classList.remove('hidden');
             overlay.classList.add('flex');
           }
+          syncSoranixScrollLock();
         } else if (previousBanned) {
           const overlay = $('banned-account-overlay') || $('ban-enforcement-overlay');
           if (overlay) {
             overlay.classList.remove('flex');
             overlay.classList.add('hidden');
           }
+          syncSoranixScrollLock();
         }
 
         if (previousRole !== (AppState.user.staffRole || '') &&
@@ -10652,6 +10809,7 @@
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       }
+      syncSoranixScrollLock();
     }
 
     async function persistPrivacyAcknowledgement() {
@@ -10676,6 +10834,7 @@
           modal.classList.add('hidden');
           modal.classList.remove('flex');
         }
+        syncSoranixScrollLock();
         showToast(`Privacy Policy v${getPrivacyPolicyMeta().version} acknowledged.`, 'success');
       } catch (err) {
         console.error('Privacy acknowledgement error:', err);
@@ -10689,6 +10848,7 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       }
+      syncSoranixScrollLock();
       await handleLogout();
     }
 
@@ -10773,6 +10933,7 @@
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       }
+      syncSoranixScrollLock();
     }
 
     function closePrivacyCentreModal() {
@@ -10781,6 +10942,7 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       }
+      syncSoranixScrollLock();
     }
 
     function exportUserPrivacyDataJson() {
@@ -10867,6 +11029,7 @@
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       }
+      syncSoranixScrollLock();
     }
 
     function closeDeleteAccountModal() {
@@ -10875,6 +11038,7 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       }
+      syncSoranixScrollLock();
     }
 
     function cleanupLocalUserDataAfterDeletion(uid, username) {
@@ -10978,6 +11142,7 @@
           deletedModal.classList.remove('hidden');
           deletedModal.classList.add('flex');
         }
+        syncSoranixScrollLock();
       } catch (err) {
         console.error('Account deletion error:', err);
         const errorMap = {
@@ -11001,6 +11166,7 @@
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       }
+      syncSoranixScrollLock();
       returnToSplash();
     }
 
@@ -11067,8 +11233,14 @@
       let lastFrameTime = 0;
 
       function resize() {
-        width = window.innerWidth;
-        height = window.innerHeight;
+        const nextWidth = window.innerWidth;
+        const nextHeight = window.innerHeight;
+        // Ignore small mobile browser URL-bar show/hide height shifts so the starfield does not jitter on scroll
+        if (width > 0 && Math.abs(nextWidth - width) <= 2 && Math.abs(nextHeight - height) < 140) {
+          return;
+        }
+        width = nextWidth;
+        height = nextHeight;
         canvas.width = width;
         canvas.height = height;
 
@@ -11533,7 +11705,11 @@
 
     function closeReferralWelcomeModal() {
       const modal = $('referral-welcome-modal');
-      if (modal) modal.classList.add('hidden');
+      if (modal) {
+        modal.classList.remove('flex');
+        modal.classList.add('hidden');
+      }
+      syncSoranixScrollLock();
     }
 
     async function checkPendingReferralOnAuth(user) {
@@ -11868,7 +12044,7 @@
               </div>
             </div>
 
-            <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2 min-w-0 mt-auto">
+            <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 min-w-0 mt-auto">
               <div class="flex items-center gap-1.5 text-xs font-bold tabular-nums min-w-0 ${isOwned ? 'text-zinc-400' : 'text-white'}">
                 <i class="fa-solid fa-coins text-[10px] text-[#873EFF] shrink-0"></i>
                 <span class="truncate">${item.cost === 0 ? 'FREE' : `${item.cost.toLocaleString()} Stardust`}</span>
@@ -12235,8 +12411,8 @@
       if (modal) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
-        document.body.style.overflow = 'hidden';
       }
+      syncSoranixScrollLock();
     }
 
     function closeShopItemPreview() {
@@ -12246,8 +12422,8 @@
       if (modal) {
         modal.classList.remove('flex');
         modal.classList.add('hidden');
-        document.body.style.overflow = '';
       }
+      syncSoranixScrollLock();
     }
 
     // ====================================================
@@ -12307,6 +12483,7 @@
         panel.classList.add('translate-x-full');
         AppState.isGlobalChatOpen = false;
       }
+      syncSoranixScrollLock();
     }
 
     function closeGlobalChatPanel() {
@@ -12315,6 +12492,7 @@
         panel.classList.add('translate-x-full');
         AppState.isGlobalChatOpen = false;
       }
+      syncSoranixScrollLock();
     }
 
     function parseSpoilers(text) {
@@ -12718,6 +12896,7 @@
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       }
+      syncSoranixScrollLock();
 
       if (!isSelf) {
         fetchPublicProfileByUsername(targetUsername).then(remote => {
@@ -12738,6 +12917,7 @@
         modal.classList.remove('flex');
         modal.classList.add('hidden');
       }
+      syncSoranixScrollLock();
     }
 
     function handlePreviewModalFriendAction() {
@@ -12777,18 +12957,18 @@
 
       if (btnList) {
         btnList.className = subTab === 'list' 
-          ? 'px-4 py-2 rounded-lg text-xs font-bold transition-colors bg-[#873EFF] text-white cursor-pointer flex items-center gap-2'
-          : 'px-4 py-2 rounded-lg text-xs font-bold transition-colors text-zinc-400 hover:text-white cursor-pointer flex items-center gap-2';
+          ? 'px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-colors bg-[#873EFF] text-white cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0'
+          : 'px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-colors text-zinc-400 hover:text-white cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0';
       }
       if (btnIncoming) {
         btnIncoming.className = subTab === 'incoming'
-          ? 'px-4 py-2 rounded-lg text-xs font-bold transition-colors bg-[#873EFF] text-white cursor-pointer flex items-center gap-2'
-          : 'px-4 py-2 rounded-lg text-xs font-bold transition-colors text-zinc-400 hover:text-white cursor-pointer flex items-center gap-2';
+          ? 'px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-colors bg-[#873EFF] text-white cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0'
+          : 'px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-colors text-zinc-400 hover:text-white cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0';
       }
       if (btnOutgoing) {
         btnOutgoing.className = subTab === 'outgoing'
-          ? 'px-4 py-2 rounded-lg text-xs font-bold transition-colors bg-[#873EFF] text-white cursor-pointer flex items-center gap-2'
-          : 'px-4 py-2 rounded-lg text-xs font-bold transition-colors text-zinc-400 hover:text-white cursor-pointer flex items-center gap-2';
+          ? 'px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-colors bg-[#873EFF] text-white cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0'
+          : 'px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-colors text-zinc-400 hover:text-white cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0';
       }
 
       renderFriendsUI();
@@ -12824,7 +13004,7 @@
             const fData = users[fName.toLowerCase()] || { username: fName, level: 1, title: 'Novice Voyager', equippedFrame: 'galaxy' };
             const unreadCount = (AppState.unreadDMs && AppState.unreadDMs[fName.toLowerCase()]) || 0;
             return `
-              <div class="bg-[#0E0E14] rounded-2xl p-4 border border-white/10 hover:border-[#873EFF]/50 transition-colors flex items-center justify-between gap-3">
+              <div class="bg-[#0E0E14] rounded-2xl p-4 border border-white/10 hover:border-[#873EFF]/50 transition-colors flex flex-wrap items-center justify-between gap-3 min-w-0">
                 <div class="flex items-center gap-3 min-w-0">
                   <div class="pfp-frame-container frame-${normalizeSoranixFrameName(fData.equippedFrame)} p-0.5 shrink-0 rounded-full">
                     <div class="w-10 h-10 rounded-full bg-[#161622] border border-white/15 flex items-center justify-center text-white text-xs font-bold overflow-hidden">
@@ -12884,14 +13064,14 @@
           incomingContainer.innerHTML = incoming.map(reqName => {
             const reqData = users[reqName.toLowerCase()] || { username: reqName, level: 1, title: 'Novice Voyager' };
             return `
-              <div class="bg-[#0E0E14] rounded-2xl p-3.5 border border-[#873EFF]/35 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-full bg-[#161622] border border-white/15 flex items-center justify-center text-white text-xs font-bold">
+              <div class="bg-[#0E0E14] rounded-2xl p-3.5 border border-[#873EFF]/35 flex flex-wrap items-center justify-between gap-3 min-w-0">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  <div class="w-9 h-9 rounded-full bg-[#161622] border border-white/15 flex items-center justify-center text-white text-xs font-bold shrink-0">
                     ${reqName[0].toUpperCase()}
                   </div>
-                  <div>
-                    <h4 class="text-xs font-bold text-white">${reqName}</h4>
-                    <span class="text-[11px] text-zinc-400 tabular-nums">Lv ${reqData.level || 1} &bull; Wants to connect</span>
+                  <div class="min-w-0">
+                    <h4 class="text-xs font-bold text-white truncate">${reqName}</h4>
+                    <span class="text-[11px] text-zinc-400 tabular-nums block truncate">Lv ${reqData.level || 1} &bull; Wants to connect</span>
                   </div>
                 </div>
 
@@ -12929,14 +13109,14 @@
         } else {
           outgoingContainer.innerHTML = outgoing.map(reqName => {
             return `
-              <div class="bg-[#0E0E14] rounded-2xl p-3.5 border border-white/10 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                  <div class="w-9 h-9 rounded-full bg-[#161622] border border-white/15 flex items-center justify-center text-white text-xs font-bold">
+              <div class="bg-[#0E0E14] rounded-2xl p-3.5 border border-white/10 flex flex-wrap items-center justify-between gap-3 min-w-0">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                  <div class="w-9 h-9 rounded-full bg-[#161622] border border-white/15 flex items-center justify-center text-white text-xs font-bold shrink-0">
                     ${reqName[0].toUpperCase()}
                   </div>
-                  <div>
-                    <h4 class="text-xs font-bold text-white">${reqName}</h4>
-                    <span class="text-[11px] text-zinc-400">Awaiting user acceptance...</span>
+                  <div class="min-w-0">
+                    <h4 class="text-xs font-bold text-white truncate">${reqName}</h4>
+                    <span class="text-[11px] text-zinc-400 block truncate">Awaiting user acceptance...</span>
                   </div>
                 </div>
 
@@ -13019,17 +13199,17 @@
           : `<div class="w-8 h-8 rounded-full bg-[#161622] border border-white/15 flex items-center justify-center text-white text-xs font-bold">${initial}</div>`;
 
         return `
-          <div class="bg-[#0E0E14] rounded-2xl p-3 border border-white/10 hover:border-[#873EFF]/45 flex items-center justify-between gap-3 transition-colors">
-            <div onclick="openUserProfilePreviewModal('${uName}')" class="flex items-center gap-3 cursor-pointer group">
+          <div class="bg-[#0E0E14] rounded-2xl p-3 border border-white/10 hover:border-[#873EFF]/45 flex flex-wrap items-center justify-between gap-3 min-w-0 transition-colors">
+            <div onclick="openUserProfilePreviewModal('${uName}')" class="flex items-center gap-3 cursor-pointer group min-w-0 flex-1">
               <div class="pfp-frame-container frame-${normalizeSoranixFrameName(frame)} p-0.5 shrink-0">
                 ${avatarHtml}
               </div>
-              <div>
-                <h4 class="text-xs font-bold text-white group-hover:text-[#873EFF] transition-colors flex items-center gap-1.5">
-                  <span>${uName}</span>
-                  <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#161622] text-zinc-300 border border-white/10 font-mono tabular-nums">Lv ${u.level || 1}</span>
+              <div class="min-w-0">
+                <h4 class="text-xs font-bold text-white group-hover:text-[#873EFF] transition-colors flex items-center gap-1.5 flex-wrap">
+                  <span class="truncate">${uName}</span>
+                  <span class="text-[9px] px-1.5 py-0.5 rounded bg-[#161622] text-zinc-300 border border-white/10 font-mono tabular-nums shrink-0">Lv ${u.level || 1}</span>
                 </h4>
-                <p class="text-[10px] text-zinc-400">${u.title || 'Novice Voyager'}</p>
+                <p class="text-[10px] text-zinc-400 truncate">${u.title || 'Novice Voyager'}</p>
               </div>
             </div>
             <div class="shrink-0 flex items-center gap-2">
@@ -13282,6 +13462,7 @@
       if (drawer) {
         drawer.classList.remove('translate-x-full');
       }
+      syncSoranixScrollLock();
     }
 
     function closeDMChatDrawer() {
@@ -13296,6 +13477,7 @@
       activeDMFirestoreThreadKey = '';
       AppState.activeDMFriend = null;
       AppState.activeDMFriendUid = null;
+      syncSoranixScrollLock();
     }
 
     function renderDMConversation() {
@@ -13812,7 +13994,7 @@
           const safeRoleKey = escapeSoranixText(roleKey);
           const safeLabel = escapeSoranixText(roleData.label || roleKey.toUpperCase());
           return `
-            <div class="p-3 rounded-xl bg-[#08080B] border ${enabled ? 'border-[#873EFF]/45' : 'border-white/10'} flex items-center justify-between gap-2.5">
+            <div class="p-3 rounded-xl bg-[#08080B] border ${enabled ? 'border-[#873EFF]/45' : 'border-white/10'} flex flex-wrap items-center justify-between gap-2.5 min-w-0">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-xs font-bold text-white truncate">${safeLabel}</span>
@@ -14083,7 +14265,7 @@
         const titleLabel = u.title || u.role || 'Staff Member';
         const safeKey = dbKey.replace(/'/g, "\\'");
         return `
-          <div class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-[#08080B] border border-white/10">
+          <div class="flex flex-wrap items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-[#08080B] border border-white/10 min-w-0">
             <div class="min-w-0">
               <div class="flex items-center gap-2">
                 <span class="text-xs font-bold text-white truncate">${escapeSoranixText(u.username || dbKey)}</span>
@@ -15106,6 +15288,7 @@
           okBtn.removeEventListener('click', onOk);
           cancelBtn.removeEventListener('click', onCancel);
           modal.removeEventListener('click', onBackdrop);
+          syncSoranixScrollLock();
           resolve(result);
         };
         const onOk = () => finish(true);
@@ -15118,6 +15301,7 @@
         modal.addEventListener('click', onBackdrop);
         modal.classList.remove('hidden');
         modal.classList.add('flex');
+        syncSoranixScrollLock();
       });
     }
 
@@ -15542,15 +15726,22 @@
         }
         closeAnimeDetailModal();
         closeAnimePlayerModal();
+        closeWatchTogetherModal();
         closeDashboardThemeMenu();
         closeShopItemPreview();
         closeUserProfilePreviewModal();
         closeEditProfileModal();
         closeAuthModal();
         closeBugReportModal();
+        closePrivacyCentreModal();
+        closeDeleteAccountModal();
+        closePasswordChangeModal();
+        closeBanAppealModal();
+        closeNotificationDropdown();
         closeGearMenu();
         closeDMChatDrawer();
         closeAdminAccessDeniedModal();
+        syncSoranixScrollLock();
         return;
       }
 
@@ -16176,8 +16367,8 @@
       if (modal) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
-        document.body.style.overflow = 'hidden';
       }
+      syncSoranixScrollLock();
     }
 
     function closeAnimeDetailModal() {
@@ -16187,8 +16378,8 @@
       if (modal) {
         modal.classList.remove('flex');
         modal.classList.add('hidden');
-        document.body.style.overflow = '';
       }
+      syncSoranixScrollLock();
     }
 
     function launchAnimePlayerFromDetail() {
@@ -16606,16 +16797,49 @@
 
     function skipCurrentEpisodeIntro() {
       const video = getActivePlayerVideoElement();
-      const targetEnd = Number.isFinite(AppState.currentIntroEnd) ? AppState.currentIntroEnd : 85;
+      const rawEnd = Number.isFinite(AppState.currentIntroEnd) ? AppState.currentIntroEnd : 85;
+      const start = Number.isFinite(AppState.currentIntroStart) ? AppState.currentIntroStart : 0;
+      const targetEnd = Math.max(start + 1, rawEnd);
+
       AppState.introSkippedForEpisode = true;
       updateSkipIntroVisibility(targetEnd);
+
+      const applySeek = (v) => {
+        if (!v) return false;
+        const hasDuration = Number.isFinite(v.duration) && v.duration > 0;
+        const clampedEnd = hasDuration ? Math.max(0, Math.min(v.duration - 0.5, targetEnd)) : Math.max(0, targetEnd);
+        try {
+          v.currentTime = clampedEnd;
+          updatePlayerScrubberUI(v.currentTime, v.duration || 0);
+          if (!isApplyingWatchSync && AppState.activeWatchRoomId && AppState.activeWatchRoom?.hostUid === auth.currentUser?.uid && typeof broadcastHostWatchRoomState === 'function') {
+            broadcastHostWatchRoomState(true, { currentTime: Math.floor(v.currentTime || clampedEnd) });
+          }
+          return true;
+        } catch (err) {
+          return false;
+        }
+      };
+
       if (video) {
-        const clampedEnd = (video.duration && Number.isFinite(video.duration))
-          ? Math.min(video.duration - 0.5, targetEnd)
-          : targetEnd;
-        video.currentTime = Math.max(0, clampedEnd);
-        updatePlayerScrubberUI(video.currentTime, video.duration || 0);
+        if (video.readyState >= 1 && applySeek(video)) {
+          AppState.pendingIntroSkipTime = null;
+        } else {
+          AppState.pendingIntroSkipTime = targetEnd;
+          const onReadyToSkip = () => {
+            if (AppState.pendingIntroSkipTime == null) return;
+            const latestVideo = getActivePlayerVideoElement();
+            if (latestVideo && latestVideo.readyState >= 1) {
+              applySeek(latestVideo);
+              AppState.pendingIntroSkipTime = null;
+            }
+          };
+          video.addEventListener('loadedmetadata', onReadyToSkip, { once: true });
+          video.addEventListener('canplay', onReadyToSkip, { once: true });
+        }
+      } else {
+        AppState.pendingIntroSkipTime = targetEnd;
       }
+
       handlePlayerViewportActivity();
       showToast('Skipped Intro', 'info');
     }
@@ -17407,6 +17631,7 @@
       AppState.currentIntroStart = Number.isFinite(epMeta.introStart) ? epMeta.introStart : 0;
       AppState.currentIntroEnd = Number.isFinite(epMeta.introEnd) ? epMeta.introEnd : 85;
       AppState.introSkippedForEpisode = false;
+      AppState.pendingIntroSkipTime = null;
       updateSkipIntroVisibility(resumeTime || 0);
       updatePlayerScrubberUI(resumeTime || 0, 0);
       updatePlayerBufferUI(0, 0);
@@ -17527,8 +17752,8 @@
       if (modal) {
         modal.classList.remove('hidden');
         modal.classList.add('flex');
-        document.body.style.overflow = 'hidden';
       }
+      syncSoranixScrollLock();
       showPlayerControlsOverlay();
 
       // Destroy any prior HLS instance
@@ -17605,6 +17830,11 @@
             AppState.currentIntroStart = Math.max(0, intro.start ?? 0);
             AppState.currentIntroEnd = intro.end;
             const v = getActivePlayerVideoElement();
+            if (AppState.introSkippedForEpisode && v && v.readyState >= 1 && v.currentTime < intro.end) {
+              const clampedEnd = Number.isFinite(v.duration) && v.duration > 0 ? Math.min(v.duration - 0.5, intro.end) : intro.end;
+              v.currentTime = Math.max(0, clampedEnd);
+              AppState.pendingIntroSkipTime = null;
+            }
             updateSkipIntroVisibility(v ? v.currentTime : 0);
           }
         },
@@ -17630,6 +17860,16 @@
           }
         },
         onTimeUpdate: (curTime, duration) => {
+          if (AppState.pendingIntroSkipTime != null && Number.isFinite(duration) && duration > 0) {
+            const v = getActivePlayerVideoElement();
+            const pendingTarget = AppState.pendingIntroSkipTime;
+            AppState.pendingIntroSkipTime = null;
+            if (v) {
+              const clamped = Math.max(0, Math.min(duration - 0.5, pendingTarget));
+              try { v.currentTime = clamped; } catch (e) {}
+              curTime = v.currentTime;
+            }
+          }
           updatePlayerScrubberUI(curTime, duration);
           updateSkipIntroVisibility(curTime);
           const now = Date.now();
@@ -17772,8 +18012,8 @@
       if (modal) {
         modal.classList.remove('flex');
         modal.classList.add('hidden');
-        document.body.style.overflow = '';
       }
+      syncSoranixScrollLock();
       if (AppState.activeWatchRoomId && typeof leaveWatchTogetherParty === 'function') {
         leaveWatchTogetherParty(true);
       }
@@ -17877,6 +18117,7 @@
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       }
+      syncSoranixScrollLock();
       if (AppState.activeWatchRoom) {
         renderWatchTogetherRoomUI(AppState.activeWatchRoom);
       }
@@ -17890,6 +18131,7 @@
       }
       const dropdown = $('wt-friend-invite-dropdown');
       if (dropdown) dropdown.classList.add('hidden');
+      syncSoranixScrollLock();
     }
 
     function buildWatchPartyUrl(roomId, animeId, ep) {
@@ -19348,7 +19590,7 @@
       if (!dropdown) return;
 
       const isFullscreen = dropdown.classList.contains('soranix-notif-fullscreen');
-      const popoverClasses = ['fixed', 'inset-x-3', 'top-24', 'md:inset-x-auto', 'md:absolute', 'md:right-0', 'md:top-12', 'w-auto', 'md:w-96', 'max-w-[calc(100vw-1.5rem)]', 'max-h-[80dvh]', 'overflow-y-auto', 'z-50'];
+      const popoverClasses = ['fixed', 'inset-x-3', 'top-[6.25rem]', 'md:inset-x-auto', 'md:absolute', 'md:right-0', 'md:top-12', 'w-auto', 'md:w-96', 'max-w-[calc(100vw-1.5rem)]', 'max-h-[75dvh]', 'overflow-y-auto', 'z-50'];
       const fullscreenClasses = ['soranix-notif-fullscreen', 'fixed', 'inset-3', 'sm:inset-10', 'max-w-4xl', 'mx-auto', 'h-[85dvh]', 'max-h-[85dvh]', 'overflow-y-auto', 'z-[100]'];
 
       if (isFullscreen) {
@@ -19372,6 +19614,7 @@
         if (icon) icon.className = 'fa-solid fa-compress';
         showToast('Notifications expanded to fullscreen', 'info');
       }
+      syncSoranixScrollLock();
     }
 
     function closeNotificationDropdown() {
@@ -19380,8 +19623,9 @@
       if (!dropdown) return;
       dropdown.classList.add('hidden');
       dropdown.classList.remove('soranix-notif-fullscreen', 'inset-3', 'sm:inset-10', 'max-w-4xl', 'mx-auto', 'h-[85dvh]', 'max-h-[85dvh]', 'z-[100]');
-      dropdown.classList.add('fixed', 'inset-x-3', 'top-24', 'md:inset-x-auto', 'md:absolute', 'md:right-0', 'md:top-12', 'w-auto', 'md:w-96', 'max-w-[calc(100vw-1.5rem)]', 'max-h-[80dvh]', 'overflow-y-auto', 'z-50');
+      dropdown.classList.add('fixed', 'inset-x-3', 'top-[6.25rem]', 'md:inset-x-auto', 'md:absolute', 'md:right-0', 'md:top-12', 'w-auto', 'md:w-96', 'max-w-[calc(100vw-1.5rem)]', 'max-h-[75dvh]', 'overflow-y-auto', 'z-50');
       if (icon) icon.className = 'fa-solid fa-expand';
+      syncSoranixScrollLock();
     }
 
     // ====================================================
@@ -19422,6 +19666,7 @@
         overlay.classList.remove('flex');
         overlay.classList.add('hidden');
       }
+      syncSoranixScrollLock();
     }
 
     function logoutBannedAccount() {
@@ -19430,6 +19675,7 @@
         overlay.classList.remove('flex');
         overlay.classList.add('hidden');
       }
+      syncSoranixScrollLock();
       handleLogout();
       showToast('Logged out of suspended session.', 'info');
     }
@@ -19440,6 +19686,7 @@
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       }
+      syncSoranixScrollLock();
     }
 
     function closeBanAppealModal() {
@@ -19448,6 +19695,7 @@
         modal.classList.remove('flex');
         modal.classList.add('hidden');
       }
+      syncSoranixScrollLock();
     }
 
     function submitBanAppeal() {
@@ -19806,6 +20054,7 @@
           if (modal && (!auth.currentUser || auth.currentUser.isAnonymous)) {
             modal.classList.remove('hidden');
             modal.classList.add('flex');
+            syncSoranixScrollLock();
           }
         }
       } catch (e) {}

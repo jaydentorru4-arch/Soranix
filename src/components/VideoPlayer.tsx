@@ -141,6 +141,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const onProviderChangeRef = useRef(onProviderChange);
   const onStreamErrorRef = useRef(onStreamError);
   const onDailyUsageRef = useRef(onDailyUsage);
+  const onVideoElementRef = useRef(onVideoElement);
+  const onIntroDataRef = useRef(onIntroData);
 
   useEffect(() => {
     preferredQualityRef.current = preferredQuality;
@@ -157,6 +159,17 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
   useEffect(() => {
     onDailyUsageRef.current = onDailyUsage;
   }, [onDailyUsage]);
+
+  useEffect(() => {
+    onVideoElementRef.current = onVideoElement;
+    if (videoRef.current) {
+      onVideoElement?.(videoRef.current);
+    }
+  }, [onVideoElement]);
+
+  useEffect(() => {
+    onIntroDataRef.current = onIntroData;
+  }, [onIntroData]);
 
   const [selectedProvider, setSelectedProvider] = useState<string>(initialProvider || '');
   const [reloadNonce, setReloadNonce] = useState(0);
@@ -190,13 +203,13 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     setSelectedProvider(initialProvider || '');
   }, [animeTitle, anilistId, episodeNumber, subOrDub, initialProvider]);
 
-  // Expose the active HTMLVideoElement to parent bridges if requested
+  // Expose the active HTMLVideoElement to parent bridges stably on mount/unmount only
   useEffect(() => {
-    onVideoElement?.(videoRef.current);
+    onVideoElementRef.current?.(videoRef.current);
     return () => {
-      onVideoElement?.(null);
+      onVideoElementRef.current?.(null);
     };
-  }, [onVideoElement]);
+  }, []);
 
   // Destroy any active HLS instance and clear media element cleanly
   const cleanupPlayer = useCallback(() => {
@@ -549,9 +562,9 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   useEffect(() => {
     if (streamData) {
-      onIntroData?.(streamData.intro);
+      onIntroDataRef.current?.(streamData.intro);
     }
-  }, [streamData, onIntroData]);
+  }, [streamData]);
 
   const proxiedSubtitles = useMemo(() => {
     if (!streamData?.subtitles?.length) return [];
