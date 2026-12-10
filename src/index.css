@@ -290,6 +290,91 @@ button, a, [role="button"], [onclick], input, select, textarea, summary {
     touch-action: pan-x pan-y !important;
     overscroll-behavior-x: contain !important;
   }
+
+  /* Mobile Performance: Eliminate costly continuous GPU/CPU paint storms & offscreen card layout */
+  .anime-sakura-petal {
+    display: none !important;
+  }
+
+  #view-splash > header,
+  #view-splash > footer,
+  #player-skip-intro-btn,
+  #player-server-status-banner {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  #view-splash > header {
+    background-color: rgba(5, 3, 11, 0.94) !important;
+  }
+  #view-splash > footer {
+    background-color: rgba(5, 3, 11, 0.96) !important;
+  }
+
+  .opening-crest {
+    filter: none !important;
+    animation-duration: 1.05s !important;
+  }
+  .opening-katana-line {
+    box-shadow: 0 0 8px rgba(192, 132, 252, 0.65) !important;
+    animation-duration: 0.95s !important;
+  }
+  .opening-shutter-top,
+  .opening-shutter-bottom {
+    animation-duration: 1.15s !important;
+  }
+
+  .glass-card,
+  .glass-panel {
+    backface-visibility: visible !important;
+    transform: none !important;
+  }
+
+  /* Stop expensive infinite box-shadow / filter repaints & dense grid spins on mobile */
+  .frame-flame,
+  .frame-phoenix,
+  .frame-void,
+  .frame-cursedenergy,
+  .frame-ninetails,
+  .name-glow-rainbow {
+    animation: none !important;
+  }
+
+  #shop-catalog-grid .pfp-frame-container::before,
+  #shop-catalog-grid .pfp-frame-container::after,
+  #global-chat-messages .pfp-frame-container::before,
+  #global-chat-messages .pfp-frame-container::after,
+  #dm-chat-messages .pfp-frame-container::before,
+  #dm-chat-messages .pfp-frame-container::after,
+  #tab-view-friends .pfp-frame-container::before,
+  #tab-view-friends .pfp-frame-container::after {
+    animation: none !important;
+  }
+
+  .pfp-frame-container {
+    box-shadow: none !important;
+  }
+
+  /* Skip offscreen layout & paint in long card grids on mobile */
+  #shop-catalog-grid > div,
+  #anime-cards-grid > div,
+  #favorites-cards-grid > div,
+  #home-favourites-grid > div,
+  #home-watchlist-grid > div,
+  #player-episodes-grid > div {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 260px;
+  }
+
+  /* Prevent sticky touch hover scales and transition-all layout jank */
+  @media (hover: none) {
+    .transition-all {
+      transition-property: opacity, background-color, border-color, color !important;
+    }
+    .group:hover .group-hover\:scale-105 {
+      transform: none !important;
+    }
+  }
 }
 
 @media (max-width: 767px) {

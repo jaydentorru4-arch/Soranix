@@ -385,11 +385,15 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     const proxiedStreamUrl = buildProxiedUrl(chosenSource.url, referer);
 
     if (chosenSource.isM3U8 && Hls.isSupported()) {
+      const isMobileDevice =
+        typeof window !== 'undefined' &&
+        Boolean(window.matchMedia?.('(max-width: 1024px), (pointer: coarse)').matches);
       const hls = new Hls({
         enableWorker: true,
         lowLatencyMode: false,
-        backBufferLength: 90,
-        maxBufferLength: 30,
+        backBufferLength: isMobileDevice ? 20 : 90,
+        maxBufferLength: isMobileDevice ? 18 : 30,
+        maxMaxBufferLength: isMobileDevice ? 30 : 60,
       });
       hlsRef.current = hls;
 
@@ -643,20 +647,6 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
           }}
           onTimeUpdate={(e) => {
             const el = e.currentTarget;
-            let bufferedEnd = 0;
-            try {
-              const cur = el.currentTime || 0;
-              for (let i = 0; i < el.buffered.length; i++) {
-                const start = el.buffered.start(i);
-                const end = el.buffered.end(i);
-                if (cur >= start - 0.5 && cur <= end + 0.5) {
-                  bufferedEnd = Math.max(bufferedEnd, end);
-                }
-              }
-            } catch {
-              bufferedEnd = 0;
-            }
-            onBufferProgress?.(bufferedEnd, el.duration || 0);
             onTimeUpdate?.(el.currentTime || 0, el.duration || 0);
           }}
           onEnded={() => {

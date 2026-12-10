@@ -376,34 +376,34 @@
     }
 
 
-    /* Global theme propagation: replace the default violet accent across the UI. */
-    :root[data-theme] [class*="text-[#873EFF]"],
-    :root[data-theme] [class*="hover:text-[#873EFF]"]:hover,
-    :root[data-theme] [class*="group-hover:text-[#873EFF]"] {
+    /* Global theme propagation: only run attribute scans when a non-default theme is active. */
+    :root[data-theme]:not([data-theme="violet"]) [class*="text-[#873EFF]"],
+    :root[data-theme]:not([data-theme="violet"]) [class*="hover:text-[#873EFF]"]:hover,
+    :root[data-theme]:not([data-theme="violet"]) [class*="group-hover:text-[#873EFF]"] {
       color: var(--accent-color) !important;
     }
-    :root[data-theme] [class*="bg-[#873EFF]"],
-    :root[data-theme] [class*="hover:bg-[#873EFF]"]:hover {
+    :root[data-theme]:not([data-theme="violet"]) [class*="bg-[#873EFF]"],
+    :root[data-theme]:not([data-theme="violet"]) [class*="hover:bg-[#873EFF]"]:hover {
       background-color: var(--accent-color) !important;
     }
-    :root[data-theme] [class*="border-[#873EFF]"],
-    :root[data-theme] [class*="hover:border-[#873EFF]"]:hover {
+    :root[data-theme]:not([data-theme="violet"]) [class*="border-[#873EFF]"],
+    :root[data-theme]:not([data-theme="violet"]) [class*="hover:border-[#873EFF]"]:hover {
       border-color: var(--accent-color) !important;
     }
-    :root[data-theme] [class*="ring-[#873EFF]"],
-    :root[data-theme] [class*="outline-[#873EFF]"] {
+    :root[data-theme]:not([data-theme="violet"]) [class*="ring-[#873EFF]"],
+    :root[data-theme]:not([data-theme="violet"]) [class*="outline-[#873EFF]"] {
       --tw-ring-color: var(--accent-color) !important;
       outline-color: var(--accent-color) !important;
     }
-    :root[data-theme] [class*="shadow-[#873EFF]"] {
+    :root[data-theme]:not([data-theme="violet"]) [class*="shadow-[#873EFF]"] {
       --tw-shadow-color: var(--accent-color) !important;
     }
-    :root[data-theme] [fill="#873EFF"],
-    :root[data-theme] [fill="#873eff"] {
+    :root[data-theme]:not([data-theme="violet"]) [fill="#873EFF"],
+    :root[data-theme]:not([data-theme="violet"]) [fill="#873eff"] {
       fill: var(--accent-color) !important;
     }
-    :root[data-theme] [stroke="#873EFF"],
-    :root[data-theme] [stroke="#873eff"] {
+    :root[data-theme]:not([data-theme="violet"]) [stroke="#873EFF"],
+    :root[data-theme]:not([data-theme="violet"]) [stroke="#873eff"] {
       stroke: var(--accent-color) !important;
     }
 
@@ -1114,8 +1114,6 @@
       }
     }
     .glass-card, .glass-panel {
-      backface-visibility: hidden;
-      transform: translateZ(0);
       max-width: 100%;
     }
     @media (max-width: 768px) {
@@ -7345,7 +7343,7 @@
             class="w-full p-3 flex items-center gap-3.5 text-left cursor-pointer rounded-xl focus:outline-none focus:ring-2 focus:ring-[#873EFF]/50"
           >
             <div class="w-16 h-20 rounded-lg bg-[#08080B] overflow-hidden relative shrink-0 border border-white/10">
-              <img src="${escapeSoranixText(item.coverImage)}" class="w-full h-full object-cover" alt="${escapeSoranixText(item.title)}" onerror="this.onerror=null; this.src='/soranix-hero.jpg';" />
+              <img src="${escapeSoranixText(item.coverImage)}" loading="lazy" decoding="async" class="w-full h-full object-cover" alt="${escapeSoranixText(item.title)}" onerror="this.onerror=null; this.src='/soranix-hero.jpg';" />
               <span class="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-[#873EFF] text-white flex items-center justify-center text-[10px]">
                 <i class="fa-solid fa-play ml-0.5"></i>
               </span>
@@ -7674,6 +7672,7 @@
         finishOpeningAnimation();
         return;
       }
+      const isMobileCurtain = isMobileAppShellLocked();
       if (openingCurtainTimer) clearTimeout(openingCurtainTimer);
       openingCurtainTimer = setTimeout(() => {
         curtain.classList.add('is-exiting');
@@ -7681,8 +7680,8 @@
           curtain.classList.add('hidden');
           const heroContent = $('splash-hero-content');
           if (heroContent) heroContent.classList.add('splash-hero-enter');
-        }, 280);
-      }, 1720);
+        }, isMobileCurtain ? 200 : 280);
+      }, isMobileCurtain ? 1050 : 1720);
     }
 
     function enterSplashGenre(genre) {
@@ -7810,6 +7809,7 @@
         } catch (e) {}
       }
       resetSoranixViewScroll();
+      if (typeof window.syncStarfieldPlayback === 'function') window.syncStarfieldPlayback();
     }
 
     function openPrivacyPolicyFromModal(event) {
@@ -7869,6 +7869,7 @@
         renderContinueWatchingUI();
         startWatchTracker();
         resetSoranixViewScroll();
+        if (typeof window.syncStarfieldPlayback === 'function') window.syncStarfieldPlayback();
       }
     }
 
@@ -7889,6 +7890,7 @@
         previousNonPrivacyView = 'splash';
         closeGearMenu();
         resetSoranixViewScroll();
+        if (typeof window.syncStarfieldPlayback === 'function') window.syncStarfieldPlayback();
       }
     }
 
@@ -8652,6 +8654,7 @@
     }
 
     function updateStreamTrackerUI() {
+      if (AppState.currentView !== 'dashboard' || AppState.currentTab !== 'home') return;
       const cycleSec = Math.floor(AppState.user.currentCycleSeconds || 0);
       const cyclePct = Math.min(100, Math.floor((cycleSec / 300) * 100));
 
@@ -8662,8 +8665,6 @@
       if (secEl) secEl.textContent = `${cycleSec}s`;
       if (pctEl) pctEl.textContent = `${cyclePct}%`;
       if (barEl) barEl.style.width = `${cyclePct}%`;
-
-      updateStatsCounters();
     }
 
     function saveUserToLocalStorage() {
@@ -8796,11 +8797,20 @@
       const flyoutImg = $('flyout-avatar-img');
 
       if (!AppState.isGuest && u.avatarDataUrl) {
-        if (customImg) { customImg.src = u.avatarDataUrl; customImg.classList.remove('hidden'); }
+        if (customImg) {
+          if (customImg.getAttribute('src') !== u.avatarDataUrl) customImg.src = u.avatarDataUrl;
+          customImg.classList.remove('hidden');
+        }
         if (sBadge) sBadge.classList.add('hidden');
-        if (gearBtnImg) { gearBtnImg.src = u.avatarDataUrl; gearBtnImg.classList.remove('hidden'); }
+        if (gearBtnImg) {
+          if (gearBtnImg.getAttribute('src') !== u.avatarDataUrl) gearBtnImg.src = u.avatarDataUrl;
+          gearBtnImg.classList.remove('hidden');
+        }
         if (gearBtnS) gearBtnS.classList.add('hidden');
-        if (flyoutImg) { flyoutImg.src = u.avatarDataUrl; flyoutImg.classList.remove('hidden'); }
+        if (flyoutImg) {
+          if (flyoutImg.getAttribute('src') !== u.avatarDataUrl) flyoutImg.src = u.avatarDataUrl;
+          flyoutImg.classList.remove('hidden');
+        }
         if (flyoutS) flyoutS.classList.add('hidden');
       } else {
         if (customImg) customImg.classList.add('hidden');
@@ -8814,9 +8824,12 @@
       // 3. Banner Image
       const bannerImg = $('profile-banner-img');
       if (bannerImg) {
-        bannerImg.src = (!AppState.isGuest && u.bannerDataUrl)
+        const nextBannerSrc = (!AppState.isGuest && u.bannerDataUrl)
           ? u.bannerDataUrl
           : '/soranix-hero.jpg';
+        if (bannerImg.getAttribute('src') !== nextBannerSrc) {
+          bannerImg.src = nextBannerSrc;
+        }
       }
 
       // 4. Equipped Frame
@@ -11323,6 +11336,26 @@
       let frameHandle = null;
       let lastFrameTime = 0;
 
+      function shouldAnimateStarfield() {
+        if (document.hidden || reducedMotion || isMobileAppShellLocked()) return false;
+        const splash = $('view-splash');
+        if (!splash || splash.classList.contains('hidden')) return false;
+        const playerModal = $('anime-video-player-modal');
+        if (playerModal && !playerModal.classList.contains('hidden')) return false;
+        return true;
+      }
+
+      function drawStarsOnce() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < stars.length; i++) {
+          const star = stars[i];
+          ctx.beginPath();
+          ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(235, 225, 255, ${Math.max(0.1, Math.min(1, star.alpha))})`;
+          ctx.fill();
+        }
+      }
+
       function resize() {
         const nextWidth = window.innerWidth;
         const nextHeight = window.innerHeight;
@@ -11335,7 +11368,9 @@
         canvas.width = width;
         canvas.height = height;
 
-        const count = Math.min(Math.max(Math.floor((width * height) / 14000), 45), 100);
+        const densityDivisor = isMobileAppShellLocked() ? 22000 : 14000;
+        const maxStars = isMobileAppShellLocked() ? 45 : 100;
+        const count = Math.min(Math.max(Math.floor((width * height) / densityDivisor), 28), maxStars);
         stars = [];
         for (let i = 0; i < count; i++) {
           stars.push({
@@ -11347,23 +11382,18 @@
             driftY: Math.random() * 0.16 + 0.03
           });
         }
+        drawStarsOnce();
       }
 
       function render(timestamp) {
         frameHandle = null;
-        if (document.hidden || reducedMotion) return;
+        if (!shouldAnimateStarfield()) return;
 
         if (timestamp - lastFrameTime < frameInterval) {
           frameHandle = requestAnimationFrame(render);
           return;
         }
         lastFrameTime = timestamp;
-
-        const playerModal = $('anime-video-player-modal');
-        if (playerModal && !playerModal.classList.contains('hidden')) {
-          frameHandle = requestAnimationFrame(render);
-          return;
-        }
 
         ctx.clearRect(0, 0, width, height);
         for (let i = 0; i < stars.length; i++) {
@@ -11389,7 +11419,7 @@
       }
 
       function start() {
-        if (frameHandle === null && !document.hidden && !reducedMotion) {
+        if (frameHandle === null && shouldAnimateStarfield()) {
           frameHandle = requestAnimationFrame(render);
         }
       }
@@ -11399,11 +11429,19 @@
         frameHandle = null;
       }
 
+      window.syncStarfieldPlayback = function () {
+        if (shouldAnimateStarfield()) start();
+        else stop();
+      };
+
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) stop();
         else start();
       });
-      window.addEventListener('resize', resize, { passive: true });
+      window.addEventListener('resize', () => {
+        resize();
+        window.syncStarfieldPlayback();
+      }, { passive: true });
       resize();
       start();
     })();
@@ -12064,7 +12102,7 @@
               <div class="pfp-frame-container frame-${normalizeSoranixFrameName(item.frameClass)} p-1.5 rounded-full shrink-0 ml-1">
                 <div class="w-12 h-12 rounded-full bg-[#161622] flex items-center justify-center overflow-hidden">
                   ${safeUserAvatar
-                    ? `<img src="${safeUserAvatar}" alt="${escapeSoranixText(item.name)}" referrerpolicy="no-referrer" onerror="if(window.handleSoranixShopImageError)window.handleSoranixShopImageError(this)" class="w-full h-full object-cover rounded-full" />`
+                    ? `<img src="${safeUserAvatar}" alt="${escapeSoranixText(item.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(window.handleSoranixShopImageError)window.handleSoranixShopImageError(this)" class="w-full h-full object-cover rounded-full" />`
                     : `<i class="${escapeSoranixText(item.icon)} text-base text-white"></i>`
                   }
                 </div>
@@ -12664,7 +12702,7 @@
                 <!-- Avatar & Frame Preview (Circular) -->
                 <div class="pfp-frame-container frame-${normalizeSoranixFrameName(m.senderFrame || cachedSender?.frame)} p-0.5 shrink-0 rounded-full">
                   <div class="w-6 h-6 rounded-full bg-[#161622] border border-white/15 flex items-center justify-center text-white text-[10px] font-bold overflow-hidden">
-                    ${m.senderAvatar ? `<img src="${escapeSoranixText(m.senderAvatar)}" class="w-full h-full object-cover rounded-full" alt="User" />` : `<span>${safeSender[0]?.toUpperCase() || 'V'}</span>`}
+                    ${m.senderAvatar ? `<img src="${escapeSoranixText(m.senderAvatar)}" loading="lazy" decoding="async" class="w-full h-full object-cover rounded-full" alt="User" />` : `<span>${safeSender[0]?.toUpperCase() || 'V'}</span>`}
                   </div>
                 </div>
 
@@ -16228,15 +16266,19 @@
 
       if (emptyState) emptyState.classList.add('hidden');
 
+      const preferCompactPoster = window.innerWidth < 768;
+
       grid.innerHTML = list.map(anime => {
         const title = anime.title.english || anime.title.romaji || 'Anime Series';
-        const poster = anime.coverImage?.extraLarge || anime.coverImage?.large || '/soranix-hero.jpg';
+        const poster = preferCompactPoster
+          ? (anime.coverImage?.large || anime.coverImage?.extraLarge || '/soranix-hero.jpg')
+          : (anime.coverImage?.extraLarge || anime.coverImage?.large || '/soranix-hero.jpg');
         const score = (anime.averageScore ? (anime.averageScore / 10).toFixed(1) : '8.5');
         const studio = anime.studios?.nodes?.[0]?.name || (anime.genres && anime.genres[0]) || 'TV';
 
         return `
           <div 
-            class="group relative rounded-2xl overflow-hidden bg-[#0E0E14] border border-white/10 hover:border-[#873EFF]/55 transition-all duration-200 flex flex-col justify-between cursor-pointer"
+            class="group relative rounded-2xl overflow-hidden bg-[#0E0E14] border border-white/10 hover:border-[#873EFF]/55 transition-colors duration-200 flex flex-col justify-between cursor-pointer"
             onclick="openAnimeDetailModal(${anime.id})"
           >
             <!-- Poster Image Container -->
@@ -16245,6 +16287,7 @@
                 src="${poster}" 
                 alt="${title}" 
                 loading="lazy"
+                decoding="async"
                 class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 onerror="this.onerror=null; this.src='/soranix-hero.jpg';"
               />
@@ -16885,10 +16928,11 @@
       const start = Number.isFinite(AppState.currentIntroStart) ? AppState.currentIntroStart : 0;
       const end = Number.isFinite(AppState.currentIntroEnd) ? AppState.currentIntroEnd : 85;
       const inIntroWindow = !AppState.introSkippedForEpisode && end > start && currentTime >= start && currentTime < end;
-      if (inIntroWindow) {
+      const isHidden = btn.classList.contains('hidden');
+      if (inIntroWindow && isHidden) {
         btn.classList.remove('hidden');
         btn.classList.add('flex');
-      } else {
+      } else if (!inIntroWindow && !isHidden) {
         btn.classList.add('hidden');
         btn.classList.remove('flex');
       }
@@ -17486,7 +17530,9 @@
 
       const total = anime?.episodes || 12;
       const watchedList = getWatchedEpisodes(anime);
-      const poster = anime?.bannerImage || anime?.coverImage?.large || '/soranix-hero.jpg';
+      const poster = window.innerWidth < 768
+        ? (anime?.coverImage?.large || anime?.bannerImage || '/soranix-hero.jpg')
+        : (anime?.bannerImage || anime?.coverImage?.large || '/soranix-hero.jpg');
 
       const cleanQ = (filterQuery || '').trim().toLowerCase();
       if (cleanQ) {
@@ -17581,6 +17627,8 @@
               <img 
                 src="${poster}" 
                 alt="Episode ${n}" 
+                loading="lazy"
+                decoding="async"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 onerror="this.onerror=null; this.src='/soranix-hero.jpg';"
               />
@@ -19312,15 +19360,19 @@
 
     function startFeaturedHeroCarousel() {
       if (featuredHeroCarouselTimer) clearInterval(featuredHeroCarouselTimer);
+      const intervalMs = isMobileAppShellLocked() ? 8500 : 5000;
       featuredHeroCarouselTimer = setInterval(() => {
+        if (document.hidden) return;
         const detailModal = $('anime-detail-modal');
         const playerModal = $('anime-video-player-modal');
         const hero = $('anime-hero-banner');
+        const dashScroll = $('dashboard-scroll-container');
         if (!hero || hero.offsetParent === null) return;
+        if (dashScroll && dashScroll.scrollTop > 320) return;
         if (detailModal && !detailModal.classList.contains('hidden')) return;
         if (playerModal && !playerModal.classList.contains('hidden')) return;
         nextFeaturedHeroAnime();
-      }, 5000);
+      }, intervalMs);
     }
 
     function stopFeaturedHeroCarousel() {
@@ -19402,16 +19454,21 @@
       const profileGrid = $('profile-favourites-grid');
       const profileWatchGrid = $('profile-watchlist-grid');
       const profileTabGrid = $('content-tab-favourites');
+      const preferCompactPoster = window.innerWidth < 768;
       const renderCards = (items, type) => items.map(anime => {
         const id = Number(anime.id);
         const title = escapeSoranixText(anime.title?.english || anime.title?.romaji || 'Anime');
-        const poster = escapeSoranixText(anime.coverImage?.extraLarge || anime.coverImage?.large || '');
+        const poster = escapeSoranixText(
+          preferCompactPoster
+            ? (anime.coverImage?.large || anime.coverImage?.extraLarge || '')
+            : (anime.coverImage?.extraLarge || anime.coverImage?.large || '')
+        );
         const icon = type === 'watchlist' ? 'fa-bookmark' : 'fa-heart';
         const colour = type === 'watchlist' ? 'text-purple-200' : 'text-[#873EFF]';
         const action = `removeAnimeFromPersonalList('${type}', ${id})`;
-        return `<div class="group relative min-w-0 rounded-2xl overflow-hidden bg-[#0E0E14] border border-white/10 hover:border-[#873EFF]/50 transition-all">
+        return `<div class="group relative min-w-0 rounded-2xl overflow-hidden bg-[#0E0E14] border border-white/10 hover:border-[#873EFF]/50 transition-colors">
           <button type="button" class="block w-full text-left" onclick="openAnimeDetailModal(${id})">
-            <span class="block aspect-[3/4] bg-[#08080B] overflow-hidden"><img src="${poster}" alt="${title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform"></span>
+            <span class="block aspect-[3/4] bg-[#08080B] overflow-hidden"><img src="${poster}" alt="${title}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform"></span>
             <span class="block p-2.5"><span class="block text-xs font-bold text-white truncate">${title}</span><span class="block text-[10px] text-zinc-400 tabular-nums">${Number(anime.episodes) || 12} Episodes</span></span>
           </button>
           <button type="button" onclick="event.stopPropagation(); ${action}" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/80 hover:bg-[#873EFF] text-white flex items-center justify-center text-xs cursor-pointer transition-colors" title="Remove from ${type === 'watchlist' ? 'watchlist' : 'favourites'}"><i class="fa-solid ${icon} ${colour} group-hover:text-white"></i></button>
@@ -19620,11 +19677,13 @@
           <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
             ${list.map(anime => {
               const title = anime.title.english || anime.title.romaji;
-              const poster = anime.coverImage?.extraLarge || anime.coverImage?.large;
+              const poster = window.innerWidth < 768
+                ? (anime.coverImage?.large || anime.coverImage?.extraLarge || '/soranix-hero.jpg')
+                : (anime.coverImage?.extraLarge || anime.coverImage?.large || '/soranix-hero.jpg');
               return `
-                <div class="group relative rounded-2xl overflow-hidden bg-[#0E0E14] border border-white/10 hover:border-[#873EFF]/50 transition-all cursor-pointer" onclick="openAnimeDetailModal(${anime.id})">
+                <div class="group relative rounded-2xl overflow-hidden bg-[#0E0E14] border border-white/10 hover:border-[#873EFF]/50 transition-colors cursor-pointer" onclick="openAnimeDetailModal(${anime.id})">
                   <div class="relative aspect-[3/4] w-full bg-[#08080B] overflow-hidden">
-                    <img src="${poster}" alt="${title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <img src="${poster}" alt="${title}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     <button onclick="event.stopPropagation(); toggleFavoriteAnime({ id: ${anime.id}, title: { english: '${title.replace(/'/g, "\\'")}' } });" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/80 hover:bg-[#873EFF] text-[#873EFF] hover:text-white flex items-center justify-center text-xs transition-colors cursor-pointer" title="Remove Favorite">
                       <i class="fa-solid fa-heart"></i>
                     </button>
